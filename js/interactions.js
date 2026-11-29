@@ -11,16 +11,115 @@
 // SMOOTH SCROLLING
 // ═══════════════════════════════════════════════════════
 
+// In-page links (#book, #faq) land with their target just below the booking
+// bar. Two things make that less simple than scrollIntoView():
+//   1. Once the bar pins to the top of the screen it covers whatever is
+//      under it.
+//   2. When the bar pins it leaves the page flow, so everything below it
+//      moves up by the bar's height (99px on desktop, about 190px on phones).
+
+const ANCHOR_GAP = 16;   // space between the pinned bar and a link's target
+let anchorSettleTimer = null;
+
+// Scroll position that puts the target just below the booking bar
+function anchorScrollTop(target) {
+    const bar = document.getElementById('booking-bar');
+    const hero = document.querySelector('.hero');
+    let top = window.pageYOffset + target.getBoundingClientRect().top;
+    let barHeight = 0;
+
+    if (bar && hero) {
+        const pinnedNow = bar.classList.contains('sticky');
+        const pinsBelow = hero.offsetTop + hero.offsetHeight;
+        const height = bar.offsetHeight;
+        const pinnedThere = top > pinsBelow + height + ANCHOR_GAP;
+
+        if (pinnedThere) {
+            barHeight = height;                  // the bar will cover the top of the screen
+            if (!pinnedNow) top -= height;       // and will have left the page flow
+        } else if (pinnedNow) {
+            top += height;                       // the bar drops back into the page flow
+        }
+    }
+
+    return Math.max(0, top - barHeight - ANCHOR_GAP);
+}
+
+function cancelAnchorSettle() {
+    clearInterval(anchorSettleTimer);
+    anchorSettleTimer = null;
+}
+
+// Images that load during the scroll can move the target. Once the page has
+// stopped moving, check the landing and correct it. A visitor who scrolls or
+// taps in the meantime keeps control: the correction is dropped.
+function settleOnAnchor(target) {
+    cancelAnchorSettle();
+
+    let lastY = window.pageYOffset;
+    let stillFor = 0;
+    let waited = 0;
+
+    anchorSettleTimer = setInterval(() => {
+        const y = window.pageYOffset;
+        waited += 100;
+        stillFor = (y === lastY) ? stillFor + 100 : 0;
+        lastY = y;
+
+        if (stillFor >= 200 || waited >= 4000) {
+            cancelAnchorSettle();
+            const top = anchorScrollTop(target);
+            if (Math.abs(top - y) > 8) {
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
+        }
+    }, 100);
+
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => {
+        window.addEventListener(type, cancelAnchorSettle, { passive: true, once: true });
+    });
+}
+
+function scrollToAnchor(target, behavior) {
+    window.scrollTo({ top: anchorScrollTop(target), behavior: behavior });
+    settleOnAnchor(target);
+}
+
+// Called by the booking widget scroll guard in index.html when the widget
+// asks the page to bring it into view (a date change, the next booking step).
+function scrollToBookingWidget() {
+    const target = document.getElementById('book');
+    if (target) {
+        scrollToAnchor(target, 'smooth');
+    }
+}
+
+function findAnchorTarget(hash) {
+    if (!hash || hash.length < 2) return null;
+    try {
+        return document.querySelector(hash);
+    } catch (e) {
+        return null;   // not a valid selector
+    }
+}
+
 function initSmoothScrolling() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
+            const target = findAnchorTarget(this.getAttribute('href'));
             if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                scrollToAnchor(target, 'smooth');
             }
         });
     });
+
+    // Arriving on a link that ends in #book (or #faq): the browser jumps to
+    // the target by itself, then the booking bar pins on top of it.
+    const arrivalTarget = findAnchorTarget(window.location.hash);
+    if (arrivalTarget) {
+        window.addEventListener('load', () => scrollToAnchor(arrivalTarget, 'auto'));
+    }
 }
 
 // ═══════════════════════════════════════════════════════
@@ -611,7 +710,7 @@ function initClickTracking() {
             return;
         }
 
-        // In-page links (#submit-evidence, #faq), anything styled as a CTA
+        // In-page links (#book, #faq), anything styled as a CTA
         // button, and links to the how-to-play page
         const isInPageLink = href.length > 1 && href.charAt(0) === '#';
         const isCtaButton = /(^|[\s-])cta([\s-]|$)/.test(link.getAttribute('class') || '');

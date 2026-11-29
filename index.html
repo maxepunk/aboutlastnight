@@ -87,7 +87,7 @@
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock",
         "validFrom": "2026-07-01",
-        "url": "https://www.aboutlastnightgame.com/#submit-evidence"
+        "url": "https://www.aboutlastnightgame.com/#book"
       },
       "organizer": {
         "@type": "Organization",
@@ -126,7 +126,7 @@
             <p class="awards-badge">From Award Winning Puzzle, Game, and Immersive Theater designers</p>
             <p class="press-badge">SF Chronicle Datebook Pick</p>
             <p class="hook">Some memories are worth killing for.</p>
-            <a href="#submit-evidence" class="cta-primary">Join the Party</a>
+            <a href="#book" class="cta-primary">Join the Party</a>
             <a href="#faq" class="cta-primary">Got Questions?</a>
         </div>
     </section>
@@ -146,7 +146,7 @@
                 <span class="divider">•</span><br>
                 <span class="main-run-line">Now through Dec 27, 2026 • Fri &amp; Sat 8pm, Sun 5pm • Mon-Thu Dec 21-24 at 5pm • $75/person</span>
             </div>
-            <a href="#submit-evidence" class="booking-cta">Let's Play!</a>
+            <a href="#book" class="booking-cta">Let's Play!</a>
         </div>
     </div>
     <!-- END CONTENT SECTION: PRICING AND DATES -->
@@ -430,7 +430,7 @@
 
             <p>Every run we learn something to make it better.</p>
 
-            <p>If that sounds like your kind of weird, <a href="#submit-evidence" class="corrupt">Join the party!</a> Let's tell a story  <span class="corrupt">about last night</span> together.</p>
+            <p>If that sounds like your kind of weird, <a href="#book" class="corrupt">Join the party!</a> Let's tell a story  <span class="corrupt">about last night</span> together.</p>
         </div>
 
         <!-- ═══════════════════════════════════════════════════════ -->
@@ -482,7 +482,7 @@
                 </div>
 				<div class="faq-item">
                     <h3 class="faq-question">How do I book?</h3>
-                    <p class="faq-answer"><a href="#submit-evidence" class="link-inline">Scroll down </a> to select your entry point into the investigation. Then select the date and time you’d like to book.<br><br>For private games, corporate events, or custom scheduling, email <a href="mailto:aboutlastnightgame@gmail.com" class="link-inline">aboutlastnightgame@gmail.com</a> with your preferred date/time and group size (5-20 players).</p>
+                    <p class="faq-answer"><a href="#book" class="link-inline">Scroll down </a> to select your entry point into the investigation. Then select the date and time you’d like to book.<br><br>For private games, corporate events, or custom scheduling, email <a href="mailto:aboutlastnightgame@gmail.com" class="link-inline">aboutlastnightgame@gmail.com</a> with your preferred date/time and group size (5-20 players).</p>
                 </div>
                 
 				<div class="faq-item">
@@ -572,7 +572,7 @@
             
             <div class="cta-wrapper">
                 <p class="cta-prompt">No more questions. Time to remember.</p>
-                <a href="#submit-evidence" class="cta-primary">Join the Party</a>
+                <a href="#book" class="cta-primary">Join the Party</a>
             </div>
         </div>
     </section>
@@ -641,8 +641,10 @@
             <!-- ⚠ DO NOT EDIT: Booking widget scroll guard ⚠ -->
             <!-- The booking widget asks this page to scroll to it. Left alone, -->
             <!-- it does that on every page load and drags visitors past the   -->
-            <!-- whole page. This guard honors the request only while the      -->
-            <!-- widget is on screen. It must stay ABOVE the widget script.    -->
+            <!-- whole page, and when it does scroll it parks the widget's top -->
+            <!-- under the booking bar. This guard ignores the request unless  -->
+            <!-- the widget is on screen, and then scrolls to the right spot   -->
+            <!-- itself. It must stay ABOVE the widget script.                 -->
             <script>
             (function () {
                 var WIDGET_ORIGIN = 'https://offthecouch.io';
@@ -656,13 +658,29 @@
 
                     var box = widget.getBoundingClientRect();
                     var onScreen = box.bottom > 0 && box.top < window.innerHeight;
+
                     if (!onScreen) {
                         // Stops the widget script below from seeing this message
                         event.stopImmediatePropagation();
+                        return;
+                    }
+
+                    // The visitor is using the widget: bring its top into view,
+                    // below the booking bar (scrollToBookingWidget is defined in
+                    // js/interactions.js). If that script is missing, the widget
+                    // script below handles the message as it normally would.
+                    if (typeof window.scrollToBookingWidget === 'function') {
+                        event.stopImmediatePropagation();
+                        window.scrollToBookingWidget();
                     }
                 }, true);
             })();
             </script>
+
+            <!-- BOOKING LINK TARGET: every "Join the Party" / "Let's Play" link -->
+            <!-- on the site points here (href="#book"), so those links land  -->
+            <!-- on the widget itself. Keep it directly above the widget.     -->
+            <div id="book"></div>
 
             <!-- Off the Couch Booking Widget -->
             <div id="otcContainer" style="max-width: 800px; margin: 0 auto;"></div>

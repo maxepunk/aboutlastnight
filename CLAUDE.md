@@ -210,9 +210,15 @@ brew install tidy-html5
 
 The Off the Couch embed script in `index.html` obeys a `scrollToTop` message from the widget by scrolling the page to `#otcContainer`. With the widget's default date set to "Earliest available date" (OTC → Booking site settings), the widget sends that message on every page load, which dragged visitors from the hero to the bottom of the page about two seconds after landing (found 2026-11-28).
 
-A small inline script directly **above** the embed script stops this. It listens for the same message first and blocks it unless the widget is on screen. Scroll requests made while a visitor is using the widget (changing date, moving to checkout) still work, and the page's own booking links are unaffected because they scroll through `initSmoothScrolling()` in `js/interactions.js`.
+A small inline script directly **above** the embed script stops this. It listens for the same message first. If the widget is off screen it drops the message. If the widget is on screen (a visitor changing date or moving to checkout) it calls `scrollToBookingWidget()` in `js/interactions.js`, which lands the widget's top just below the booking bar. The embed's own scroll would park the widget's top underneath the bar. The page's own booking links never touch this message; they scroll through `initSmoothScrolling()`.
 
 **Keep the guard above the embed script.** It only works if its listener is registered first. When pasting a fresh embed snippet from OTC, replace the embed script only. After any change to the widget's default view in OTC, load the home page fresh and confirm it stays at the top.
+
+### Booking Links and Where They Land
+
+Every booking link ("Join the Party", "Let's Play!", the FAQ's "Scroll down") is `href="#book"`. `<div id="book">` sits directly above the widget in `index.html`, so the links land on the widget, not on the booking section's photo and intro text. `https://www.aboutlastnightgame.com/#book` works as a direct link, and the JSON-LD offer URL uses it. The section keeps `id="submit-evidence"` (CSS and old links depend on it).
+
+In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which puts the target 16px below the booking bar. It has to account for the bar: once past the hero the bar pins to the top and covers what is under it, and when it pins it leaves the page flow, moving everything below up by its height (99px on desktop, about 190px on phones). `settleOnAnchor()` re-checks the landing once the page stops moving, and gives way if the visitor scrolls or taps first. A page opened on a link ending in `#book`, `#faq` or `#submit-evidence` gets the same correction after load.
 
 ### Image Treatment Patterns (`css/images.css`)
 
