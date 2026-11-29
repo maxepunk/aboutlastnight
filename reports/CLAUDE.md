@@ -153,7 +153,7 @@ See `PIPELINE_DEEP_DIVE.md#common-debugging-scenarios` for detailed debugging gu
 |------|---------|
 | `data/{session-id}/` | Per-session pipeline state (inputs/fetched/analysis/summaries/output) — one folder per `--session` ID |
 | `outputs/` | Published reports (`report-MMDDYY.html`) and refinement working files (`-refsheet`, `-findings`, `-editplan`, `-draft`, `-copyedit`) — see `docs/architecture/refining.md` |
-| `assets/images/{MMDDYY}/` | Per-session photos used in published reports (`notion/`, `photos/`, `whiteboard.jpg`) |
+| `assets/images/{MMDDYY}/` | Local working copies of session photos and Notion images (`notion/`, `photos/`, `whiteboard.jpg`). Ignored by git since 2026-11-29 and never published: report pages read `outputs/sessionphotos/` |
 | `sessionphotos/{MMDDYY}/` | Raw session photo dumps before curation into `assets/images/` |
 | `archive/` | Retired prompts, deprecated reports, and superseded remote-access docs — read-only history |
 | `lib/`, `console/`, `templates/`, `scripts/`, `__tests__/` | See the map above and `docs/architecture/key-files.md` |

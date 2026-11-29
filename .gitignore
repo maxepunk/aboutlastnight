@@ -56,6 +56,9 @@ reports/sessionphotos/
 sessionphotos/
 # Note: reports/outputs/sessionphotos/ IS tracked (negated below)
 !reports/outputs/sessionphotos/
+# Local working copies of session photos and Notion images. No page uses them,
+# and GitHub Pages deploys every tracked file, so they stay out of git.
+reports/assets/images/
 cookies.txt
 reports/cookies.txt
 *cookies.txt
