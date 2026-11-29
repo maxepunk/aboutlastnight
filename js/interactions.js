@@ -1,7 +1,8 @@
 /**
  * interactions.js - Interactive behaviors for About Last Night landing page
  *
- * Contains: Accordions, sticky header, parallax, scroll effects, animations
+ * Contains: Accordions, sticky header, parallax, scroll effects, animations,
+ *           analytics events (section reach, button taps, FAQ opens)
  * Dependencies: None (vanilla JavaScript)
  * Accessibility: WCAG AA compliant with keyboard navigation
  */
@@ -225,6 +226,9 @@ function initAccordions() {
         if (!isExpanded) {
             trigger.classList.add('expanded');
             trigger.setAttribute('aria-expanded', 'true');
+            if (trigger.classList.contains('faq-item')) {
+                trackFaqOpen(trigger);
+            }
         } else {
             trigger.classList.remove('expanded');
             trigger.setAttribute('aria-expanded', 'false');
@@ -414,6 +418,216 @@ function initStickyHeader() {
 }
 
 // ═══════════════════════════════════════════════════════
+// ANALYTICS EVENTS (Google Analytics 4)
+// ═══════════════════════════════════════════════════════
+//
+// Sends these events through the gtag snippet in the page <head>:
+//   reach_NN_<name>  a section stayed in view for about a second
+//                    (landing page only; once per page load)
+//   cta_click        a booking, FAQ or how-to-play link was tapped
+//   email_click      an email (mailto) link was tapped
+//   faq_open         an FAQ item was opened
+//
+// Section names come from the page itself: each top-level <section>'s id
+// (or its first class), numbered in page order. Adding, removing or
+// reordering sections in index.html needs no change here.
+//
+// On localhost and file: nothing is sent to Google Analytics. Each event
+// is written to the browser console (console.debug) instead.
+
+const ANALYTICS_EVENT_NAME_MAX = 40;   // GA4 limit on event name length
+const ANALYTICS_PARAM_MAX = 100;       // GA4 limit on parameter value length
+const SECTION_DWELL_MS = 1000;         // time in view before a section counts
+const BOOKING_WIDGET_SELECTOR = '#otcContainer';
+
+function isLocalPreview() {
+    const host = window.location.hostname;
+    return window.location.protocol === 'file:' ||
+        host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
+function trackEvent(name, params) {
+    const eventParams = params || {};
+
+    if (isLocalPreview()) {
+        console.debug('[analytics]', name, eventParams);
+        return;
+    }
+
+    // Analytics must never break the page: no gtag, no event, no error.
+    if (typeof window.gtag !== 'function') return;
+    try {
+        window.gtag('event', name, eventParams);
+    } catch (e) {
+        // Ignore
+    }
+}
+
+// "why-we-made-this" -> "why_we_made_this"
+function analyticsSlug(text) {
+    return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+}
+
+function analyticsText(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().slice(0, ANALYTICS_PARAM_MAX);
+}
+
+function sectionSlug(element) {
+    if (element.matches(BOOKING_WIDGET_SELECTOR)) return 'booking_widget';
+    return analyticsSlug(element.id || element.classList[0] || element.tagName);
+}
+
+// "reach_04_what_exactly_is_about_last": numbered so the GA4 Events report
+// sorts in page order, shortened at a word break to fit GA4's name limit.
+function reachEventName(position, slug) {
+    const prefix = 'reach_' + String(position).padStart(2, '0') + '_';
+    const room = ANALYTICS_EVENT_NAME_MAX - prefix.length;
+    let name = slug;
+    if (name.length > room) {
+        const cutMidWord = slug.charAt(room) !== '_';
+        name = name.slice(0, room);
+        if (cutMidWord && name.lastIndexOf('_') > 0) {
+            name = name.slice(0, name.lastIndexOf('_'));
+        }
+        name = name.replace(/_+$/, '');
+    }
+    return prefix + name;
+}
+
+// Which part of the page a tapped link sits in
+function analyticsLocation(element) {
+    if (element.closest('#booking-bar, header')) return 'header';
+    if (element.closest('footer')) return 'footer';
+
+    let section = element.closest('section');
+    while (section && section.parentElement && section.parentElement.closest('section')) {
+        section = section.parentElement.closest('section');
+    }
+    return section ? sectionSlug(section) : 'page';
+}
+
+function trackFaqOpen(faqItem) {
+    const question = faqItem.querySelector('.faq-question');
+    trackEvent('faq_open', {
+        question: analyticsText(question ? question.textContent : '')
+    });
+}
+
+// Section reach: where on the landing page visitors stop.
+function initSectionReachTracking() {
+    if (!('IntersectionObserver' in window)) return;
+
+    // Landing page only, so the numbered names always mean the same sections
+    if (!/(^|\/)(index\.html)?$/.test(window.location.pathname)) return;
+
+    // Top-level sections, the booking widget and the footer, in page order
+    const pending = new Map();
+    let position = 0;
+    document.querySelectorAll('section, footer, ' + BOOKING_WIDGET_SELECTOR).forEach(element => {
+        const isWidget = element.matches(BOOKING_WIDGET_SELECTOR);
+        const isNested = element.parentElement && element.parentElement.closest('section, footer');
+        if (!isWidget && isNested) return;
+
+        position += 1;
+        pending.set(element, {
+            name: reachEventName(position, sectionSlug(element)),
+            inView: false,
+            timer: null
+        });
+    });
+    if (!pending.size) return;
+
+    function stopDwell(item) {
+        clearTimeout(item.timer);
+        item.timer = null;
+    }
+
+    // A section counts once it has stayed in view for SECTION_DWELL_MS.
+    // Jumping past it (a "Join the Party" link scrolls through every
+    // section on the way down) does not count.
+    function startDwell(element, item) {
+        if (item.timer || document.hidden) return;
+        item.timer = setTimeout(() => {
+            item.timer = null;
+            if (!item.inView || document.hidden) return;
+            trackEvent(item.name);
+            observer.unobserve(element);
+            pending.delete(element);
+        }, SECTION_DWELL_MS);
+    }
+
+    // Its own observer: the scroll-reveal observer is tuned for animation.
+    // "In view" means at least half of the section is on screen, or, for a
+    // section taller than the screen, it fills at least half the screen.
+    const thresholds = [];
+    for (let i = 0; i <= 100; i++) thresholds.push(i / 100);
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            const item = pending.get(entry.target);
+            if (!item) return;
+
+            const screenHeight = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
+            item.inView = entry.isIntersecting && (
+                entry.intersectionRatio >= 0.5 ||
+                entry.intersectionRect.height >= screenHeight * 0.5
+            );
+
+            if (item.inView) {
+                startDwell(entry.target, item);
+            } else {
+                stopDwell(item);
+            }
+        });
+    }, { threshold: thresholds });
+
+    pending.forEach((item, element) => observer.observe(element));
+
+    // Time in a background tab is not time in view
+    document.addEventListener('visibilitychange', () => {
+        pending.forEach((item, element) => {
+            if (document.hidden) {
+                stopDwell(item);
+            } else if (item.inView) {
+                startDwell(element, item);
+            }
+        });
+    });
+}
+
+// Link taps: one listener for the whole page
+function initClickTracking() {
+    document.addEventListener('click', function(e) {
+        const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+
+        const href = link.getAttribute('href').trim();
+
+        if (/^mailto:/i.test(href)) {
+            trackEvent('email_click', { location: analyticsLocation(link) });
+            return;
+        }
+
+        // In-page links (#submit-evidence, #faq), anything styled as a CTA
+        // button, and links to the how-to-play page
+        const isInPageLink = href.length > 1 && href.charAt(0) === '#';
+        const isCtaButton = /(^|[\s-])cta([\s-]|$)/.test(link.getAttribute('class') || '');
+        const isHowToPlay = /(^|\/)how-to-play\.html([?#]|$)/.test(href);
+
+        if (isInPageLink || isCtaButton || isHowToPlay) {
+            trackEvent('cta_click', {
+                link_text: analyticsText(link.textContent),
+                link_target: analyticsText(href),
+                location: analyticsLocation(link)
+            });
+        }
+    }, { passive: true });
+}
+
+// ═══════════════════════════════════════════════════════
 // INITIALIZATION
 // ═══════════════════════════════════════════════════════
 
@@ -430,4 +644,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initAccordions();
     initStickyHeader();
+    initSectionReachTracking();
+    initClickTracking();
 });

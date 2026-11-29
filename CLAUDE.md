@@ -58,7 +58,7 @@ JS (js/*.js)      = All behavior (organized by concern)
 **JavaScript Organization (js/ directory):**
 - `utils.js` - Device detection, UTM parameter tracking, hidden field population
 - `forms.js` - Form submission, localStorage recovery, retry logic with exponential backoff
-- `interactions.js` - Accordions, sticky header, scroll effects, analytics (for index.html)
+- `interactions.js` - Accordions, sticky header, scroll effects, analytics events (for index.html and how-to-play.html)
 - `playtest-interactions.js` - Playtest-specific: spot counter, date selection, capacity fetching (for playtest.html)
 - `feedback-interactions.js` - Feedback form: URL parameter parsing, form submission (for feedback.html)
 
@@ -186,6 +186,33 @@ brew install tidy-html5
 **Nested `fade-in-section` is supported.** A child element with the class inside a parent with the same class gets its own discrete reveal moment when scrolled into view, independent of the parent's animation.
 
 **Verifying scroll animations in playwright:** don't check initial computed styles at page load — for in-viewport elements the observer has already fired by the time you check. Instead: confirm the element is below the viewport (`getBoundingClientRect().top > innerHeight`), assert `opacity: 0`, call `scrollIntoView`, wait for the animation duration (1s or 0.8s), then assert `opacity: 1`.
+
+### Analytics Events
+
+`js/interactions.js` sends custom events to GA4 through the `gtag` snippet in the page head (`trackEvent()`):
+
+| Event | Fires when | Params |
+|---|---|---|
+| `reach_NN_<name>` | A top-level `<section>`, the booking widget (`#otcContainer`) or the footer has stayed in view for 1 second. Landing page only, once per page load. | none |
+| `cta_click` | A link to `#...`, a link with a `cta` class, or a link to `how-to-play.html` is tapped | `link_text`, `link_target`, `location` |
+| `email_click` | A `mailto:` link is tapped | `location` |
+| `faq_open` | An FAQ item opens (not when it closes) | `question` |
+
+**Reach names come from the page.** `NN` is the section's position in page order and `<name>` is its `id` (or first class), so the GA4 Events report sorts as a drop-off curve: `reach_01_hero` … `reach_08_submit_evidence`, `reach_09_booking_widget`, `reach_10_footer`. Adding or reordering sections in `index.html` needs no JS change, but it renumbers the events, so compare counts only within one page layout.
+
+**"In view"** means at least half of the section is on screen, or it fills at least half the screen. The 1-second dwell is there because the booking links (and the booking widget's own scroll-to-widget message) scroll past every section on the way down; a pass-through does not count.
+
+**Local testing never reaches GA.** On `localhost`, `127.0.0.1` and `file:` each event is written to the console with `console.debug` (`[analytics] name {params}`) and nothing is sent. In Chrome DevTools, turn on the Verbose level to see them.
+
+**Params need registering.** Event names show in GA4's standard reports with no setup. `location`, `link_text`, `link_target` and `question` appear only after each is registered as an event-scoped custom dimension in GA4 (Admin → Custom definitions).
+
+### Booking Widget Scroll Guard
+
+The Off the Couch embed script in `index.html` obeys a `scrollToTop` message from the widget by scrolling the page to `#otcContainer`. With the widget's default date set to "Earliest available date" (OTC → Booking site settings), the widget sends that message on every page load, which dragged visitors from the hero to the bottom of the page about two seconds after landing (found 2026-11-28).
+
+A small inline script directly **above** the embed script stops this. It listens for the same message first and blocks it unless the widget is on screen. Scroll requests made while a visitor is using the widget (changing date, moving to checkout) still work, and the page's own booking links are unaffected because they scroll through `initSmoothScrolling()` in `js/interactions.js`.
+
+**Keep the guard above the embed script.** It only works if its listener is registered first. When pasting a fresh embed snippet from OTC, replace the embed script only. After any change to the widget's default view in OTC, load the home page fresh and confirm it stays at the top.
 
 ### Image Treatment Patterns (`css/images.css`)
 
