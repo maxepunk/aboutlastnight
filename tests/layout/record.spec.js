@@ -1,32 +1,35 @@
 /**
- * Records the numbers the layout gates are judged by. Skipped unless RECORD=1.
+ * Records tests/layout/targets.json. Skipped unless RECORD=1.
  *
  *   PowerShell:  $env:RECORD=1; npm run test:layout -- record
  *   bash:        RECORD=1 npm run test:layout -- record
  *
- * The other pages' fingerprints are the state before the landing page work.
- * An existing tests/layout/baseline/fingerprints.json is never overwritten
- * unless RECORD_FINGERPRINTS=1 is set too, so a later re-record cannot
- * replace the before state with the after state.
+ * READ THIS BEFORE RECORDING. `today` is measured from index.html as it is
+ * in this checkout. It was recorded on 2026-11-29 from the page before the
+ * landing photo upgrade, and that page no longer exists. Recording `today`
+ * after the page has changed makes "today" mean the changed page, and every
+ * check against it then compares the page with itself. Record only on a
+ * checkout of the page you mean to be "before".
  *
- * Needs the image mock-up's server on port 8010, started from the main
- * checkout: python .superpowers/brainstorm/image-upgrade/serve.py
+ * `mockup` is measured from the design's mock-up, served on port 8010 from
+ * the main checkout (python .superpowers/brainstorm/image-upgrade/serve.py;
+ * that folder is not in git). When nothing answers on port 8010, the stored
+ * `mockup` values are kept and the output says so.
  *
- * Writes tests/layout/targets.json (tracked) and the other pages'
- * fingerprints to tests/layout/baseline/ (local to this machine). Then
- * checks the bench measures the mock-up as the design spec does, which
- * proves the measurements were ported correctly.
+ * targets.json is written only once this record's own checks pass: the
+ * bench measures the mock-up as the design spec does, and the ten reach_
+ * names are in page order.
+ *
+ * The other pages' fingerprints are not recorded here: see
+ * other-pages.spec.js (RECORD_FINGERPRINTS=1).
  */
 
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('../utils/fixtures');
-const { WIDTHS, PHONE_WIDTHS, open, measure, contrast, arrowGaps, fingerprintRecord, sha1, reachNames, anchorLandings } = require('../utils/landing-measure');
+const { WIDTHS, PHONE_WIDTHS, open, measure, contrast, arrowGaps, reachNames, anchorLandings } = require('../utils/landing-measure');
 
 const MOCKUP = 'http://localhost:8010/.superpowers/brainstorm/image-upgrade/phone.html';
 const TARGETS = path.join(__dirname, 'targets.json');
-const BASELINE = path.join(__dirname, 'baseline');
-const OTHER_PAGES = ['/how-to-play.html', '/press.html'];
-const OTHER_SIZES = [[375, 812], [1440, 900]];
 
 // Page length of the mock-up at each width, from the design spec
 const SPEC_MOCKUP_PX = { 375: 15034, 834: 15216, 1024: 15264, 1150: 14552, 1280: 14275, 1440: 14511, 1920: 15106, 2560: 15874 };
@@ -44,39 +47,37 @@ async function landing(page, url, size) {
   };
 }
 
+/** True when the mock-up's server answers on port 8010. */
+async function mockupServed() {
+  try {
+    const res = await fetch(MOCKUP, { signal: AbortSignal.timeout(3000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 test('record the baselines', async ({ page }) => {
   test.skip(process.env.RECORD !== '1', 'set RECORD=1 to record the baselines');
   test.setTimeout(10 * 60 * 1000);
 
+  const stored = JSON.parse(fs.readFileSync(TARGETS, 'utf8'));
+  const measureMockup = await mockupServed();
+  if (!measureMockup) {
+    console.log(`[record] Nothing answers at ${MOCKUP}. Kept the stored mockup values in ${TARGETS}.`);
+  }
+
   // Today's page and the mock-up at every width, and at the further phone sizes
   const widths = {};
   for (const size of [...WIDTHS, ...PHONE_WIDTHS]) {
-    widths[key(size)] = { today: await landing(page, '/index.html', size), mockup: await landing(page, MOCKUP, size) };
+    const mockup = measureMockup ? await landing(page, MOCKUP, size) : stored.widths[key(size)].mockup;
+    if (!mockup) throw new Error(`No stored mockup values for ${key(size)}, and the mock-up is not served on port 8010`);
+    widths[key(size)] = { today: await landing(page, '/index.html', size), mockup };
   }
 
   // Section reach events at 1440 by 900, and where the in-page links land
   const reach = await reachNames(page);
   const anchors = await anchorLandings(page);
-
-  // The other pages, element by element. Kept unless told to overwrite.
-  const fingerprintFile = path.join(BASELINE, 'fingerprints.json');
-  const keepFingerprints = fs.existsSync(fingerprintFile) && process.env.RECORD_FINGERPRINTS !== '1';
-  const fingerprints = {};
-  for (const url of keepFingerprints ? [] : OTHER_PAGES) {
-    for (const size of OTHER_SIZES) {
-      await open(page, url, size);
-      const record = await fingerprintRecord(page);
-      fingerprints[`${url} ${key(size)}`] = { sha1: sha1(record), record };
-    }
-  }
-  if (keepFingerprints) {
-    console.log(`Kept ${fingerprintFile}. Set RECORD_FINGERPRINTS=1 to record it again.`);
-  } else {
-    fs.mkdirSync(BASELINE, { recursive: true });
-    fs.writeFileSync(fingerprintFile, JSON.stringify(fingerprints, null, 1) + '\n');
-  }
-
-  fs.writeFileSync(TARGETS, JSON.stringify({ widths, reach, anchors }, null, 2) + '\n');
 
   // The bench measures the mock-up as the spec does (the spec's widths only)
   for (const size of WIDTHS) {
@@ -91,4 +92,8 @@ test('record the baselines', async ({ page }) => {
   reach.forEach((name, i) => expect(name.startsWith(`reach_${String(i + 1).padStart(2, '0')}_`), name).toBe(true));
   expect(reach[0]).toBe('reach_01_hero');
   expect(reach[9]).toBe('reach_10_footer');
+
+  // Only now that the checks above have passed
+  fs.writeFileSync(TARGETS, JSON.stringify({ widths, reach, anchors }, null, 2) + '\n');
+  console.log(`[record] Wrote ${TARGETS} (today from this checkout's index.html; mockup ${measureMockup ? 'measured' : 'kept'}).`);
 });

@@ -15,6 +15,11 @@ const crypto = require('crypto');
 const WIDTHS = [[375, 812], [834, 1112], [1024, 768], [1150, 800], [1280, 800], [1440, 900], [1920, 1080], [2560, 1300]];
 // Further phone sizes, recorded for the phone gates (not iterated by WIDTHS users)
 const PHONE_WIDTHS = [[360, 740], [390, 844], [414, 896], [430, 932]];
+// The landing page's photo budget: every file its <img> tags name, together
+const PHOTO_BUDGET_KB = 2700;
+// The page's two web fonts, from Google Fonts (css/base.css). The measured
+// suites need them: without them every length and line break is different.
+const WEB_FONTS = ['Bebas Neue', 'Barlow'];
 
 /** Set the viewport, load the page, then prepare it. */
 async function open(page, path, [w, h]) {
@@ -27,9 +32,11 @@ async function open(page, path, [w, h]) {
  * Put the page in a state that measures the same every time: no smooth
  * scrolling, every scroll-reveal element shown with no transition, every
  * image loaded, fonts in, and the booking bar back in the page flow.
+ * Throws "web fonts did not load" when either web font is missing (they
+ * come from Google Fonts, so the measured suites need the network).
  */
 async function prepare(page) {
-  await page.evaluate(async () => {
+  await page.evaluate(async (fonts) => {
     document.documentElement.style.scrollBehavior = 'auto';
     // js/interactions.js hides these with inline opacity and transform until
     // they scroll into view; the visible class alone does not override that
@@ -44,9 +51,14 @@ async function prepare(page) {
       return img.complete ? null : new Promise((done) => { img.addEventListener('load', done); img.addEventListener('error', done); });
     }));
     await document.fonts.ready;
+    // check() alone says true for a family with no font face at all, so the
+    // family must also have a face that loaded
+    const missing = fonts.filter((family) => !document.fonts.check(`16px "${family}"`)
+      || ![...document.fonts].some((f) => f.family.replace(/["']/g, '') === family && f.status === 'loaded'));
+    if (missing.length) throw new Error(`web fonts did not load: ${missing.join(', ')} (they come from Google Fonts, so the measured suites need the network)`);
     const bar = document.querySelector('.booking-bar');
     if (bar) bar.classList.remove('sticky');
-  });
+  }, WEB_FONTS);
 }
 
 /**
@@ -298,4 +310,4 @@ async function anchorLandings(page, sizes = [[375, 812], [1440, 900]]) {
   return anchors;
 }
 
-module.exports = { WIDTHS, PHONE_WIDTHS, ANCHORS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1, reachNames, anchorLandings };
+module.exports = { WIDTHS, PHONE_WIDTHS, PHOTO_BUDGET_KB, WEB_FONTS, ANCHORS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1, reachNames, anchorLandings };

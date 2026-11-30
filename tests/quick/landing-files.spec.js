@@ -1,52 +1,36 @@
 /**
- * Quick test: the landing page photo files
+ * Quick test: the photo files the landing page uses
  *
- * Each photo meets its size rule and carries no camera data. The weight test
- * holds the page's photo budget. No page is opened.
+ * Holds whatever the content is: every <img src="images/..."> in
+ * index.html names a file that exists, carries no camera data (no EXIF,
+ * XMP or IPTC: no APP1 or APP13 segment) and has no colour profile but
+ * sRGB. No page is opened.
+ *
+ * Each approved photo's own size rule is in tests/acceptance/; the photo
+ * budget is a layout gate (tests/layout/gates.spec.js).
  */
 
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('../utils/fixtures');
 const { jpegInfo } = require('../utils/jpeg-info');
-const { LANDING_PHOTOS } = require('../utils/landing-photos');
-const IMAGES = path.join(__dirname, '..', '..', 'images');
-const img = (file) => path.join(IMAGES, file);
-const withRule = (rules) => LANDING_PHOTOS.filter((p) => rules.includes(p.rule));
+const ROOT = path.join(__dirname, '..', '..');
 
-test('every landing photo exists', () => {
-  for (const { file } of LANDING_PHOTOS) expect(fs.existsSync(img(file)), file).toBe(true);
+const pagePhotos = () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const srcs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => (m[0].match(/\ssrc="([^"]*)"/) || [])[1]);
+  return [...new Set(srcs.filter((src) => src && src.startsWith('images/')))];
+};
+
+test('every photo on the landing page exists', () => {
+  const photos = pagePhotos();
+  expect(photos.length, 'photos on the page').toBeGreaterThan(0);
+  for (const src of photos) expect(fs.existsSync(path.join(ROOT, src)), src).toBe(true);
 });
-test('1600 wide and 1200 wide photos are exactly that wide', () => {
-  for (const { file, rule } of withRule(['1600 wide', '1200 wide'])) {
-    expect(jpegInfo(img(file)).width, file).toBe(parseInt(rule, 10));
+
+test('no photo on the landing page carries camera data or a profile other than sRGB', () => {
+  for (const src of pagePhotos()) {
+    const i = jpegInfo(path.join(ROOT, src));
+    expect(i.metadata, `${src}: APP1 (EXIF, XMP) and APP13 (IPTC) segments`).toEqual([]);
+    if (i.icc !== null) expect(i.icc, src).toMatch(/sRGB/);
   }
-});
-test('short side 640 photos have a short side of 640', () => {
-  for (const { file } of withRule(['short side 640'])) {
-    const { width, height } = jpegInfo(img(file));
-    expect(Math.min(width, height), file).toBe(640);
-  }
-});
-test('object photos are 600 by 600', () => {
-  for (const { file } of withRule(['600 by 600'])) {
-    const { width, height } = jpegInfo(img(file));
-    expect([width, height], file).toEqual([600, 600]);
-  }
-});
-test('no landing photo carries camera data or a profile other than sRGB', () => {
-  for (const { file } of LANDING_PHOTOS) {
-    const i = jpegInfo(img(file));
-    expect(i.exif, file).toBe(false);
-    if (i.icc !== null) expect(i.icc, file).toMatch(/sRGB/);
-  }
-});
-test('the landing photos and the four older ones stay under 2,700 KB', () => {
-  const files = [...LANDING_PHOTOS.map((p) => p.file),
-    'aln-01-arrival.jpg', 'aln-05-intergenerational.jpg', 'aln-06-joy-bar.jpg', 'aln-07-flashlights.jpg'];
-  const kb = files.reduce((sum, f) => sum + fs.statSync(img(f)).size, 0) / 1024;
-  expect(kb).toBeLessThanOrEqual(2700);
-});
-test('the flashlights photo is still 1600 by 1200 because the JSON-LD points at it', () => {
-  const { width, height } = jpegInfo(img('aln-07-flashlights.jpg'));
-  expect([width, height]).toEqual([1600, 1200]);
 });

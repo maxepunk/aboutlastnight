@@ -1,6 +1,8 @@
 /**
- * The photos the landing page uses, and the size rule each must meet.
- * Used by quick/landing-files.spec.js.
+ * Acceptance data: the photos of the landing photo upgrade approved on
+ * 2026-11-29, and the size rule each file was exported to. Used by
+ * acceptance/landing-files.spec.js. When a photo is replaced on purpose,
+ * update its line or delete it.
  */
 const LANDING_PHOTOS = [
   { file: 'aln-10-marcus-wall.jpg', rule: '1600 wide' },

@@ -46,5 +46,29 @@ test('jpegInfo reads a file already on the site', () => {
   const i = jpegInfo(path.join(ROOT, 'images', 'aln-01-arrival.jpg'));
   expect([i.width, i.height]).toEqual([1600, 900]);
   expect(i.exif).toBe(false);
+  expect(i.metadata).toEqual([]);
   expect(i.icc).toMatch(/sRGB/);
+});
+
+// A JPEG's header with one segment before its size: enough for jpegInfo
+const segment = (marker, body) => {
+  const b = Buffer.from(body, 'latin1');
+  const head = Buffer.from([0xff, marker, 0, 0]);
+  head.writeUInt16BE(b.length + 2, 2);
+  return Buffer.concat([head, b]);
+};
+const jpegWith = (...segments) => Buffer.concat([Buffer.from([0xff, 0xd8]), ...segments,
+  segment(0xc0, '\x08\x00\x02\x00\x03\x01\x01\x11\x00'), Buffer.from([0xff, 0xd9])]);
+
+test('jpegInfo reports XMP and IPTC as well as EXIF', () => {
+  const xmp = jpegInfo(jpegWith(segment(0xe1, 'http://ns.adobe.com/xap/1.0/\0<x:xmpmeta/>')));
+  expect([xmp.width, xmp.height]).toEqual([3, 2]);
+  expect(xmp.exif).toBe(false);
+  expect(xmp.metadata).toEqual(['APP1 http://ns.adobe.com/xap/1.0/']);
+  const iptc = jpegInfo(jpegWith(segment(0xed, 'Photoshop 3.0\x008BIM')));
+  expect(iptc.metadata).toEqual(['APP13 Photoshop 3.0']);
+  const exif = jpegInfo(jpegWith(segment(0xe1, 'Exif\0\0MM')));
+  expect(exif.exif).toBe(true);
+  expect(exif.metadata).toEqual(['APP1 Exif']);
+  expect(jpegInfo(jpegWith()).metadata).toEqual([]);
 });

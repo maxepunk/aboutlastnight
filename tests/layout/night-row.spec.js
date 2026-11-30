@@ -6,16 +6,23 @@
  * take 84% of the row's content width, the others 64%; photos are 212 tall;
  * "Swipe →" shows under the row.
  * 769 to 1199: two rows of three; nothing scrolls; no hint.
- * 1200 and up: one row of six, min(1400px, 100vw - 4rem) wide, centred.
+ * 1200 and up: one row of six, min(1400px, 100vw - 4rem) wide, centred;
+ * no step title wraps to a second line.
  * At every size the red rule over steps 2 to 4 runs unbroken: each loop
- * kicker ends where the next one on the same row starts.
+ * kicker ends where the next one on the same row starts, and the rule ends
+ * at step 4's right edge.
  * The object row is three equal squares, at most 720 wide and centred.
+ * On a phone the row can be reached and scrolled by keyboard, and its
+ * focus ring shows on all four sides.
+ *
+ * Holds whatever the content is: the words of the steps and the hint are
+ * not checked here (tests/acceptance/ pins them), only how the row lays out.
  */
 
 const { test, expect } = require('../utils/fixtures');
 const { open } = require('../utils/landing-measure');
 
-const SIZES = [[375, 812], [1024, 768], [1199, 800], [1200, 800], [1440, 900]];
+const SIZES = [[375, 812], [1024, 768], [1199, 800], [1200, 800], [1280, 800], [1440, 900]];
 
 const read = (page) => page.evaluate(() => {
   const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
@@ -28,11 +35,14 @@ const read = (page) => page.evaluate(() => {
     night: box(night),
     row: { ...box(row), scrollWidth: row.scrollWidth, clientWidth: row.clientWidth,
       content: row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) },
-    figures: [...row.children].map((f) => ({ ...box(f), loop: f.classList.contains('loop'),
-      img: box(f.querySelector('img')), kicker: box(f.querySelector('.night__kicker')) })),
+    figures: [...row.children].map((f) => {
+      const title = f.querySelector('figcaption b');
+      return { ...box(f), loop: f.classList.contains('loop'), last: f.classList.contains('loop--last'),
+        img: box(f.querySelector('img')), kicker: box(f.querySelector('.night__kicker')),
+        titleLines: Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)) };
+    }),
     hint: { display: getComputedStyle(hint).display, visible: hint.getClientRects().length > 0,
-      text: hint.textContent.replace(/\s+/g, ' ').trim(), before: before.content,
-      borderLeft: getComputedStyle(hint).borderLeftWidth },
+      before: before.content, borderLeft: getComputedStyle(hint).borderLeftWidth },
     objects: [...document.querySelectorAll('.object-row figure')].map(box),
     objectRow: box(document.querySelector('.object-row')),
   };
@@ -55,7 +65,6 @@ for (const [w, h] of SIZES) {
         expect(Math.abs(f.img.height - 212), `step ${i + 1} photo height`).toBeLessThanOrEqual(0.5);
       });
       expect(r.hint.visible, 'hint visible').toBe(true);
-      expect(r.hint.text).toBe('Swipe →');
     } else if (w < 1200) {
       for (const i of [1, 2]) expect(Math.abs(tops[i] - tops[0]), `step ${i + 1} on the first row`).toBeLessThanOrEqual(0.5);
       for (const i of [4, 5]) expect(Math.abs(tops[i] - tops[3]), `step ${i + 1} on the second row`).toBeLessThanOrEqual(0.5);
@@ -66,6 +75,7 @@ for (const [w, h] of SIZES) {
       for (const i of [1, 2, 3, 4, 5]) expect(Math.abs(tops[i] - tops[0]), `step ${i + 1} on the one row`).toBeLessThanOrEqual(0.5);
       expect(r.row.scrollWidth, 'the row does not scroll').toBeLessThanOrEqual(r.row.clientWidth);
       expect(r.hint.visible, 'hint hidden').toBe(false);
+      r.figures.forEach((f, i) => expect(f.titleLines, `step ${i + 1} title on one line`).toBe(1));
       if (w === 1440) {
         expect(Math.abs(r.night.width - 1376), 'block width').toBeLessThanOrEqual(0.5);
         expect(Math.abs((r.night.left + r.night.right) / 2 - r.page / 2), 'block centred').toBeLessThanOrEqual(1);
@@ -80,6 +90,10 @@ for (const [w, h] of SIZES) {
       if (!near(a.top, b.top, 0.5)) continue;  // the next one is on the next row
       expect(Math.abs(a.right - b.left), `rule from step ${i + 2} to step ${i + 3}`).toBeLessThanOrEqual(0.5);
     }
+    // ...and ends at the right edge of the last step it covers, step 4
+    const last = r.figures.filter((f) => f.last);
+    expect(last, 'one step ends the loop').toHaveLength(1);
+    expect(Math.abs(last[0].kicker.right - last[0].right), `the rule ends at step 4's right edge (${last[0].kicker.right} vs ${last[0].right})`).toBeLessThanOrEqual(0.5);
 
     expect(r.hint.before).toBe('none');
     expect(r.hint.borderLeft).toBe('0px');
@@ -136,11 +150,15 @@ test('the row scrolls by keyboard at 375x812', async ({ page }) => {
     await page.keyboard.press('Tab');
   }
   const outline = await page.evaluate(() => {
-    const cs = getComputedStyle(document.activeElement);
-    return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+    const el = document.activeElement, cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    const width = parseFloat(cs.outlineWidth), out = parseFloat(cs.outlineOffset) + width;   // how far the ring reaches past the border box
+    return { style: cs.outlineStyle, width, left: r.left - out, right: r.right + out, page: document.documentElement.clientWidth };
   });
   expect(outline.style, 'focus outline').not.toBe('none');
   expect(outline.width, 'focus outline width').toBeGreaterThan(0);
+  // The row runs to both screen edges, so a ring outside it would be cut off at the sides
+  expect(outline.left, 'focus ring left side on screen').toBeGreaterThanOrEqual(0);
+  expect(outline.right, 'focus ring right side on screen').toBeLessThanOrEqual(outline.page);
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
   await expect.poll(() => page.evaluate(() => document.querySelector('.night__row').scrollLeft), { timeout: 3000 }).toBeGreaterThan(0);
 });

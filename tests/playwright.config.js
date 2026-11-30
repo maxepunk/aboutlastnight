@@ -3,17 +3,19 @@ const { defineConfig, devices } = require('@playwright/test');
 
 /**
  * Playwright configuration for About Last Night test suite
- * Supports three modes: quick (pre-commit), comprehensive (pre-deployment)
- * and layout (page measurements against recorded baselines)
+ * Supports four modes: quick (pre-commit), comprehensive (pre-deployment),
+ * layout (page measurements that hold whatever the content is) and
+ * acceptance (the record of the landing photo upgrade as approved on
+ * 2026-11-29). Acceptance runs with layout mode's settings.
  */
 
 // Determine test mode from environment variable
 const testMode = process.env.TEST_MODE || 'quick';
 const isQuickMode = testMode === 'quick';
-const isLayoutMode = testMode === 'layout';
+const isLayoutMode = testMode === 'layout' || testMode === 'acceptance';
 const isFastMode = isQuickMode || isLayoutMode;
 
-const TEST_DIRS = { quick: './quick', comprehensive: './comprehensive', layout: './layout' };
+const TEST_DIRS = { quick: './quick', comprehensive: './comprehensive', layout: './layout', acceptance: './acceptance' };
 if (!TEST_DIRS[testMode]) throw new Error(`Unknown TEST_MODE: ${testMode}`);
 
 module.exports = defineConfig({

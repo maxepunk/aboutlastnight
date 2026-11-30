@@ -9,9 +9,10 @@
  *   node run-tests.js --mode=quick --watch      # Watch mode
  *   node run-tests.js --mode=layout             # Layout measurements
  *   node run-tests.js --mode=layout record      # Extra arguments go to Playwright
+ *   node run-tests.js --mode=acceptance         # The approved build's record
  *
  * Environment variables:
- *   TEST_MODE=quick|comprehensive|layout
+ *   TEST_MODE=quick|comprehensive|layout|acceptance
  *   BASE_URL=http://localhost:8000 or https://aboutlastnightgame.com
  *   USE_LOCAL_SERVER=true|false (auto-start Python server)
  *   MOCK_BACKENDS=true|false (mock Google Apps Script responses)
@@ -29,8 +30,8 @@ const watch = args.includes('--watch');
 const passThrough = args.filter(arg => !arg.startsWith('--mode=') && arg !== '--watch');
 
 // Validate mode
-if (!['quick', 'comprehensive', 'layout'].includes(mode)) {
-  console.error('❌ Invalid mode. Use --mode=quick, --mode=comprehensive or --mode=layout');
+if (!['quick', 'comprehensive', 'layout', 'acceptance'].includes(mode)) {
+  console.error('❌ Invalid mode. Use --mode=quick, --mode=comprehensive, --mode=layout or --mode=acceptance');
   process.exit(1);
 }
 
@@ -40,8 +41,8 @@ const env = {
   TEST_MODE: mode,
 };
 
-// Quick mode defaults (layout mode uses the same)
-if (mode === 'quick' || mode === 'layout') {
+// Quick mode defaults (layout and acceptance modes use the same)
+if (mode === 'quick' || mode === 'layout' || mode === 'acceptance') {
   env.USE_LOCAL_SERVER = env.USE_LOCAL_SERVER || 'true';
   env.BASE_URL = env.BASE_URL || 'http://localhost:8000';
   env.MOCK_BACKENDS = env.MOCK_BACKENDS || 'true';

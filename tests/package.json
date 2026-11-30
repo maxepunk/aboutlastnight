@@ -6,6 +6,7 @@
     "test:quick": "node run-tests.js --mode=quick",
     "test:comprehensive": "node run-tests.js --mode=comprehensive",
     "test:layout": "node run-tests.js --mode=layout",
+    "test:acceptance": "node run-tests.js --mode=acceptance",
     "test:watch": "node run-tests.js --mode=quick --watch",
     "setup": "npm install && npx playwright install chromium"
   },
