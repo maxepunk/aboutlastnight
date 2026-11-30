@@ -90,6 +90,27 @@ Welcome! This guide will get you editing content on the About Last Night landing
 
 ---
 
+### Also: Landing Page Photos
+
+Every photo on the landing page has its own comment marker. None of them are backgrounds.
+
+**How to find one**:
+1. Open `index.html`
+2. Search for "EDITABLE IMAGE" and press Enter to step from photo to photo, or search for the marker name, e.g. "FAQ HEADER" or "SF CHRONICLE QUOTE"
+3. For the six-step row, search for "HOW THE NIGHT GOES"
+
+**What you can change yourself**:
+- A photo's description: the text inside `alt="..."`
+- The six steps' titles and lines, in place. In `<b><i>2</i>Unlock</b>Every puzzle unlocks a piece of the past.` the title is "Unlock" and the line is the text after `</b>`.
+
+**Photo headers** (the photo at the top of four sections) carry four values in `style="..."`: `--h` is the height on a phone, `--pos` is which part of the photo shows on a phone, `--h-wide` is the height on wider screens, and `--pos-wide` is which part shows on wider screens. They are tuned to that photo.
+
+**Ask a developer** before swapping a photo for a new one or changing a header's height. A new photo needs new crop values, and the heading over a header photo must stay easy to read.
+
+All marker names and the full steps are in `docs/CONTENT_GUIDE.md`, under "Landing Page Photos".
+
+---
+
 ## The Edit-Preview-Publish Workflow
 
 ### Step 1: Edit
@@ -185,6 +206,8 @@ The system has safety features:
 | Update tagline | "HERO SECTION" or current tagline | Text between `<p class="hook">` tags |
 | Add FAQ | "FAQ SECTION" | Copy existing FAQ block, change text |
 | Update creator bio | "CREATOR PROFILES" or creator name | Text in bio paragraphs |
+| Find a photo | "EDITABLE IMAGE" or the marker name | `alt` text; ask a developer to swap the photo |
+| Edit the six steps | "HOW THE NIGHT GOES" | Each step's title and line |
 
 ---
 

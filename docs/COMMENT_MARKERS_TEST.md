@@ -12,6 +12,50 @@ This file tests the box-drawing characters for comment markers to ensure they re
 <!-- ═══════════════════════════════════════════════════════ -->
 ```
 
+## Image Block Pattern
+
+```html
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EDITABLE IMAGE: [IMAGE NAME]                            -->
+<!-- SAFE TO EDIT: Replace src, update alt text              -->
+<!-- DO NOT EDIT: class names, and the crop values tuned to  -->
+<!--   this photo                                            -->
+<!-- FIND WITH: Search for "[IMAGE NAME]" or the file name   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+```
+
+## Content and Image Markers in index.html
+
+In page order. Search `index.html` for `EDITABLE CONTENT:` and `EDITABLE IMAGE:` to check this list against the file.
+
+| Marker | Kind |
+|--------|------|
+| HERO SECTION | CONTENT |
+| PRICING AND DATES | CONTENT |
+| WHAT HAPPENED LAST NIGHT | CONTENT |
+| WHAT HAPPENED HEADER | IMAGE |
+| PHOTO WITH THE FIRST TRI-CITY QUOTE | IMAGE |
+| FRAGMENTED MEMORIES | CONTENT |
+| FRAGMENTED MEMORIES HEADER | IMAGE |
+| THREE OBJECTS | IMAGE |
+| PHOTO WITH THE SF CHRONICLE QUOTE | IMAGE |
+| WHAT EXACTLY IS THIS | CONTENT |
+| WHAT EXACTLY HEADER | IMAGE |
+| HOW THE NIGHT GOES | CONTENT |
+| WHAT EXACTLY CONTAINED BANNER | IMAGE |
+| PHOTO WITH THE FIRST PLAYER QUOTE | IMAGE |
+| WHY WE MADE THIS | CONTENT |
+| PHILOSOPHY SIDE-BY-SIDE | IMAGE |
+| PHILOSOPHY FULL-BLEED CLOSER | IMAGE |
+| PHOTO WITH THE SECOND TRI-CITY QUOTE | IMAGE |
+| FAQ HEADER | IMAGE |
+| PHOTO WITH THE LAST PLAYER QUOTE | IMAGE |
+| TICKETING WIDGET | CONTENT |
+| BOOKING FULL-BLEED PRELUDE | IMAGE |
+| FOOTER AND CONTACT INFO | CONTENT |
+
+`tests/quick/landing-structure.spec.js` checks that the photo header, photo-with-quote, THREE OBJECTS and HOW THE NIGHT GOES markers are present.
+
 ## Structural Component Pattern
 
 ```html

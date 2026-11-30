@@ -77,7 +77,7 @@ git push origin main
 ```
 GitHub Pages auto-deploys from main branch. Changes live within 1-2 minutes.
 
-**Pre-commit hook:** Automatically validates HTML structure using `tidy`. Blocks commits with validation errors and shows line numbers. Never use `git commit --no-verify` for deployment.
+**Pre-commit hook:** Validates staged HTML with `tidy`, blocks commits with validation errors and shows line numbers. It is opt-in per checkout (see "Installing Git Hooks") and does nothing until `tidy` is installed. Never use `git commit --no-verify` for deployment.
 
 ### Testing Locally
 ```bash
@@ -89,7 +89,14 @@ xdg-open index.html # Linux
 # Test forms (requires local server)
 python3 -m http.server
 # Then visit http://localhost:8000
+
+# Automated tests (Playwright, in tests/; one-time: cd tests && npm run setup)
+cd tests
+npm run test:quick     # fast checks, form backends mocked
+npm run test:layout    # landing page layout gates
 ```
+
+**A plain local server sends analytics.** Opening `index.html` through `python -m http.server` loads the real `gtag` snippet and the booking widget, and each sends a page view to GA4. The Playwright suite does not: `tests/utils/fixtures.js` serves every page with the analytics tag and the widget stripped. Use the suite for measuring and checking the page. See `tests/README.md`.
 
 **Full testing requires deployment** - Push to GitHub Pages to test live forms against Google Apps Script backend.
 
@@ -124,7 +131,7 @@ git checkout pre-refactor-backup
    - Feedback: `js/feedback-interactions.js`
 
 ### Installing Git Hooks
-Pre-commit hook validates HTML before allowing commits:
+Pre-commit hook validates HTML before allowing commits. It is not installed by default; each checkout opts in:
 ```bash
 # Copy hook from .githooks to .git/hooks
 cp .githooks/pre-commit .git/hooks/pre-commit
@@ -142,6 +149,8 @@ sudo apt-get install tidy
 # macOS
 brew install tidy-html5
 ```
+
+What the hook does, from `.githooks/pre-commit`: it runs only when the commit stages an `.html` file. If `tidy` is missing it prints a warning and lets the commit through, without running anything else. With `tidy` present it validates each staged HTML file, then runs `npm run test:quick` if `tests/node_modules` exists.
 
 ## Architecture Patterns
 
@@ -202,7 +211,7 @@ brew install tidy-html5
 
 **"In view"** means at least half of the section is on screen, or it fills at least half the screen. The 1-second dwell is there because the booking links (and the booking widget's own scroll-to-widget message) scroll past every section on the way down; a pass-through does not count.
 
-**Local testing never reaches GA.** On `localhost`, `127.0.0.1` and `file:` each event is written to the console with `console.debug` (`[analytics] name {params}`) and nothing is sent. In Chrome DevTools, turn on the Verbose level to see them.
+**These events never reach GA from local testing.** On `localhost`, `127.0.0.1` and `file:` each event is written to the console with `console.debug` (`[analytics] name {params}`) and nothing is sent. In Chrome DevTools, turn on the Verbose level to see them. The page view is different: the `gtag` snippet sends it on every load, including a load from a local server (see "Testing Locally").
 
 **Params need registering.** Event names show in GA4's standard reports with no setup. `location`, `link_text`, `link_target` and `question` appear only after each is registered as an event-scoped custom dimension in GA4 (Admin → Custom definitions).
 
@@ -222,15 +231,21 @@ In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which p
 
 ### Image Treatment Patterns (`css/images.css`)
 
-Three CSS patterns for foreground marketing photos that layer over the noir-parallax background system:
+Seven CSS patterns for the landing page's photos. No section has a photo behind it any more (see "Background Images" below), so all of them are foreground photos on the plain page colour, `#0a0a0a`. Two layouts: phone up to 768px wide, wide from 769px.
 
-- **`.side-by-side`** — portrait image + paragraph cluster (260px wide image default; `.side-by-side--image-right` modifier flips to text-on-left). Mobile collapses to single column.
+- **`.side-by-side`** — portrait image + paragraph cluster (260px wide image default; `.side-by-side--image-right` modifier flips to text-on-left). Mobile collapses to single column. Used in OUR PHILOSOPHY.
 - **`.inline-banner`** — landscape strip inside the section's content column (max-width 900px).
-- **`.section-closer-image` / `.section-prelude-image` / `.section-interlude-image`** — cinematic 21:9 full-bleed strips that break out of section padding via negative margins. Closer hugs section bottom, prelude hugs section top, interlude is a body-level sibling between sections.
+- **`.section-closer-image` / `.section-prelude-image`** — cinematic 21:9 full-bleed strips that break out of section padding via negative margins. Closer hugs section bottom (OUR PHILOSOPHY), prelude hugs section top (the booking section). The body-level interlude strip, `.section-interlude-image`, is gone.
+- **`.photo-head`**: photo header, the first child of four sections (What Happened, Fragmented Memories, What Exactly, FAQ). A full-width photo fades to the page colour at its bottom, and the next element is pulled up over the fade (58px on a phone, 84px wide) so the heading sits on it. The wrapper's inline `style` carries four values: `--h` and `--pos` (height and `object-position` on a phone), `--h-wide` and `--pos-wide` (the same from 769px). Heights are fixed pixels and do not grow with the screen. Modifiers: `.photo-head--dim` darkens a bright photo a little; `.photo-head--early` starts the fade lower, for a short header. **The readability rule:** the fade must be fully solid `#0a0a0a` behind the heading's letters, which means the last 62px of the header on a phone and the last 88px on wide screens. Nearly solid is not enough. A new photo or a new height needs the heading contrast checked again (`tests/layout/headers.spec.js`, 3.3:1 or better).
+- **`.quote-pair`**: a photo with a quote. A top-level `<div>` (not a `<section>`) holding `.quote-photo` and the existing `.testimonial`. Phone: the photo is full width at 16:9 and fades out; the quote box tucks 1.2rem under it. Wide: side by side, photo at 16:10; `.quote-pair--left` or `--right` says which side the photo is on. Crop is `object-position` inline on the `<img>`.
+- **`.object-row`**: three square close-ups in Fragmented Memories. The files are cropped square (600×600), so there is no crop value anywhere.
+- **`.night`**: the six-step row, "How the night goes", in What Exactly. Phone: one row that scrolls sideways and snaps. 769 to 1199: two rows of three. 1200 and up: one row of six, wider than the text column. Steps 2 to 4 have the class `loop` and share one red rule. Each step's line is a `<figcaption>`; each photo's crop is `object-position` inline.
 
-**Per-image crops live in inline `<img>` `style` attributes**, NOT in the CSS class. `aspect-ratio` and `object-position` are tuned per source composition — the class handles layout/border/shadow, the inline style handles the image-specific crop math. **Swapping an image requires re-tuning these values** to preserve the subjects in frame. Comment markers in the HTML flag this for content editors.
+**Per-image crops live in the HTML**, NOT in the CSS class: inline `aspect-ratio` and `object-position` on the `<img>`, or the four custom properties on a `.photo-head`. They are tuned per source composition; the class handles layout/border/shadow. **Swapping an image requires re-tuning these values** to preserve the subjects in frame. Comment markers in the HTML flag this for content editors.
 
-See `docs/superpowers/specs/2026-04-06-image-integration-design.md` for the per-image crop spec table and full design rationale.
+**`width` and `height` on photos.** The photos in the four newer patterns and the banner carry their file's real `width` and `height`, so the browser reserves their space before they load. An `<img>` with a `height` attribute keeps that many pixels of height unless CSS sets `height`. That is why `.inline-banner img` and `.quote-photo img` set `height: auto` (their ratio comes from `aspect-ratio`), `.photo-head img` and `.object-row img` set `height: 100%`, and `.night__row img` sets `212px` on a phone and `auto` from 769px. A new pattern whose photo carries `height` must set `height` in its CSS too. The side-by-side, closer and prelude photos carry no `width` or `height`.
+
+See `docs/superpowers/specs/2026-11-29-landing-photo-upgrade-design.md` for the current layout, the per-photo values and the fade stops. `docs/superpowers/specs/2026-04-06-image-integration-design.md` is the earlier design that introduced the first three patterns.
 
 ## Form Integration Architecture
 
@@ -316,7 +331,9 @@ This project is in active development before launch:
 - `docs/DEPLOYMENT.md` - Full deployment and rollback procedures
 - `docs/MIGRATION_GUIDE.md` - Maps old→new file locations (post-refactor)
 - `docs/COMMENT_MARKERS_TEST.md` - Test coverage for content markers
-- `docs/superpowers/specs/2026-04-06-image-integration-design.md` - Image treatment patterns, per-image crop specs, and design rationale for the marketing photo integration
+- `docs/superpowers/specs/2026-11-29-landing-photo-upgrade-design.md` - Current landing page photo layout: photo headers, photos with quotes, object close-ups, the six-step row, per-photo values
+- `docs/superpowers/specs/2026-04-06-image-integration-design.md` - Earlier image design (side-by-side, banner, full-bleed strips); superseded in part by the 2026-11-29 design
+- `tests/README.md` - Test suite modes, the stripped-pages fixture, layout baselines
 - `FORM_IMPLEMENTATION.md` - Form integration architecture and alternatives
 - `PLAYTEST_SETUP_GUIDE.md` - Playtest system setup instructions
 - `FEEDBACK_SETUP_GUIDE.md` - Feedback form setup instructions
@@ -340,7 +357,7 @@ This project uses SpecKit for structured feature development:
 1. **Content is sacred** - Never move or restructure content without updating docs
 2. **Comment markers are navigation** - They tell content editors where to find things
 3. **Zero-dependency principle** - No npm packages, no frameworks, no build tools
-4. **Git hooks are protective** - HTML validation runs pre-commit; never bypass
+4. **Git hooks are protective** - HTML validation runs pre-commit once the hook is switched on and `tidy` is installed; never bypass
 5. **Form endpoints are critical** - Test thoroughly, don't change URLs lightly
 6. **Documentation is code** - Update guides when file structure changes
 7. **Content editors are users** - Design for their experience, not developer convenience
@@ -430,18 +447,13 @@ if (formData.email) {
 
 ## CSS Architecture Gotchas
 
-### Background Images Are in CSS, Not HTML
+### Background Images
 
-Most major sections have a fixed-parallax background photo applied via class selectors in `css/layout.css`, NOT via inline `style` attributes in `index.html`. The current set:
+No section of the landing page below the hero has a background photo. They all sit on the plain page colour, `#0a0a0a`, and every photo there is an `<img>` in `index.html`. The only background photo left on the landing page is the hero's still, `ALN-marcusisdead.jpg`, which `css/layout.css` shows in place of the video when the visitor asks for reduced motion.
 
-- `.party-scene` → `ALN-seatingarea.jpg`
-- `.narrative` → `ALN-partyentry.jpg`
-- `.explanation-section` → `ALN-noirdrugwall.jpg`
-- `.creators` → `ALN-seatingarea.jpg` (heavily darkened)
-- `.faq-section` → `ALN-seatingarea.jpg` (heavily darkened)
-- `.interest-form` → `ALN-puzzlingtogether.jpg`
+`css/layout.css` still gives the shared `.explanation-section` class a darkened `ALN-noirdrugwall.jpg` background. On the landing page the id rules `#what-exactly-is-about-last-night` and `#why-we-made-this` replace it with `#0a0a0a`. `how-to-play.html` sets its own section backgrounds in inline `style` attributes.
 
-**First-pass audits that only read `index.html` will miss these entirely.** When evaluating what images are actually rendering on the page or planning image-related work, always check `css/layout.css` too.
+When checking what images a page actually renders, read its CSS as well as its HTML: `css/layout.css`, `css/playtest.css` and `css/feedback.css` set backgrounds for other pages.
 
 ### `.explanation-section p` Cascade Inheritance
 
@@ -450,6 +462,8 @@ Most major sections have a fixed-parallax background photo applied via class sel
 **Affected sections:** `#what-exactly-is-about-last-night`, `#why-we-made-this` (both use `.explanation-section`).
 
 **Example:** the side-by-side image cluster in OUR PHILOSOPHY — the first cluster paragraph got the unwanted red-bordered lead callout because it was `<p>:first-of-type` inside `.side-by-side__text`, and the existing `.explanation-section p:first-of-type` rule outranked the simpler `.side-by-side__text p` override. Fix: a more-specific selector (`.explanation-section .side-by-side__text p:first-of-type`) that resets `border`, `background`, `padding`, `font-size`. See `css/images.css` for the existing override block as a template when adding new content inside explanation-sections.
+
+**Second example:** the six-step row in WHAT EXACTLY. Its step lines are `<figcaption>`, not `<p>`, so the paragraph rules never reach them. The "Swipe →" hint under the row is a `<p class="night__hint">`, the first `<p>` in its parent, so it matches `.explanation-section p:first-of-type`. `css/images.css` resets it with `.explanation-section p.night__hint` (`font-size`, `color`, `margin`, `padding`, `border`, `background`) and `.explanation-section p.night__hint::before` (no chevron). Those selectors have the same specificity as the `:first-of-type` rules in `css/layout.css`, so they win only because `css/images.css` is linked after `css/layout.css` in `index.html`. Keep that order.
 
 ## Common Debugging Patterns
 
