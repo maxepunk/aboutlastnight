@@ -1,0 +1,146 @@
+/* Stand-in fonts for the hero and the booking bar (landing page only) */
+
+/* Until Bebas Neue and Barlow arrive from Google Fonts, the page draws its
+   text in a font the device already has. These stand-ins are that font
+   scaled (size-adjust) so each line of text takes the same width as in the
+   web font. Lines break in the same places, so nothing moves when the web
+   font arrives.
+
+   Two stand-ins per web font: one built on Roboto (Android phones have it),
+   then one built on Arial (iPhones, Macs and Windows have it). A device
+   uses the first one it has.
+
+   Only index.html links this file. how-to-play.html and press.html use some
+   of the same class names (.hero among them) and stay as they are.
+
+   Each size-adjust starts as the width of the hero's and the bar's own text
+   in the web font divided by its width in the local font, letter-spacing
+   left out. Each was then moved up and down until lines broke differently
+   at some test width, and set in the middle of the range that worked.
+
+   Each stand-in also takes its web font's height above and below the
+   baseline (ascent-override, descent-override): 1.00 and 0.20 of the font
+   size for Barlow, 0.95 and 0.35 for Bebas Neue. The hero's buttons sit on
+   a line whose height depends on those two, whatever the line-height, so
+   without them each button line is 2px taller in the stand-in; and the
+   title's letters would sit 20px lower in their line until Bebas Neue
+   arrives. The browser scales the overrides by size-adjust, so each is the
+   web font's value divided by the face's size-adjust. Safari ignores them,
+   so there the button lines and the title still move a little.
+
+   Changing a font, a size or the words in the hero or the booking bar can
+   break lines differently again. The check is the layout test "the hero
+   and the booking bar take the same space before and after the fonts
+   arrive" in tests/layout/gates.spec.js; when it fails, re-tune these. */
+
+/* Bebas Neue: the hero title, measured in capitals (see .hero h1 below) */
+@font-face {
+    font-family: 'Bebas Neue Stand-in Roboto';
+    src: local('Roboto'), local('Roboto-Regular');
+    font-weight: 400;
+    size-adjust: 62.2%;
+    ascent-override: 152.73%;
+    descent-override: 56.27%;
+}
+
+@font-face {
+    font-family: 'Bebas Neue Stand-in Arial';
+    src: local('Arial'), local('ArialMT');
+    font-weight: 400;
+    size-adjust: 58.6%;
+    ascent-override: 162.12%;
+    descent-override: 59.73%;
+}
+
+/* Barlow 300: the tagline and the awards line */
+@font-face {
+    font-family: 'Barlow Stand-in Roboto';
+    src: local('Roboto Light'), local('Roboto-Light');
+    font-weight: 300;
+    size-adjust: 94.3%;
+    ascent-override: 106.04%;
+    descent-override: 21.21%;
+}
+
+@font-face {
+    font-family: 'Barlow Stand-in Arial';
+    src: local('Arial'), local('ArialMT');
+    font-weight: 300;
+    size-adjust: 86.5%;
+    ascent-override: 115.61%;
+    descent-override: 23.12%;
+}
+
+/* Barlow 300 italic: the hook. Barlow has no italic here (the browser
+   slants the upright), and the hook is not in capitals, so its width
+   ratio is its own. */
+@font-face {
+    font-family: 'Barlow Stand-in Roboto';
+    src: local('Roboto Light Italic'), local('Roboto-LightItalic');
+    font-weight: 300;
+    font-style: italic;
+    size-adjust: 101%;
+    ascent-override: 99.01%;
+    descent-override: 19.8%;
+}
+
+@font-face {
+    font-family: 'Barlow Stand-in Arial';
+    src: local('Arial Italic'), local('Arial-ItalicMT');
+    font-weight: 300;
+    font-style: italic;
+    size-adjust: 97.5%;
+    ascent-override: 102.56%;
+    descent-override: 20.51%;
+}
+
+/* Barlow 400: the press line and the bar's dividers */
+@font-face {
+    font-family: 'Barlow Stand-in Roboto';
+    src: local('Roboto'), local('Roboto-Regular');
+    font-weight: 400;
+    size-adjust: 95.2%;
+    ascent-override: 105.04%;
+    descent-override: 21.01%;
+}
+
+@font-face {
+    font-family: 'Barlow Stand-in Arial';
+    src: local('Arial'), local('ArialMT');
+    font-weight: 400;
+    size-adjust: 87.4%;
+    ascent-override: 114.42%;
+    descent-override: 22.88%;
+}
+
+/* Barlow 700, also drawn for 600: the hero buttons and the bar's lines */
+@font-face {
+    font-family: 'Barlow Stand-in Roboto';
+    src: local('Roboto Bold'), local('Roboto-Bold');
+    font-weight: 600 700;
+    size-adjust: 96%;
+    ascent-override: 104.17%;
+    descent-override: 20.83%;
+}
+
+@font-face {
+    font-family: 'Barlow Stand-in Arial';
+    src: local('Arial Bold'), local('Arial-BoldMT');
+    font-weight: 600 700;
+    size-adjust: 89.2%;
+    ascent-override: 112.11%;
+    descent-override: 22.42%;
+}
+
+/* Bebas Neue draws every letter as a capital, so the title looks the same
+   in capitals; the stand-in then draws capitals too, and matches better */
+.hero h1 {
+    font-family: 'Bebas Neue', 'Bebas Neue Stand-in Roboto', 'Bebas Neue Stand-in Arial', sans-serif;
+    text-transform: uppercase;
+}
+
+.hero-content,
+.booking-bar,
+.booking-bar .booking-dates {
+    font-family: 'Barlow', 'Barlow Stand-in Roboto', 'Barlow Stand-in Arial', sans-serif;
+}
