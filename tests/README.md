@@ -116,7 +116,7 @@ npm run test:quick
 - ✅ FAQ and Who We Are text clear of the arrows; the photo budget (`PHOTO_BUDGET_KB` in `utils/landing-measure.js`) and lazy loading
 - ✅ The ten `reach_` analytics event names, and where `#book`, `#faq` and `#submit-evidence` land
 - ✅ Scroll fade-ins, reduced motion, the page length when photos fail to load
-- ✅ Layout shift: every shift at load comes from inside the hero; scrolling adds none with photos arriving late, and a control in the same spec shows a late photo with no size would be caught
+- ✅ Layout shift: every shift at load comes from the hero or the booking bar the hero's reflow pushes; scrolling adds none with photos arriving late, and a control in the same spec shows a late photo with no size would be caught
 - ✅ `how-to-play.html` and `press.html` unchanged, element by element (skipped without the fingerprints file, see below)
 
 **Backend:** Mocked (same defaults as quick mode)
