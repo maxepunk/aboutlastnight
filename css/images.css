@@ -189,10 +189,10 @@
 }
 
 
-/* ─── PATTERN C: FULL-BLEED CLOSER / PRELUDE / INTERLUDE ─────── */
+/* ─── PATTERN C: FULL-BLEED CLOSER / PRELUDE ─────────────────── */
 /*
    Landscape image that breaks out of the section's content
-   container to span the full viewport width. Three variants:
+   container to span the full viewport width. Two variants:
 
    - .section-closer-image: positioned as the LAST child of a
      section, hugs the bottom edge. Used for emotional payoff or
@@ -202,14 +202,9 @@
      section, hugs the top edge. Used for visual transitions
      into a section.
 
-   - .section-interlude-image: standalone full-bleed image placed
-     BETWEEN sections (as a body-level sibling, not inside any
-     section). No parent padding to escape, so no negative margins
-     needed — just full viewport width.
-
    object-position MUST be set per-image via inline style
    attribute on the <img> element. aspect-ratio is fixed at
-   21/9 for all three variants for visual consistency.
+   21/9 for both variants for visual consistency.
 */
 
 .section-closer-image,
@@ -220,15 +215,8 @@
   margin-right: calc(-1 * var(--side));
 }
 
-.section-interlude-image {
-  position: relative;
-  width: 100%;
-  margin: 0;
-}
-
 .section-closer-image img,
-.section-prelude-image img,
-.section-interlude-image img {
+.section-prelude-image img {
   width: 100%;
   display: block;
   aspect-ratio: 21/9;
@@ -238,8 +226,7 @@
 }
 
 .section-closer-image::after,
-.section-prelude-image::after,
-.section-interlude-image::after {
+.section-prelude-image::after {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -258,14 +245,8 @@
    Each value matches the parent section's vertical padding so the
    negative margin cancels it out exactly.
 
-   .narrative had padding: 8rem 2rem (from layout.css).
    #why-we-made-this has padding: 3.5rem var(--side) 5rem (from layout.css).
    .interest-form has padding: 6rem var(--side) (from layout.css). */
-
-#narrative .section-closer-image {
-  margin-top: 3rem;
-  margin-bottom: -8rem;
-}
 
 #why-we-made-this .section-closer-image {
   margin-top: 3rem;
@@ -404,5 +385,93 @@
   .photo-head + *,
   .explanation-section > .photo-head + .content-container {
     margin-top: -84px;
+  }
+}
+
+
+/* ─── PATTERN E: PHOTO WITH A QUOTE ───────────────────────────── */
+/*
+   Five of the page's quotes come with a photo. Each pair is a
+   .quote-pair div at the top level of the page, holding a
+   .quote-photo and then the quote's .testimonial.
+
+   Phone: the photo runs full width at 16:9 and fades into the page
+   colour; the quote box tucks up under it. Wide screens (769px and
+   up): photo and quote sit side by side. .quote-pair--left puts the
+   photo on the left, .quote-pair--right on the right.
+
+   object-position MUST be set per-image via inline style attribute
+   on the <img> element.
+*/
+
+.quote-photo {
+  position: relative;
+  margin: 0;
+}
+
+.quote-photo img {
+  width: 100%;
+  height: auto; /* the img's height attribute is only for layout reservation; the ratio below sets the size */
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+
+.quote-photo::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 34%;
+  background: linear-gradient(to bottom, rgba(10,10,10,0), #0a0a0a);
+}
+
+/* The quote box tucks up under the photo. Its words start below the photo. */
+.quote-photo + .testimonial {
+  margin-top: -1.2rem;
+  z-index: 1;
+}
+
+@media (min-width: 769px) {
+  .quote-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    max-width: 1080px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .quote-pair--right .quote-photo {
+    order: 2;
+  }
+
+  .quote-pair .quote-photo img {
+    aspect-ratio: 16/10;
+    border: 1px solid rgba(204, 0, 0, 0.4);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  }
+
+  .quote-pair .quote-photo::after {
+    display: none;
+  }
+
+  .quote-pair .testimonial,
+  .quote-pair .quote-photo + .testimonial {
+    margin: 0;
+    max-width: none;
+    padding: 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .quote-pair {
+    gap: 2.5rem;
+    padding: 0 2rem;
+  }
+
+  .quote-pair .testimonial,
+  .quote-pair .quote-photo + .testimonial {
+    padding: 2rem 3rem;
   }
 }
