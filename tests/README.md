@@ -32,7 +32,7 @@ npm run test:acceptance
 
 The split exists so a content editor's change never turns the suite red. Rewording an alt text, a quote or a step's line, or adding an FAQ item, passes quick and layout; only acceptance notices.
 
-**The one exception** is the layout test "the hero and the booking bar take the same space before and after the fonts arrive" (`layout/gates.spec.js`). It loads the page with Google's font files blocked, so the hero and the bar draw in the stand-in fonts from `css/fonts.css`, then with the fonts, and checks that every top and height matches within 2 pixels. Those stand-ins are tuned to the hero's and the bar's words, so a change to the words, a font or a size in the hero or the booking bar can fail it. A failure means the page will jump on load again. The fix is to re-tune the `size-adjust` values in `css/fonts.css`, which is a developer's job; the method is in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`.
+**The one exception** is the layout test "the hero and the booking bar take the same space before and after the fonts arrive" (`layout/gates.spec.js`). It loads the page with Google's font files blocked, so the hero and the bar draw in the stand-in fonts from `css/fonts.css`, then with the fonts, and checks that every top and height matches within 2 pixels. Those stand-ins are tuned to the hero's and the bar's words, so a change to the words, a font or a size in the hero or the booking bar can fail it. A failure means the page will jump on load again. The fix is to re-tune that face's `size-adjust` in `css/fonts.css` and recompute its two overrides, which are worked out from it. That is a developer's job; the method is in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`.
 
 **No comprehensive specs exist.** `npm run test:comprehensive` and its settings in `playwright.config.js` are there for a pre-deployment mode against the real backends, but the `comprehensive/` folder has never been written, so the command finds no tests.
 
@@ -97,7 +97,7 @@ The fixture runs for every test. Each page the browser opens (a document whose p
 - ✅ Comment markers intact (content editor navigation)
 - ✅ The page stripper, the JPEG reader and the HTML structure check (`checkStructure`, which stands in for `tidy`)
 - ✅ Every photo the landing page names exists and carries no camera data (no EXIF, XMP or IPTC) and no colour profile but sRGB
-- ✅ Landing page structure: the top-level sections in order (the `reach_` event names depend on it), every photo pattern directly under its comment marker, every photo in those patterns with alt text, lazy loading and its file's real `width` and `height`, the six-step row's numbering and accessibility wiring, the booking bar not sticking in print, and the analytics tag byte for byte against `quick/landing-analytics-tag.txt`
+- ✅ Landing page structure: the top-level sections in order (the `reach_` event names depend on it), every photo pattern directly under its comment marker, every photo in those patterns with alt text, lazy loading and its file's real `width` and `height`, the six-step row's numbering and accessibility wiring, the booking bar not sticking in print, the head's Google Fonts link at the same address as the `@import` in `css/base.css` and before it, and the analytics tag byte for byte against `quick/landing-analytics-tag.txt`
 
 **Speed:** about 20 seconds
 **Backend:** Mocked Google Apps Script responses
@@ -117,9 +117,10 @@ npm run test:quick
 - ✅ The photos with quotes on the side their class names, the six-step row (geometry, titles on one line from 1200, the red rule ending at step 4, a long line, the keyboard and its focus ring) and the object row, at phone, tablet and desktop widths
 - ✅ FAQ and Who We Are text clear of the arrows; the photo budget (`PHOTO_BUDGET_KB` in `utils/landing-measure.js`) and lazy loading
 - ✅ The ten `reach_` analytics event names
-- ✅ The booking bar: nothing below it moves when it sticks to the top, it stays above what it scrolls over, and `#book` and `#submit-evidence` land 16px below it, whether a link is tapped, the page is opened on the link, or the booking widget asks to be scrolled to (`#faq` lands at 16px or no worse than before)
+- ✅ The booking bar: nothing below it moves when it sticks to the top, it stays above what it scrolls over, and its targets land 16px below it: `#book` when a booking link is tapped, `#book` and `#submit-evidence` when the page is opened on the link, and `#book` when the booking widget asks to be scrolled to (`#faq`, opened on the link, lands at 16px or no worse than before)
 - ✅ Scroll fade-ins, reduced motion, the page length when photos fail to load
-- ✅ Layout shift: every shift at load comes from the hero or the booking bar the hero's reflow pushes; scrolling adds none with photos arriving late, and a control in the same spec shows a late photo with no size would be caught
+- ✅ The hero and the bar before the fonts arrive: at every size in the test's own list (phones from 360 to 440 wide, iPads on their end, laptops and desktops), every top and height matches within 2px with Google's font files blocked and loaded; the test first checks that the block worked and a stand-in was drawn. A second test checks that the stand-ins drawn at full size (a browser without `size-adjust`) lay the hero out as no `css/fonts.css` at all
+- ✅ Layout shift at 375 by 812: 0.03 or less at load with the fonts late, every source in the hero or the booking bar; 0.05 or less for a whole scroll to the bottom with fonts and photos late; scrolling adds none with photos arriving late, and a control in the same spec shows a late photo with no size would be caught
 - ✅ `how-to-play.html` and `press.html` unchanged, element by element (skipped without the fingerprints file, see below)
 
 **Backend:** Mocked (same defaults as quick mode)
