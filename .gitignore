@@ -34,6 +34,9 @@ coverage/
 tests/layout/baseline/
 tests/playwright-report/
 tests/test-results/
+# ...and where a Playwright run started from the repo root writes them
+/test-results/
+/playwright-report/
 
 # Node modules (should never exist per zero-dependency constraint, but safeguard)
 node_modules/
