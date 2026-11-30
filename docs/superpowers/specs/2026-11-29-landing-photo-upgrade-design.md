@@ -489,3 +489,16 @@ The mock-up is in `.superpowers/brainstorm/image-upgrade/`, which is not in git.
 - `window.__contrast()` in `phone.html` is the contrast measurement.
 
 Where this document and the mock-up disagree, this document is right about intent and the mock-up is right about a number.
+
+## As built
+
+These notes were added by the build and are for Max's review. Nothing above this section was changed.
+
+- **Phone FAQ spacing is tighter than the spacing table.** FAQ items have `1rem 2.5rem 1rem 1.2rem` padding and the FAQ grid a `0.75rem` gap, instead of the table's `1.1rem 2.5rem 1.1rem 1.2rem` and `0.8rem`, because on a true 375-pixel phone the mock-up was 25 pixels longer than today's page.
+- **The phone "today" figures were taken in a frame with a scrollbar.** The figures in "Checks before it ships" came from a 375-pixel frame with a scrollbar. Measured on a true 375 by 812 phone, today's page is 15,008 pixels (18.48 screens) with the widget at 16.83 screens; the built page is 14,982 pixels, with the widget 26 pixels higher.
+- **Lighthouse's layout-shift check will not pass after this ships, exactly as it does not pass today.** The hero heading reflows at load (about 0.12), and the booking bar leaves the page flow when it pins. Both are outside this design.
+- **Not every `<img>` carries its real `width` and `height`.** That is true of the photos in the four new patterns. The three older photos (`aln-05`, `aln-06`, `aln-01`) carry none, and CSS reserves their space.
+- **One string was added that "Copy" does not list:** the screen-reader sentence "Steps 2 to 4 repeat until time runs out."
+- **On wide screens the red rule ends at step 4.** The mock-up ran it 14 pixels past step 4's right edge.
+- **The pre-commit hook is not switched on by this work.**
+- **The tests are split three ways.** Quick and layout hold whatever the words and photos are, so an editor's change to alt text, a quote, a step's line or the FAQ cannot fail them. Acceptance records this build as approved, its words, file names, crops and page lengths, and is updated or retired when the content changes on purpose. Before the split, the first legitimate copy change turned the pre-commit suite red, and the length gates could not pass or be re-baselined on any other checkout.

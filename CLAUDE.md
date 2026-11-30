@@ -92,9 +92,12 @@ python3 -m http.server
 
 # Automated tests (Playwright, in tests/; one-time: cd tests && npm run setup)
 cd tests
-npm run test:quick     # fast checks, form backends mocked
-npm run test:layout    # landing page layout gates
+npm run test:quick       # fast checks, form backends mocked
+npm run test:layout      # landing page layout gates
+npm run test:acceptance  # the 2026-11-29 photo upgrade as approved
 ```
+
+**The three modes split by what they hold.** Quick and layout hold whatever the words and photos are, so a content editor's change (alt text, a quote, a step's line, an FAQ item) never fails them. Acceptance pins the approved build: its words, file names, crops and page lengths. When the page's content changes on purpose, acceptance fails, and its values are updated or the test is retired. Layout and acceptance need the network, for Google Fonts.
 
 **A plain local server sends analytics.** Opening `index.html` through `python -m http.server` loads the real `gtag` snippet and the booking widget, and each sends a page view to GA4. The Playwright suite does not: `tests/utils/fixtures.js` serves every page with the analytics tag and the widget stripped. Use the suite for measuring and checking the page. See `tests/README.md`.
 
@@ -177,7 +180,7 @@ What the hook does, from `.githooks/pre-commit`: it runs only when the commit st
 - **Passive scroll listeners:** Non-blocking scroll tracking with 16ms debouncing
 - **GPU acceleration:** CSS transforms/opacity for parallax and animations
 - **Minimal DOM manipulation:** Progressive enhancement approach
-- **No render-blocking resources:** Background images with parallax scrolling
+- **No render-blocking resources:** photos load lazily, and each one carries its real `width` and `height` or has its space reserved in CSS, so the page does not jump as they arrive. The landing page has no background photos; `how-to-play.html` and the playtest and feedback pages still sit on dimmed ones
 
 ### Scroll-Reveal Animations
 
@@ -231,7 +234,7 @@ In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which p
 
 ### Image Treatment Patterns (`css/images.css`)
 
-Seven CSS patterns for the landing page's photos. No section has a photo behind it any more (see "Background Images" below), so all of them are foreground photos on the plain page colour, `#0a0a0a`. Two layouts: phone up to 768px wide, wide from 769px.
+Seven CSS patterns for the landing page's photos. No section has a photo behind it any more (see "Background Images" below), so all of them are foreground photos on the plain page colour, `#0a0a0a`. The main breakpoint is 769px: phone up to 768px wide, wide from 769px. Two patterns have a second step: the six-step row becomes one row of six from 1200px, and the quote pairs widen their gap and padding from 1100px.
 
 - **`.side-by-side`** — portrait image + paragraph cluster (260px wide image default; `.side-by-side--image-right` modifier flips to text-on-left). Mobile collapses to single column. Used in OUR PHILOSOPHY.
 - **`.inline-banner`** — landscape strip inside the section's content column (max-width 900px).

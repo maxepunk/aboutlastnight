@@ -54,7 +54,7 @@ In page order. Search `index.html` for `EDITABLE CONTENT:` and `EDITABLE IMAGE:`
 | BOOKING FULL-BLEED PRELUDE | IMAGE |
 | FOOTER AND CONTACT INFO | CONTENT |
 
-`tests/quick/landing-structure.spec.js` checks that the photo header, photo-with-quote, THREE OBJECTS and HOW THE NIGHT GOES markers are present.
+`tests/quick/landing-structure.spec.js` checks that every photo header, photo with a quote, object row and six-step row sits directly under an `EDITABLE IMAGE:` or `EDITABLE CONTENT:` marker. `tests/acceptance/landing-content.spec.js` checks those markers' names as approved on 2026-11-29.
 
 ## Structural Component Pattern
 

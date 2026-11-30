@@ -101,11 +101,11 @@ Every photo on the landing page has its own comment marker. None of them are bac
 
 **What you can change yourself**:
 - A photo's description: the text inside `alt="..."`
-- The six steps' titles and lines, in place. In `<b><i>2</i>Unlock</b>Every puzzle unlocks a piece of the past.` the title is "Unlock" and the line is the text after `</b>`.
+- A quote's words
+- The six steps' titles and lines, in place. In `<b><i>2</i> Unlock</b> Every puzzle unlocks a piece of the past.` the title is "Unlock" and the line is the text after `</b>`. Keep the spaces.
+- A photo, but only for a file of exactly the same pixel size as the one it replaces. Then look at the page, narrow and wide, to check nothing important is cut off.
 
-**Photo headers** (the photo at the top of four sections) carry four values in `style="..."`: `--h` is the height on a phone, `--pos` is which part of the photo shows on a phone, `--h-wide` is the height on wider screens, and `--pos-wide` is which part shows on wider screens. They are tuned to that photo.
-
-**Ask a developer** before swapping a photo for a new one or changing a header's height. A new photo needs new crop values, and the heading over a header photo must stay easy to read.
+**Ask a developer** for any other photo change: a file of another size, a new crop, or a header's height. The file's size, its `width` and `height`, and its crop all have to change together.
 
 All marker names and the full steps are in `docs/CONTENT_GUIDE.md`, under "Landing Page Photos".
 
@@ -206,7 +206,7 @@ The system has safety features:
 | Update tagline | "HERO SECTION" or current tagline | Text between `<p class="hook">` tags |
 | Add FAQ | "FAQ SECTION" | Copy existing FAQ block, change text |
 | Update creator bio | "CREATOR PROFILES" or creator name | Text in bio paragraphs |
-| Find a photo | "EDITABLE IMAGE" or the marker name | `alt` text; ask a developer to swap the photo |
+| Find a photo | "EDITABLE IMAGE" or the marker name | `alt` text; the photo only for one of the same pixel size, else ask a developer |
 | Edit the six steps | "HOW THE NIGHT GOES" | Each step's title and line |
 
 ---

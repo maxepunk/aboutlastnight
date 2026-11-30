@@ -151,44 +151,38 @@ Search for "How much does it cost?" to find FAQ pricing.
 | "LAST PLAYER QUOTE" | Photo with the player quote "amazed by the amount of work" |
 | "BOOKING FULL-BLEED PRELUDE" | Wide strip opening the booking section |
 
-**Safe to edit** (for any photo):
+**The rule for photos**: the words are yours to edit; a photo is yours to replace only with a file of exactly the same pixel size.
+
+**Safe to edit**:
 - `alt="..."`: the description read out to visitors who cannot see the photo
-- `src="..."`: the photo file, when swapping a photo (put the new file in `images/` first)
 - The quote's words, for a photo with a quote
+- The six steps' titles and lines (see below)
 
-**How to swap a photo**:
-1. Put the new photo in the `images/` folder
-2. Search for the photo's marker name (see the table above)
-3. Change the file name inside `src="images/..."`
-4. Change the `alt` text to describe the new photo
-5. If the `<img>` has `width="..."` and `height="..."`, ask a developer to change them to the new file's size. They hold space for the photo while it loads.
-6. Ask a developer to check the crop values below. Each one is tuned to one photo, so a new photo needs new ones.
+**Replacing a photo with one of the same pixel size**:
+1. Check the new file is exactly as wide and as tall, in pixels, as the one it replaces (right-click the file, Properties, Details). Where the `<img>` has `width="..."` and `height="..."`, those are the numbers to match.
+2. Put the new file in the `images/` folder
+3. Search for the photo's marker name (see the table above)
+4. Change the file name inside `src="images/..."`
+5. Change the `alt` text to describe the new photo
+6. Look at the page, with the browser window both narrow and wide, and check the subject is not cut off. If it is, ask a developer.
 
-**Photo headers: the four values.** A header's `<div class="photo-head" style="...">` line holds four values:
-- `--h` is the header's height on a phone, in pixels.
-- `--pos` is which part of the photo shows on a phone: the first number moves left to right (0% is the left edge, 100% the right), the second top to bottom.
-- `--h-wide` is the header's height on screens 769 pixels wide or wider.
-- `--pos-wide` is which part of the photo shows on those wider screens, written the same way as `--pos`.
+**Any other photo change goes to a developer**: a file of a different size, a new crop, or a header's height. The file's size, the `width` and `height` in the `<img>`, and the crop values all have to change together, and a header's heading has to stay easy to read over its photo.
 
-You can nudge a `--pos` or `--pos-wide` number to move the crop. Check the page with the browser window both narrow and wide. The section heading sits over the bottom of the photo, so after any new header photo or any change to `--h` or `--h-wide`, ask a developer to check that the heading is still easy to read.
-
-**Photos with quotes, the banner, the two wide strips and the six steps**: the crop is `object-position: ...` inside the photo's `style="..."`, written the same way as `--pos`.
-
-**Three objects**: the files are already cropped square (600 by 600), so there is no crop value. A new object photo must be cropped square first. Ask a developer.
+The crop values, for reference: a photo header's `<div class="photo-head" style="...">` holds `--h` and `--pos`, its height and which part of the photo shows on a phone, and `--h-wide` and `--pos-wide`, the same from 769 pixels wide. Other photos keep their crop in `object-position: ...` inside the photo's `style="..."`. The three object photos are already cropped square (600 by 600) and have no crop value.
 
 **The six steps' words** are edited in place, under "HOW THE NIGHT GOES". Each step looks like this:
 ```html
-<figcaption><b><i>2</i>Unlock</b>Every puzzle unlocks a piece of the past.</figcaption>
+<figcaption><b><i>2</i> Unlock</b> Every puzzle unlocks a piece of the past.</figcaption>
 ```
 - The step's title is the word or words after `</i>` and before `</b>` ("Unlock")
 - The step's line is the text after `</b>` ("Every puzzle unlocks...")
-- Leave the number between `<i>` and `</i>` as it is
+- Leave the number between `<i>` and `</i>` as it is, and keep the space after `</i>` and after `</b>`
 - "Repeat until time runs out" appears twice on step 2: once on screen, once for screen readers ("Steps 2 to 4 repeat until time runs out."). Change both if you change one.
 - The steps follow `how-to-play.html`. Keep the two pages saying the same thing.
 
 **Do NOT edit**:
 - `class="..."` on any photo or its wrapper
-- The row's `tabindex`, `role` and `aria-label`. If you change the row's title "How the night goes", ask a developer to update the `aria-label` to match.
+- The row's `tabindex`, `role` and `aria-labelledby`, and the `id` on the row's title. Screen readers name the row by its title, so changing the title "How the night goes" needs nothing else.
 
 ---
 
@@ -476,7 +470,7 @@ You can edit any text content within sections marked with `<!-- EDITABLE CONTENT
 - CSS classes (anything starting with `class=`)
 - JavaScript code
 - IDs (anything starting with `id=`)
-- File paths or URLs in `src=` or `href=` attributes, except a photo's `src` when you swap a photo (see "Landing Page Photos")
+- File paths or URLs in `src=` or `href=` attributes, except a photo's `src` when you replace it with a file of the same pixel size (see "Landing Page Photos")
 
 ### How do I preview my changes?
 
