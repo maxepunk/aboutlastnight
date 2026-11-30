@@ -4,7 +4,7 @@
       "today": {
         "px": 15008,
         "screens": 18.482758620689655,
-        "firstPx": 1716.21875,
+        "firstPx": 1686.21875,
         "share": 0.10845049307036247,
         "widgetPx": 13661.9375,
         "contrast": [],
@@ -16,8 +16,8 @@
       "mockup": {
         "px": 15033,
         "screens": 18.513546798029555,
-        "firstPx": 1037.671875,
-        "share": 0.2187583150402448,
+        "firstPx": 1007.671875,
+        "share": 0.22075392469899555,
         "widgetPx": 13687.125,
         "contrast": [
           {
@@ -55,7 +55,7 @@
       "today": {
         "px": 14411,
         "screens": 12.95953237410072,
-        "firstPx": 2157.4375,
+        "firstPx": 2127.4375,
         "share": 0.17403372423842897,
         "widgetPx": 13142.359375,
         "contrast": [],
@@ -67,7 +67,7 @@
       "mockup": {
         "px": 15238,
         "screens": 13.703237410071942,
-        "firstPx": 1267.84375,
+        "firstPx": 1237.84375,
         "share": 0.3210743699960625,
         "widgetPx": 13968.953125,
         "contrast": [
@@ -106,7 +106,7 @@
       "today": {
         "px": 14036,
         "screens": 18.276041666666668,
-        "firstPx": 1513.921875,
+        "firstPx": 1483.921875,
         "share": 0.20651806070105444,
         "widgetPx": 12766.984375,
         "contrast": [],
@@ -118,7 +118,7 @@
       "mockup": {
         "px": 15283,
         "screens": 19.899739583333332,
-        "firstPx": 899.53125,
+        "firstPx": 869.53125,
         "share": 0.3572423198979258,
         "widgetPx": 14014.34375,
         "contrast": [
@@ -157,7 +157,7 @@
       "today": {
         "px": 14309,
         "screens": 17.88625,
-        "firstPx": 1571.53125,
+        "firstPx": 1541.53125,
         "share": 0.21767331749248725,
         "widgetPx": 13040.59375,
         "contrast": [],
@@ -169,7 +169,7 @@
       "mockup": {
         "px": 14559,
         "screens": 18.19875,
-        "firstPx": 931.53125,
+        "firstPx": 901.53125,
         "share": 0.38501313620440963,
         "widgetPx": 13289.671875,
         "contrast": [
@@ -208,7 +208,7 @@
       "today": {
         "px": 13630,
         "screens": 17.0375,
-        "firstPx": 1571.53125,
+        "firstPx": 1541.53125,
         "share": 0.24486885546588408,
         "widgetPx": 12361.125,
         "contrast": [],
@@ -220,7 +220,7 @@
       "mockup": {
         "px": 14281,
         "screens": 17.85125,
-        "firstPx": 931.53125,
+        "firstPx": 901.53125,
         "share": 0.37981190042714097,
         "widgetPx": 13012.546875,
         "contrast": [
@@ -259,7 +259,7 @@
       "today": {
         "px": 14084,
         "screens": 15.648888888888889,
-        "firstPx": 1751.53125,
+        "firstPx": 1721.53125,
         "share": 0.25645235728486226,
         "widgetPx": 12815.4375,
         "contrast": [],
@@ -271,7 +271,7 @@
       "mockup": {
         "px": 14518,
         "screens": 16.13111111111111,
-        "firstPx": 1031.53125,
+        "firstPx": 1001.53125,
         "share": 0.38443656150984984,
         "widgetPx": 13249.1875,
         "contrast": [
@@ -310,7 +310,7 @@
       "today": {
         "px": 15231,
         "screens": 14.102777777777778,
-        "firstPx": 2075.53125,
+        "firstPx": 2045.53125,
         "share": 0.2911619394655637,
         "widgetPx": 13962.25,
         "contrast": [],
@@ -322,7 +322,7 @@
       "mockup": {
         "px": 15112,
         "screens": 13.992592592592592,
-        "firstPx": 1211.53125,
+        "firstPx": 1181.53125,
         "share": 0.396748031365802,
         "widgetPx": 13843.59375,
         "contrast": [
@@ -361,7 +361,7 @@
       "today": {
         "px": 16724,
         "screens": 12.864615384615385,
-        "firstPx": 2471.53125,
+        "firstPx": 2441.53125,
         "share": 0.3307746352547237,
         "widgetPx": 15455.4375,
         "contrast": [],
@@ -373,7 +373,7 @@
       "mockup": {
         "px": 15881,
         "screens": 12.216153846153846,
-        "firstPx": 1431.53125,
+        "firstPx": 1401.53125,
         "share": 0.41208047352181854,
         "widgetPx": 14612.1875,
         "contrast": [
@@ -407,6 +407,210 @@
           "makers": 386.671875
         }
       }
+    },
+    "360x740": {
+      "today": {
+        "px": 15279,
+        "screens": 20.647297297297296,
+        "firstPx": 1630.671875,
+        "share": 0.10173686105111591,
+        "widgetPx": 13910.171875,
+        "contrast": [],
+        "arrowGaps": {
+          "faq": 21.34375,
+          "makers": 23.0625
+        }
+      },
+      "mockup": {
+        "px": 15109,
+        "screens": 20.417567567567566,
+        "firstPx": 952.125,
+        "share": 0.2151739029717387,
+        "widgetPx": 13740.765625,
+        "contrast": [
+          {
+            "head": "party-scene",
+            "text": "What Happened Last Night",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "narrative",
+            "text": "Fragmented Memories",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "what-exactly-is-about-last-night",
+            "text": "What exactly is 'About Last ",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "faq",
+            "text": "Before You Enter: Essential ",
+            "worst": 3.36,
+            "average": 3.36
+          }
+        ],
+        "arrowGaps": {
+          "faq": 17.40625,
+          "makers": 28.890625
+        }
+      }
+    },
+    "390x844": {
+      "today": {
+        "px": 14823,
+        "screens": 17.562796208530806,
+        "firstPx": 1718.21875,
+        "share": 0.11366626189030561,
+        "widgetPx": 13477.046875,
+        "contrast": [],
+        "arrowGaps": {
+          "faq": 21.34375,
+          "makers": 16.296875
+        }
+      },
+      "mockup": {
+        "px": 14818,
+        "screens": 17.55687203791469,
+        "firstPx": 1039.671875,
+        "share": 0.2285164158455932,
+        "widgetPx": 13472.421875,
+        "contrast": [
+          {
+            "head": "party-scene",
+            "text": "What Happened Last Night",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "narrative",
+            "text": "Fragmented Memories",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "what-exactly-is-about-last-night",
+            "text": "What exactly is 'About Last ",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "faq",
+            "text": "Before You Enter: Essential ",
+            "worst": 3.36,
+            "average": 3.36
+          }
+        ],
+        "arrowGaps": {
+          "faq": 17.40625,
+          "makers": 27.6875
+        }
+      }
+    },
+    "414x896": {
+      "today": {
+        "px": 14696,
+        "screens": 16.401785714285715,
+        "firstPx": 1808.46875,
+        "share": 0.11826347305389222,
+        "widgetPx": 13427.546875,
+        "contrast": [],
+        "arrowGaps": {
+          "faq": 23.765625,
+          "makers": 30.078125
+        }
+      },
+      "mockup": {
+        "px": 14585,
+        "screens": 16.277901785714285,
+        "firstPx": 1091.671875,
+        "share": 0.23957619129242372,
+        "widgetPx": 13315.640625,
+        "contrast": [
+          {
+            "head": "party-scene",
+            "text": "What Happened Last Night",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "narrative",
+            "text": "Fragmented Memories",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "what-exactly-is-about-last-night",
+            "text": "What exactly is 'About Last ",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "faq",
+            "text": "Before You Enter: Essential ",
+            "worst": 3.36,
+            "average": 3.36
+          }
+        ],
+        "arrowGaps": {
+          "faq": 17.171875,
+          "makers": 51.6875
+        }
+      }
+    },
+    "430x932": {
+      "today": {
+        "px": 14698,
+        "screens": 15.770386266094421,
+        "firstPx": 1873.265625,
+        "share": 0.12065842291468228,
+        "widgetPx": 13428.796875,
+        "contrast": [],
+        "arrowGaps": {
+          "faq": 39.765625,
+          "makers": 46.078125
+        }
+      },
+      "mockup": {
+        "px": 14518,
+        "screens": 15.57725321888412,
+        "firstPx": 1127.671875,
+        "share": 0.24564441555310648,
+        "widgetPx": 13248.734375,
+        "contrast": [
+          {
+            "head": "party-scene",
+            "text": "What Happened Last Night",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "narrative",
+            "text": "Fragmented Memories",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "what-exactly-is-about-last-night",
+            "text": "What exactly is 'About Last ",
+            "worst": 3.36,
+            "average": 3.36
+          },
+          {
+            "head": "faq",
+            "text": "Before You Enter: Essential ",
+            "worst": 3.36,
+            "average": 3.36
+          }
+        ],
+        "arrowGaps": {
+          "faq": 33.171875,
+          "makers": 67.6875
+        }
+      }
     }
   },
   "reach": [
@@ -424,12 +628,12 @@
   "anchors": {
     "375": {
       "#book": 16.6,
-      "#faq": -4.9,
+      "#faq": -3.9,
       "#submit-evidence": 16.8
     },
     "1440": {
-      "#book": 16.4,
-      "#faq": -4.3,
+      "#book": 17.4,
+      "#faq": -3.3,
       "#submit-evidence": 17
     }
   }

@@ -13,6 +13,8 @@ const crypto = require('crypto');
 
 // [width, height] of every screen the layout gates check
 const WIDTHS = [[375, 812], [834, 1112], [1024, 768], [1150, 800], [1280, 800], [1440, 900], [1920, 1080], [2560, 1300]];
+// Further phone sizes, recorded for the phone gates (not iterated by WIDTHS users)
+const PHONE_WIDTHS = [[360, 740], [390, 844], [414, 896], [430, 932]];
 
 /** Set the viewport, load the page, then prepare it. */
 async function open(page, path, [w, h]) {
@@ -29,9 +31,13 @@ async function open(page, path, [w, h]) {
 async function prepare(page) {
   await page.evaluate(async () => {
     document.documentElement.style.scrollBehavior = 'auto';
+    // js/interactions.js hides these with inline opacity and transform until
+    // they scroll into view; the visible class alone does not override that
     document.querySelectorAll('.fade-in-section, .memory-block, .testimonial, .personnel-file').forEach((e) => {
       e.classList.add('visible');
       e.style.transition = 'none';
+      e.style.opacity = '';
+      e.style.transform = '';
     });
     await Promise.all([...document.images].map((img) => {
       img.loading = 'eager';
@@ -239,4 +245,4 @@ function sha1(record) {
   return crypto.createHash('sha1').update(JSON.stringify(record)).digest('hex');
 }
 
-module.exports = { WIDTHS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1 };
+module.exports = { WIDTHS, PHONE_WIDTHS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1 };

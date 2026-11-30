@@ -4,6 +4,11 @@
  *   PowerShell:  $env:RECORD=1; npm run test:layout -- record
  *   bash:        RECORD=1 npm run test:layout -- record
  *
+ * The other pages' fingerprints are the state before the landing page work.
+ * An existing tests/layout/baseline/fingerprints.json is never overwritten
+ * unless RECORD_FINGERPRINTS=1 is set too, so a later re-record cannot
+ * replace the before state with the after state.
+ *
  * Needs the image mock-up's server on port 8010, started from the main
  * checkout: python .superpowers/brainstorm/image-upgrade/serve.py
  *
@@ -15,7 +20,7 @@
 
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('../utils/fixtures');
-const { WIDTHS, open, measure, contrast, arrowGaps, fingerprintRecord, sha1 } = require('../utils/landing-measure');
+const { WIDTHS, PHONE_WIDTHS, open, measure, contrast, arrowGaps, fingerprintRecord, sha1 } = require('../utils/landing-measure');
 
 const MOCKUP = 'http://localhost:8010/.superpowers/brainstorm/image-upgrade/phone.html';
 const TARGETS = path.join(__dirname, 'targets.json');
@@ -44,9 +49,9 @@ test('record the baselines', async ({ page }) => {
   test.skip(process.env.RECORD !== '1', 'set RECORD=1 to record the baselines');
   test.setTimeout(10 * 60 * 1000);
 
-  // Today's page and the mock-up at every width
+  // Today's page and the mock-up at every width, and at the further phone sizes
   const widths = {};
-  for (const size of WIDTHS) {
+  for (const size of [...WIDTHS, ...PHONE_WIDTHS]) {
     widths[key(size)] = { today: await landing(page, '/index.html', size), mockup: await landing(page, MOCKUP, size) };
   }
 
@@ -88,21 +93,27 @@ test('record the baselines', async ({ page }) => {
     }
   }
 
-  // The other pages, element by element
+  // The other pages, element by element. Kept unless told to overwrite.
+  const fingerprintFile = path.join(BASELINE, 'fingerprints.json');
+  const keepFingerprints = fs.existsSync(fingerprintFile) && process.env.RECORD_FINGERPRINTS !== '1';
   const fingerprints = {};
-  for (const url of OTHER_PAGES) {
+  for (const url of keepFingerprints ? [] : OTHER_PAGES) {
     for (const size of OTHER_SIZES) {
       await open(page, url, size);
       const record = await fingerprintRecord(page);
       fingerprints[`${url} ${key(size)}`] = { sha1: sha1(record), record };
     }
   }
-  fs.mkdirSync(BASELINE, { recursive: true });
-  fs.writeFileSync(path.join(BASELINE, 'fingerprints.json'), JSON.stringify(fingerprints, null, 1) + '\n');
+  if (keepFingerprints) {
+    console.log(`Kept ${fingerprintFile}. Set RECORD_FINGERPRINTS=1 to record it again.`);
+  } else {
+    fs.mkdirSync(BASELINE, { recursive: true });
+    fs.writeFileSync(fingerprintFile, JSON.stringify(fingerprints, null, 1) + '\n');
+  }
 
   fs.writeFileSync(TARGETS, JSON.stringify({ widths, reach, anchors }, null, 2) + '\n');
 
-  // The bench measures the mock-up as the spec does
+  // The bench measures the mock-up as the spec does (the spec's widths only)
   for (const size of WIDTHS) {
     const mock = widths[key(size)].mockup;
     const want = SPEC_MOCKUP_PX[size[0]];
