@@ -54,17 +54,18 @@ JS (js/*.js)      = All behavior (organized by concern)
 - `layout.css` - Grid system, sections, responsive breakpoints
 - `components.css` - FAQ items, buttons, cards, form styling
 - `animations.css` - Keyframes, scroll effects, parallax backgrounds
+- `fonts.css` - Stand-in fonts for the landing page's hero and booking bar. Only `index.html` links it
 
 **JavaScript Organization (js/ directory):**
 - `utils.js` - Device detection, UTM parameter tracking, hidden field population
 - `forms.js` - Form submission, localStorage recovery, retry logic with exponential backoff
-- `interactions.js` - Accordions, sticky header, scroll effects, analytics events (for index.html and how-to-play.html)
+- `interactions.js` - Accordions, in-page link scrolling, scroll effects, analytics events (for index.html and how-to-play.html)
 - `playtest-interactions.js` - Playtest-specific: spot counter, date selection, capacity fetching (for playtest.html)
 - `feedback-interactions.js` - Feedback form: URL parameter parsing, form submission (for feedback.html)
 
 ### Progressive Enhancement
 - Core content works without JavaScript
-- Enhanced interactions layer on top (accordions, sticky header, parallax, form recovery)
+- Enhanced interactions layer on top (accordions, in-page link scrolling, parallax, form recovery)
 - Accessibility preserved: WCAG AA compliance, keyboard navigation, screen reader support
 
 ## Common Development Tasks
@@ -77,7 +78,7 @@ git push origin main
 ```
 GitHub Pages auto-deploys from main branch. Changes live within 1-2 minutes.
 
-**Pre-commit hook:** Automatically validates HTML structure using `tidy`. Blocks commits with validation errors and shows line numbers. Never use `git commit --no-verify` for deployment.
+**Pre-commit hook:** Validates staged HTML with `tidy`, blocks commits with validation errors and shows line numbers. It is opt-in per checkout (see "Installing Git Hooks") and does nothing until `tidy` is installed. Never use `git commit --no-verify` for deployment.
 
 ### Testing Locally
 ```bash
@@ -89,7 +90,17 @@ xdg-open index.html # Linux
 # Test forms (requires local server)
 python3 -m http.server
 # Then visit http://localhost:8000
+
+# Automated tests (Playwright, in tests/; one-time: cd tests && npm run setup)
+cd tests
+npm run test:quick       # fast checks, form backends mocked
+npm run test:layout      # landing page layout gates
+npm run test:acceptance  # the 2026-11-29 photo upgrade as approved
 ```
+
+**The three modes split by what they hold.** Quick and layout hold whatever the words and photos are, so a content editor's change (alt text, a quote, a step's line, an FAQ item) never fails them. There is one exception. The layout test "the hero and the booking bar take the same space before and after the fonts arrive" can fail after a change to the words, a font or a size in the hero or the booking bar. A failure means the page will jump on load again. The fix is to re-tune that face's `size-adjust` in `css/fonts.css` and recompute its two overrides, which are worked out from it. That is a developer's job (see "Stand-in Fonts" under the CSS gotchas). Acceptance pins the approved build: its words, file names, crops and page lengths. When the page's content changes on purpose, acceptance fails, and its values are updated or the test is retired. Layout and acceptance need the network, for Google Fonts.
+
+**A plain local server sends analytics.** Opening `index.html` through `python -m http.server` loads the real `gtag` snippet and the booking widget, and each sends a page view to GA4. The Playwright suite does not: `tests/utils/fixtures.js` serves every page with the analytics tag and the widget stripped. Use the suite for measuring and checking the page. See `tests/README.md`.
 
 **Full testing requires deployment** - Push to GitHub Pages to test live forms against Google Apps Script backend.
 
@@ -124,7 +135,7 @@ git checkout pre-refactor-backup
    - Feedback: `js/feedback-interactions.js`
 
 ### Installing Git Hooks
-Pre-commit hook validates HTML before allowing commits:
+Pre-commit hook validates HTML before allowing commits. It is not installed by default; each checkout opts in:
 ```bash
 # Copy hook from .githooks to .git/hooks
 cp .githooks/pre-commit .git/hooks/pre-commit
@@ -142,6 +153,8 @@ sudo apt-get install tidy
 # macOS
 brew install tidy-html5
 ```
+
+What the hook does, from `.githooks/pre-commit`: it runs only when the commit stages an `.html` file. If `tidy` is missing it prints a warning and lets the commit through, without running anything else. With `tidy` present it validates each staged HTML file, then runs `npm run test:quick` if `tests/node_modules` exists.
 
 ## Architecture Patterns
 
@@ -165,10 +178,11 @@ brew install tidy-html5
 6. Success message displayed or error shown with retry option
 
 ### Performance Architecture
-- **Passive scroll listeners:** Non-blocking scroll tracking with 16ms debouncing
+- **Passive scroll listeners:** every scroll, wheel and touch listener in `js/interactions.js` is passive. One scroll listener runs on the landing page: it pauses the scanlines while the page scrolls and restarts them 500ms after scrolling stops. `setupParallax()` would add one that updates once per animation frame, but only on a page with `.hero-bg-image` elements, and no page has them now
+- **Fonts asked for early, with matched stand-ins:** `index.html` asks for the Google Fonts stylesheet with a `<link>` in its head, at the same address as the `@import` in `css/base.css` (which the other pages rely on), so the request starts one step sooner and the fonts download once. Until the fonts arrive, the hero and the booking bar draw in stand-in fonts from `css/fonts.css`, scaled so their lines break where the web fonts' do. Measured in the test browser (Chromium, with the Arial stand-ins and with Google's copy of Roboto), nothing in the hero or the bar moves when the fonts arrive at any size the stand-in test lists. What still moves: in Safari, about 2px per button line and the title's letters (Safari ignores the overrides); in browsers without `size-adjust` (Safari 16 and older), the hero as it did before this work; and at a few phone widths between the listed sizes, one line, by 13 to 15px (the bands are in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`)
 - **GPU acceleration:** CSS transforms/opacity for parallax and animations
 - **Minimal DOM manipulation:** Progressive enhancement approach
-- **No render-blocking resources:** Background images with parallax scrolling
+- **No render-blocking resources:** photos load lazily, and each one carries its real `width` and `height` or has its space reserved in CSS, so the page does not jump as they arrive. The landing page has no background photos; `how-to-play.html` and the playtest and feedback pages still sit on dimmed ones
 
 ### Scroll-Reveal Animations
 
@@ -202,7 +216,7 @@ brew install tidy-html5
 
 **"In view"** means at least half of the section is on screen, or it fills at least half the screen. The 1-second dwell is there because the booking links (and the booking widget's own scroll-to-widget message) scroll past every section on the way down; a pass-through does not count.
 
-**Local testing never reaches GA.** On `localhost`, `127.0.0.1` and `file:` each event is written to the console with `console.debug` (`[analytics] name {params}`) and nothing is sent. In Chrome DevTools, turn on the Verbose level to see them.
+**These events never reach GA from local testing.** On `localhost`, `127.0.0.1` and `file:` each event is written to the console with `console.debug` (`[analytics] name {params}`) and nothing is sent. In Chrome DevTools, turn on the Verbose level to see them. The page view is different: the `gtag` snippet sends it on every load, including a load from a local server (see "Testing Locally").
 
 **Params need registering.** Event names show in GA4's standard reports with no setup. `location`, `link_text`, `link_target` and `question` appear only after each is registered as an event-scoped custom dimension in GA4 (Admin → Custom definitions).
 
@@ -218,19 +232,25 @@ A small inline script directly **above** the embed script stops this. It listens
 
 Every booking link ("Join the Party", "Let's Play!", the FAQ's "Scroll down") is `href="#book"`. `<div id="book">` sits directly above the widget in `index.html`, so the links land on the widget, not on the booking section's photo and intro text. `https://www.aboutlastnightgame.com/#book` works as a direct link, and the JSON-LD offer URL uses it. The section keeps `id="submit-evidence"` (CSS and old links depend on it).
 
-In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which puts the target 16px below the booking bar. It has to account for the bar: once past the hero the bar pins to the top and covers what is under it, and when it pins it leaves the page flow, moving everything below up by its height (99px on desktop, about 190px on phones). `settleOnAnchor()` re-checks the landing once the page stops moving, and gives way if the visitor scrolls or taps first. A page opened on a link ending in `#book`, `#faq` or `#submit-evidence` gets the same correction after load.
+In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which puts the target 16px below the booking bar. It has to account for the bar: `.booking-bar` is `position: sticky` (`css/layout.css`), so once the hero has scrolled away the bar stays at the top of the screen and covers what is under it. A target past the bar gets room for the bar's height as well as the 16px. The bar keeps its space in the page while it sticks, so nothing below it moves; no script pins it. `anchorScrollTop()` reads the hero's bottom from `.hero`, because a stuck bar reports its stuck position. `settleOnAnchor()` re-checks the landing once the page stops moving, and gives way if the visitor scrolls or taps first. A page opened on a link ending in `#book`, `#faq` or `#submit-evidence` gets the same correction after load.
 
 ### Image Treatment Patterns (`css/images.css`)
 
-Three CSS patterns for foreground marketing photos that layer over the noir-parallax background system:
+Seven CSS patterns for the landing page's photos. No section has a photo behind it any more (see "Background Images" below), so all of them are foreground photos on the plain page colour, `#0a0a0a`. The main breakpoint is 769px: phone up to 768px wide, wide from 769px. Two patterns have a second step: the six-step row becomes one row of six from 1200px, and the quote pairs widen their gap and padding from 1100px.
 
-- **`.side-by-side`** — portrait image + paragraph cluster (260px wide image default; `.side-by-side--image-right` modifier flips to text-on-left). Mobile collapses to single column.
+- **`.side-by-side`** — portrait image + paragraph cluster (260px wide image default; `.side-by-side--image-right` modifier flips to text-on-left). Mobile collapses to single column. Used in OUR PHILOSOPHY.
 - **`.inline-banner`** — landscape strip inside the section's content column (max-width 900px).
-- **`.section-closer-image` / `.section-prelude-image` / `.section-interlude-image`** — cinematic 21:9 full-bleed strips that break out of section padding via negative margins. Closer hugs section bottom, prelude hugs section top, interlude is a body-level sibling between sections.
+- **`.section-closer-image` / `.section-prelude-image`** — cinematic 21:9 full-bleed strips that break out of section padding via negative margins. Closer hugs section bottom (OUR PHILOSOPHY), prelude hugs section top (the booking section). The body-level interlude strip, `.section-interlude-image`, is gone.
+- **`.photo-head`**: photo header, the first child of four sections (What Happened, Fragmented Memories, What Exactly, FAQ). A full-width photo fades to the page colour at its bottom, and the next element is pulled up over the fade (58px on a phone, 84px wide) so the heading sits on it. The wrapper's inline `style` carries four values: `--h` and `--pos` (height and `object-position` on a phone), `--h-wide` and `--pos-wide` (the same from 769px). Heights are fixed pixels and do not grow with the screen. Modifiers: `.photo-head--dim` darkens a bright photo a little; `.photo-head--early` starts the fade lower, for a short header. **The readability rule:** the fade must be fully solid `#0a0a0a` behind the heading's letters, which means the last 62px of the header on a phone and the last 88px on wide screens. Nearly solid is not enough. A new photo or a new height needs the heading contrast checked again (`tests/layout/headers.spec.js`, 3.3:1 or better).
+- **`.quote-pair`**: a photo with a quote. A top-level `<div>` (not a `<section>`) holding `.quote-photo` and the existing `.testimonial`. Phone: the photo is full width at 16:9 and fades out; the quote box tucks 1.2rem under it. Wide: side by side, photo at 16:10; `.quote-pair--left` or `--right` says which side the photo is on. Crop is `object-position` inline on the `<img>`.
+- **`.object-row`**: three square close-ups in Fragmented Memories. The files are cropped square (600×600), so there is no crop value anywhere.
+- **`.night`**: the six-step row, "How the night goes", in What Exactly. Phone: one row that scrolls sideways and snaps. 769 to 1199: two rows of three. 1200 and up: one row of six, wider than the text column. Steps 2 to 4 have the class `loop` and share one red rule. Each step's line is a `<figcaption>`; each photo's crop is `object-position` inline.
 
-**Per-image crops live in inline `<img>` `style` attributes**, NOT in the CSS class. `aspect-ratio` and `object-position` are tuned per source composition — the class handles layout/border/shadow, the inline style handles the image-specific crop math. **Swapping an image requires re-tuning these values** to preserve the subjects in frame. Comment markers in the HTML flag this for content editors.
+**Per-image crops live in the HTML**, NOT in the CSS class: inline `aspect-ratio` and `object-position` on the `<img>`, or the four custom properties on a `.photo-head`. They are tuned per source composition; the class handles layout/border/shadow. **Swapping an image requires re-tuning these values** to preserve the subjects in frame. Comment markers in the HTML flag this for content editors.
 
-See `docs/superpowers/specs/2026-04-06-image-integration-design.md` for the per-image crop spec table and full design rationale.
+**`width` and `height` on photos.** The photos in the four newer patterns and the banner carry their file's real `width` and `height`, so the browser reserves their space before they load. An `<img>` with a `height` attribute keeps that many pixels of height unless CSS sets `height`. That is why `.inline-banner img` and `.quote-photo img` set `height: auto` (their ratio comes from `aspect-ratio`), `.photo-head img` and `.object-row img` set `height: 100%`, and `.night__row img` sets `212px` on a phone and `auto` from 769px. A new pattern whose photo carries `height` must set `height` in its CSS too. The side-by-side, closer and prelude photos carry no `width` or `height`.
+
+See `docs/superpowers/specs/2026-11-29-landing-photo-upgrade-design.md` for the current layout, the per-photo values and the fade stops. `docs/superpowers/specs/2026-04-06-image-integration-design.md` is the earlier design that introduced the first three patterns.
 
 ## Form Integration Architecture
 
@@ -316,7 +336,9 @@ This project is in active development before launch:
 - `docs/DEPLOYMENT.md` - Full deployment and rollback procedures
 - `docs/MIGRATION_GUIDE.md` - Maps old→new file locations (post-refactor)
 - `docs/COMMENT_MARKERS_TEST.md` - Test coverage for content markers
-- `docs/superpowers/specs/2026-04-06-image-integration-design.md` - Image treatment patterns, per-image crop specs, and design rationale for the marketing photo integration
+- `docs/superpowers/specs/2026-11-29-landing-photo-upgrade-design.md` - Current landing page photo layout: photo headers, photos with quotes, object close-ups, the six-step row, per-photo values
+- `docs/superpowers/specs/2026-04-06-image-integration-design.md` - Earlier image design (side-by-side, banner, full-bleed strips); superseded in part by the 2026-11-29 design
+- `tests/README.md` - Test suite modes, the stripped-pages fixture, layout baselines
 - `FORM_IMPLEMENTATION.md` - Form integration architecture and alternatives
 - `PLAYTEST_SETUP_GUIDE.md` - Playtest system setup instructions
 - `FEEDBACK_SETUP_GUIDE.md` - Feedback form setup instructions
@@ -340,7 +362,7 @@ This project uses SpecKit for structured feature development:
 1. **Content is sacred** - Never move or restructure content without updating docs
 2. **Comment markers are navigation** - They tell content editors where to find things
 3. **Zero-dependency principle** - No npm packages, no frameworks, no build tools
-4. **Git hooks are protective** - HTML validation runs pre-commit; never bypass
+4. **Git hooks are protective** - HTML validation runs pre-commit once the hook is switched on and `tidy` is installed; never bypass
 5. **Form endpoints are critical** - Test thoroughly, don't change URLs lightly
 6. **Documentation is code** - Update guides when file structure changes
 7. **Content editors are users** - Design for their experience, not developer convenience
@@ -430,18 +452,13 @@ if (formData.email) {
 
 ## CSS Architecture Gotchas
 
-### Background Images Are in CSS, Not HTML
+### Background Images
 
-Most major sections have a fixed-parallax background photo applied via class selectors in `css/layout.css`, NOT via inline `style` attributes in `index.html`. The current set:
+No section of the landing page below the hero has a background photo. They all sit on the plain page colour, `#0a0a0a`, and every photo there is an `<img>` in `index.html`. The only background photo left on the landing page is the hero's still, `ALN-marcusisdead.jpg`, which `css/layout.css` shows in place of the video when the visitor asks for reduced motion.
 
-- `.party-scene` → `ALN-seatingarea.jpg`
-- `.narrative` → `ALN-partyentry.jpg`
-- `.explanation-section` → `ALN-noirdrugwall.jpg`
-- `.creators` → `ALN-seatingarea.jpg` (heavily darkened)
-- `.faq-section` → `ALN-seatingarea.jpg` (heavily darkened)
-- `.interest-form` → `ALN-puzzlingtogether.jpg`
+`css/layout.css` still gives the shared `.explanation-section` class a darkened `ALN-noirdrugwall.jpg` background. On the landing page the id rules `#what-exactly-is-about-last-night` and `#why-we-made-this` replace it with `#0a0a0a`. `how-to-play.html` sets its own section backgrounds in inline `style` attributes.
 
-**First-pass audits that only read `index.html` will miss these entirely.** When evaluating what images are actually rendering on the page or planning image-related work, always check `css/layout.css` too.
+When checking what images a page actually renders, read its CSS as well as its HTML: `css/layout.css`, `css/playtest.css` and `css/feedback.css` set backgrounds for other pages.
 
 ### `.explanation-section p` Cascade Inheritance
 
@@ -450,6 +467,14 @@ Most major sections have a fixed-parallax background photo applied via class sel
 **Affected sections:** `#what-exactly-is-about-last-night`, `#why-we-made-this` (both use `.explanation-section`).
 
 **Example:** the side-by-side image cluster in OUR PHILOSOPHY — the first cluster paragraph got the unwanted red-bordered lead callout because it was `<p>:first-of-type` inside `.side-by-side__text`, and the existing `.explanation-section p:first-of-type` rule outranked the simpler `.side-by-side__text p` override. Fix: a more-specific selector (`.explanation-section .side-by-side__text p:first-of-type`) that resets `border`, `background`, `padding`, `font-size`. See `css/images.css` for the existing override block as a template when adding new content inside explanation-sections.
+
+**Second example:** the six-step row in WHAT EXACTLY. Its step lines are `<figcaption>`, not `<p>`, so the paragraph rules never reach them. The "Swipe →" hint under the row is a `<p class="night__hint">`, the first `<p>` in its parent, so it matches `.explanation-section p:first-of-type`. `css/images.css` resets it with `.explanation-section p.night__hint` (`font-size`, `color`, `margin`, `padding`, `border`, `background`) and `.explanation-section p.night__hint::before` (no chevron). Those selectors have the same specificity as the `:first-of-type` rules in `css/layout.css`, so they win only because `css/images.css` is linked after `css/layout.css` in `index.html`. Keep that order.
+
+### Stand-in Fonts
+
+`css/fonts.css` gives the hero and the booking bar stand-in fonts built on Roboto (Android) and Arial (iPhones, Macs, Windows), each scaled with `size-adjust` so its text takes the same width as Bebas Neue or Barlow. Each stand-in also carries `ascent-override` and `descent-override`, set to its web font's height above and below the baseline: the hero's buttons sit on a line whose height depends on those, and the title's letters sit in their line by them. Safari ignores the two overrides, so there the button lines and the title still move a little. The values are measured against the hero's and the bar's own words, the title as written (no capitals: a browser without `size-adjust` would draw capitals at full size, wider than before). On Android 12 and later the system Roboto is one variable file: `local('Roboto')` should resolve, but the weight-named faces (`Roboto Light`, `Roboto Light Italic`, `Roboto Bold`) may not, and then those lines draw in plain Roboto as they did before this work. Not checked on a phone.
+
+**Changing a font, a size or the words in the hero or the booking bar can bring the jump back.** The check is the layout test "the hero and the booking bar take the same space before and after the fonts arrive" (`tests/layout/gates.spec.js`). If it fails, re-tune that face's `size-adjust` in `css/fonts.css` and recompute its two overrides, which are worked out from it; the method is in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`. The layout test "browsers that do not know size-adjust see the hero as they did before" checks that the stand-ins drawn at full size lay out as no stand-ins at all. Text below the first screen has no stand-ins and still re-wraps when the fonts arrive, out of sight.
 
 ## Common Debugging Patterns
 

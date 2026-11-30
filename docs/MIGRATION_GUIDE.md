@@ -155,7 +155,7 @@ Instead of searching by line numbers (which change frequently), search for **com
 │   ├── components.css (13KB - reusable patterns)
 │   └── animations.css (3.0KB - parallax, transitions)
 ├── js/
-│   ├── interactions.js (16KB - accordions, sticky header, scroll effects, parallax)
+│   ├── interactions.js (16KB - accordions, scroll effects, parallax)
 │   ├── utils.js       (7.5KB - helpers, analytics, tracking)
 │   └── forms.js       (PENDING - will be created in Phase 5 for localStorage recovery)
 └── docs/
@@ -176,7 +176,7 @@ Instead of searching by line numbers (which change frequently), search for **com
 - Intelligent animation control (pauses on scroll, reduces on inactivity)
 - Scroll reveal animations for memory blocks and sections
 - Progressive disclosure accordions (FAQs, creator profiles, process steps, evidence items)
-- Sticky header functionality
+- In-page links landing 16px below the booking bar (the bar itself sticks by CSS, in `css/layout.css`)
 
 **js/utils.js** (Helper Functions & Analytics)
 - Device detection (mobile vs desktop)

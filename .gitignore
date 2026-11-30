@@ -30,9 +30,19 @@ build/
 # Test coverage (if tests are added)
 coverage/
 
+# Test output that every run rewrites, and the layout baselines each machine records
+tests/layout/baseline/
+tests/playwright-report/
+tests/test-results/
+# ...and where a Playwright run started from the repo root writes them
+/test-results/
+/playwright-report/
+
 # Node modules (should never exist per zero-dependency constraint, but safeguard)
 node_modules/
 package-lock.json
+# The test suite's lock file is kept: it pins the Playwright the suite was proved with
+!tests/package-lock.json
 yarn.lock
 pnpm-lock.yaml
 

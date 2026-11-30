@@ -127,6 +127,65 @@ Search for "How much does it cost?" to find FAQ pricing.
 
 ---
 
+### Landing Page Photos
+
+**What**: Every photo on the landing page below the hero. No section has a photo behind it. Each photo is in `index.html` under its own comment marker.
+
+**Search for**: "EDITABLE IMAGE" to step through them in page order (the six-step row is the one exception: its marker is "EDITABLE CONTENT: HOW THE NIGHT GOES"), or one of the names below. Each marker's "FIND WITH" line also gives the photo's file name.
+
+| Search for | What it is |
+|-----------|------------|
+| "WHAT HAPPENED HEADER" | Photo header, What Happened Last Night |
+| "FIRST TRI-CITY QUOTE" | Photo with the Tri-City Voice quote "never this fun" |
+| "FRAGMENTED MEMORIES HEADER" | Photo header, Fragmented Memories |
+| "THREE OBJECTS" | Three square close-ups of game objects |
+| "SF CHRONICLE QUOTE" | Photo with the San Francisco Chronicle quote |
+| "WHAT EXACTLY HEADER" | Photo header, What exactly is 'About Last Night...'? |
+| "HOW THE NIGHT GOES" | The six-step row (photos and words) |
+| "WHAT EXACTLY CONTAINED BANNER" | Banner photo under "You don't need to be an actor" |
+| "FIRST PLAYER QUOTE" | Photo with the player quote "The setup is unique" |
+| "PHILOSOPHY SIDE-BY-SIDE" | Photo beside the Our Philosophy paragraphs |
+| "PHILOSOPHY FULL-BLEED CLOSER" | Wide strip closing Our Philosophy |
+| "SECOND TRI-CITY QUOTE" | Photo with the Tri-City Voice quote "create some" |
+| "FAQ HEADER" | Photo header, FAQ |
+| "LAST PLAYER QUOTE" | Photo with the player quote "amazed by the amount of work" |
+| "BOOKING FULL-BLEED PRELUDE" | Wide strip opening the booking section |
+
+**The rule for photos**: the words are yours to edit; a photo is yours to replace only with a file of exactly the same pixel size.
+
+**Safe to edit**:
+- `alt="..."`: the description read out to visitors who cannot see the photo
+- The quote's words, for a photo with a quote
+- The six steps' titles and lines (see below)
+
+**Replacing a photo with one of the same pixel size**:
+1. Check the new file is exactly as wide and as tall, in pixels, as the one it replaces (right-click the file, Properties, Details). Where the `<img>` has `width="..."` and `height="..."`, those are the numbers to match.
+2. Put the new file in the `images/` folder
+3. Search for the photo's marker name (see the table above)
+4. Change the file name inside `src="images/..."`
+5. Change the `alt` text to describe the new photo
+6. Look at the page, with the browser window both narrow and wide, and check the subject is not cut off. If it is, ask a developer.
+
+**Any other photo change goes to a developer**: a file of a different size, a new crop, or a header's height. The file's size, the `width` and `height` in the `<img>`, and the crop values all have to change together, and a header's heading has to stay easy to read over its photo.
+
+The crop values, for reference: a photo header's `<div class="photo-head" style="...">` holds `--h` and `--pos`, its height and which part of the photo shows on a phone, and `--h-wide` and `--pos-wide`, the same from 769 pixels wide. Other photos keep their crop in `object-position: ...` inside the photo's `style="..."`. The three object photos are already cropped square (600 by 600) and have no crop value.
+
+**The six steps' words** are edited in place, under "HOW THE NIGHT GOES". Each step looks like this:
+```html
+<figcaption><b><i>2</i> Unlock</b> Every puzzle unlocks a piece of the past.</figcaption>
+```
+- The step's title is the word or words after `</i>` and before `</b>` ("Unlock")
+- The step's line is the text after `</b>` ("Every puzzle unlocks...")
+- Leave the number between `<i>` and `</i>` as it is, and keep the space after `</i>` and after `</b>`
+- "Repeat until time runs out" appears twice on step 2: once on screen, once for screen readers ("Steps 2 to 4 repeat until time runs out."). Change both if you change one.
+- The steps follow `how-to-play.html`. Keep the two pages saying the same thing.
+
+**Do NOT edit**:
+- `class="..."` on any photo or its wrapper
+- The row's `tabindex`, `role` and `aria-labelledby`, and the `id` on the row's title. Screen readers name the row by its title, so changing the title "How the night goes" needs nothing else.
+
+---
+
 ### Footer and Contact Info
 
 **What**: Contact information, social links, legal text
@@ -404,13 +463,14 @@ You can edit any text content within sections marked with `<!-- EDITABLE CONTENT
 - Creator profiles (names, roles, bios)
 - Footer information and contact details
 - Event configuration values (like `data-event-date`)
+- Photo descriptions (`alt`) and the six steps' words (see "Landing Page Photos")
 
 **Do NOT edit**:
 - HTML tags (`<div>`, `<section>`, `<p>`, etc.)
 - CSS classes (anything starting with `class=`)
 - JavaScript code
 - IDs (anything starting with `id=`)
-- File paths or URLs in `src=` or `href=` attributes
+- File paths or URLs in `src=` or `href=` attributes, except a photo's `src` when you replace it with a file of the same pixel size (see "Landing Page Photos")
 
 ### How do I preview my changes?
 

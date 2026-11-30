@@ -127,7 +127,6 @@
     .credentials,
     .faq-answer,
     .accordion-trigger::after,
-    .booking-bar.sticky,
     .glitch {
         transition: none !important;
         animation: none !important;

@@ -1,5 +1,7 @@
 # Image Integration Design: 9 New Marketing Photos for index.html
 
+**Superseded in part by** `2026-11-29-landing-photo-upgrade-design.md`, which removes the section backgrounds, the accusation interlude, the Fragmented Memories closer and the newspaper side-by-side described here. Mentions of those below are history.
+
 **Date:** 2026-04-06
 **Status:** Draft (awaiting user review)
 **Scope:** `index.html`, `css/*.css`, image optimization pipeline

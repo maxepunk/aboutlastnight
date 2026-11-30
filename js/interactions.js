@@ -1,7 +1,7 @@
 /**
  * interactions.js - Interactive behaviors for About Last Night landing page
  *
- * Contains: Accordions, sticky header, parallax, scroll effects, animations,
+ * Contains: Accordions, in-page link scrolling, parallax, scroll effects, animations,
  *           analytics events (section reach, button taps, FAQ opens)
  * Dependencies: None (vanilla JavaScript)
  * Accessibility: WCAG AA compliant with keyboard navigation
@@ -12,34 +12,25 @@
 // ═══════════════════════════════════════════════════════
 
 // In-page links (#book, #faq) land with their target just below the booking
-// bar. Two things make that less simple than scrollIntoView():
-//   1. Once the bar pins to the top of the screen it covers whatever is
-//      under it.
-//   2. When the bar pins it leaves the page flow, so everything below it
-//      moves up by the bar's height (99px on desktop, about 190px on phones).
+// bar. The bar sticks to the top of the screen once the hero has scrolled
+// away (position: sticky in css/layout.css) and covers whatever is under it,
+// so a target past the bar needs room for the bar as well as the gap. The
+// bar keeps its space in the page while it sticks, so nothing else moves.
 
-const ANCHOR_GAP = 16;   // space between the pinned bar and a link's target
+const ANCHOR_GAP = 16;   // space between the bar and a link's target
 let anchorSettleTimer = null;
 
 // Scroll position that puts the target just below the booking bar
 function anchorScrollTop(target) {
     const bar = document.getElementById('booking-bar');
     const hero = document.querySelector('.hero');
-    let top = window.pageYOffset + target.getBoundingClientRect().top;
+    const top = window.pageYOffset + target.getBoundingClientRect().top;
     let barHeight = 0;
 
     if (bar && hero) {
-        const pinnedNow = bar.classList.contains('sticky');
-        const pinsBelow = hero.offsetTop + hero.offsetHeight;
-        const height = bar.offsetHeight;
-        const pinnedThere = top > pinsBelow + height + ANCHOR_GAP;
-
-        if (pinnedThere) {
-            barHeight = height;                  // the bar will cover the top of the screen
-            if (!pinnedNow) top -= height;       // and will have left the page flow
-        } else if (pinnedNow) {
-            top += height;                       // the bar drops back into the page flow
-        }
+        // Read from the hero: a stuck bar reports its stuck position, not its place in the page
+        const barEnds = hero.offsetTop + hero.offsetHeight + bar.offsetHeight;
+        if (top >= barEnds) barHeight = bar.offsetHeight;
     }
 
     return Math.max(0, top - barHeight - ANCHOR_GAP);
@@ -115,7 +106,7 @@ function initSmoothScrolling() {
     });
 
     // Arriving on a link that ends in #book (or #faq): the browser jumps to
-    // the target by itself, then the booking bar pins on top of it.
+    // the target by itself, and the booking bar, stuck to the top, covers it.
     const arrivalTarget = findAnchorTarget(window.location.hash);
     if (arrivalTarget) {
         window.addEventListener('load', () => scrollToAnchor(arrivalTarget, 'auto'));
@@ -471,52 +462,6 @@ function initAccordions() {
 }
 
 // ═══════════════════════════════════════════════════════
-// STICKY HEADER
-// ═══════════════════════════════════════════════════════
-
-function initStickyHeader() {
-    const bookingBar = document.getElementById('booking-bar');
-    const heroSection = document.querySelector('.hero');
-
-    if (!bookingBar || !heroSection) return;
-
-    let lastScrollTop = 0;
-    let isSticky = false;
-    let scrollTimer = null;
-
-    // Debounce function for scroll performance
-    function debounce(func, wait) {
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(scrollTimer);
-                func(...args);
-            };
-            clearTimeout(scrollTimer);
-            scrollTimer = setTimeout(later, wait);
-        };
-    }
-
-    // Handle scroll event
-    function handleScroll() {
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
-
-        if (scrollTop > heroBottom && !isSticky) {
-            bookingBar.classList.add('sticky');
-            isSticky = true;
-        } else if (scrollTop <= heroBottom && isSticky) {
-            bookingBar.classList.remove('sticky');
-            isSticky = false;
-        }
-
-        lastScrollTop = scrollTop;
-    }
-
-    // Attach debounced scroll listener (16ms for 60fps)
-    window.addEventListener('scroll', debounce(handleScroll, 16));
-}
-
-// ═══════════════════════════════════════════════════════
 // ANALYTICS EVENTS (Google Analytics 4)
 // ═══════════════════════════════════════════════════════
 //
@@ -742,7 +687,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupIntelligentAnimations();
     initScrollReveal();
     initAccordions();
-    initStickyHeader();
     initSectionReachTracking();
     initClickTracking();
 });

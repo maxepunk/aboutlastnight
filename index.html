@@ -19,9 +19,12 @@
     <meta name="twitter:description" content="Extended by popular demand through Dec 27, 2026. Part escape room, part immersive theater, part social strategy game. Some memories are worth killing for.">
     <meta name="twitter:image" content="https://www.aboutlastnightgame.com/images/ALN-marcusisdead.jpg">
 
-    <!-- Speed up Google Fonts (loaded via @import in css/base.css) -->
+    <!-- Google Fonts. Asked for here, one step sooner than the @import in -->
+    <!-- css/base.css, which the other pages rely on. The two addresses   -->
+    <!-- must stay the same, so the browser downloads the fonts once.     -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Barlow:wght@300;400;700;900&amp;display=swap">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -33,6 +36,7 @@
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/images.css">
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/fonts.css">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMWN885FWB"></script>
@@ -160,7 +164,27 @@
     <!-- ═══════════════════════════════════════════════════════ -->
     <!-- Party Scene - What Happened Last Night -->
     <section class="party-scene fade-in-section">
-        <div class="party-overlay"></div>
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- EDITABLE IMAGE: WHAT HAPPENED HEADER                    -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size (the width and height in  -->
+        <!--   the <img>), then look at the page, narrow and wide,   -->
+        <!--   to check the subject is not cut off.                  -->
+        <!-- DO NOT EDIT: class names, width/height, style=.         -->
+        <!--   Any other photo change goes to a developer: the       -->
+        <!--   file's size, its width/height and the four values in  -->
+        <!--   style= (--h and --pos: height and crop on a phone;    -->
+        <!--   --h-wide and --pos-wide: on wider screens) change     -->
+        <!--   together, and the heading must stay easy to read.     -->
+        <!-- FIND WITH: Search for "WHAT HAPPENED HEADER" or         -->
+        <!--   "aln-10-marcus-wall"                                  -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="photo-head" style="--h: 270px; --pos: 35% 50%; --h-wide: 480px; --pos-wide: 50% 7%;">
+            <img src="images/aln-10-marcus-wall.jpg"
+                 alt="Three players react in front of a graffiti wall that reads &quot;Marcus always wins&quot;"
+                 width="1600" height="900" loading="lazy">
+            <div class="photo-head__fade"></div>
+        </div>
         <div class="party-content">
             <h2 class="section-header">What Happened Last Night</h2>
 			
@@ -175,31 +199,34 @@
     </section>
     <!-- END CONTENT SECTION: WHAT HAPPENED LAST NIGHT -->
 
-    <!-- ═══════════════════════════════════════════════════════ -->
-    <!-- EDITABLE IMAGE: ACCUSATION INTERLUDE                    -->
-    <!-- SAFE TO EDIT: Replace src with another landscape image, -->
-    <!--   update alt text                                       -->
-    <!-- DO NOT EDIT: div class, aspect-ratio (fixed 21/9).      -->
-    <!--   object-position is tuned to preserve all heads        -->
-    <!--   (highest hair starts at top of source frame).         -->
-    <!--   Swapping requires re-tuning.                          -->
-    <!-- FIND WITH: Search for "ACCUSATION INTERLUDE" or         -->
-    <!--   "aln-09-accusation"                                   -->
-    <!-- ═══════════════════════════════════════════════════════ -->
-    <div class="section-interlude-image fade-in-section">
-        <img src="images/aln-09-accusation.jpg"
-             alt="A player reaching across with a clipboard, accusing another player at the graffiti-walled venue"
-             style="object-position: 50% 0%;"
-             loading="lazy">
-    </div>
-
     <!-- Press Quote: Tri-City Voice -->
-    <div class="testimonial testimonial--press">
-        <p>Solving a murder was never this fun.</p>
-        <cite class="testimonial-attribution">
-            <span class="testimonial-source">Tri-City Voice</span>
-            <span class="testimonial-author">Stephanie Uchida</span>
-        </cite>
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- EDITABLE IMAGE: PHOTO WITH THE FIRST TRI-CITY QUOTE     -->
+    <!-- SAFE TO EDIT: alt text, the quote. Replace the photo    -->
+    <!--   only with a file of the same pixel size (the width    -->
+    <!--   and height in the <img>), then look at the page,      -->
+    <!--   narrow and wide, to check the subject is not cut off. -->
+    <!-- DO NOT EDIT: class names, width/height, style=.         -->
+    <!--   Any other photo change goes to a developer: the       -->
+    <!--   file's size, its width/height and its crop (the       -->
+    <!--   object-position in style=) change together.           -->
+    <!-- FIND WITH: Search for "FIRST TRI-CITY QUOTE" or         -->
+    <!--   "aln-11-laugh"                                        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="quote-pair quote-pair--left">
+        <div class="quote-photo fade-in-section">
+            <img src="images/aln-11-laugh.jpg"
+                 alt="Two players lean over a scanner and a clue sheet, one of them laughing"
+                 width="1200" height="857"
+                 style="object-position: 60% 30%;" loading="lazy">
+        </div>
+        <div class="testimonial testimonial--press">
+            <p>Solving a murder was never this fun.</p>
+            <cite class="testimonial-attribution">
+                <span class="testimonial-source">Tri-City Voice</span>
+                <span class="testimonial-author">Stephanie Uchida</span>
+            </cite>
+        </div>
     </div>
 
     <div class="section-divider"></div>
@@ -210,6 +237,27 @@
     <!-- FIND WITH: Search for "FRAGMENTED MEMORIES"             -->
     <!-- ═══════════════════════════════════════════════════════ -->
     <section id="narrative" class="narrative fade-in-section">
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- EDITABLE IMAGE: FRAGMENTED MEMORIES HEADER              -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size (the width and height in  -->
+        <!--   the <img>), then look at the page, narrow and wide,   -->
+        <!--   to check the subject is not cut off.                  -->
+        <!-- DO NOT EDIT: class names, width/height, style=.         -->
+        <!--   Any other photo change goes to a developer: the       -->
+        <!--   file's size, its width/height and the four values in  -->
+        <!--   style= (--h and --pos: height and crop on a phone;    -->
+        <!--   --h-wide and --pos-wide: on wider screens) change     -->
+        <!--   together, and the heading must stay easy to read.     -->
+        <!-- FIND WITH: Search for "FRAGMENTED MEMORIES HEADER" or   -->
+        <!--   "aln-12-strangers"                                    -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="photo-head" style="--h: 280px; --pos: 50% 30%; --h-wide: 430px; --pos-wide: 50% 12%;">
+            <img src="images/aln-12-strangers.jpg"
+                 alt="A row of players sizing each other up under blue light"
+                 width="1600" height="901" loading="lazy">
+            <div class="photo-head__fade"></div>
+        </div>
         <div class="narrative-content">
             <h2 class="section-header">Fragmented Memories</h2>
 
@@ -228,37 +276,59 @@
                 Or <span class="corrupt">EXPOSE</span> those secrets as evidence and secure your alibi.
             </div>
 
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- EDITABLE IMAGE: THREE OBJECTS                           -->
+            <!-- SAFE TO EDIT: alt text. Replace a photo only with a     -->
+            <!--   file of the same pixel size (600 x 600), then look    -->
+            <!--   at the page to check the subject is not cut off.      -->
+            <!-- DO NOT EDIT: class names, width/height.                 -->
+            <!--   Any other photo change goes to a developer: the       -->
+            <!--   file's size and its width/height change together,     -->
+            <!--   and each file is cropped square first.                -->
+            <!-- FIND WITH: Search for "THREE OBJECTS" or                -->
+            <!--   "aln-13-scanner"                                      -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <div class="object-row fade-in-section">
+                <figure><img src="images/aln-13-scanner.jpg" alt="A hand holding one of the memory scanners" width="600" height="600" loading="lazy"></figure>
+                <figure><img src="images/aln-14-tokens.jpg" alt="A player sorting memory tokens beside a scanner" width="600" height="600" loading="lazy"></figure>
+                <figure><img src="images/aln-15-terminal.jpg" alt="A terminal screen glowing in the dark" width="600" height="600" loading="lazy"></figure>
+            </div>
+
             <div class="memory-block">
                 The wrinkle is: ALL of you must get your story straight and escape the warehouse before the time is up...
             </div>
-        </div>
-
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- EDITABLE IMAGE: FRAGMENTED MEMORIES FULL-BLEED CLOSER   -->
-        <!-- SAFE TO EDIT: Replace src with another landscape image, -->
-        <!--   update alt text                                       -->
-        <!-- DO NOT EDIT: div class, aspect-ratio (fixed 21/9).      -->
-        <!--   object-position is tuned to preserve all four heads.  -->
-        <!--   Swapping the image requires re-tuning.                -->
-        <!-- FIND WITH: Search for "FRAGMENTED MEMORIES FULL-BLEED"  -->
-        <!--   or "aln-07-flashlights"                               -->
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <div class="section-closer-image fade-in-section">
-            <img src="images/aln-07-flashlights.jpg"
-                 alt="Four players examining evidence under flashlights in dramatic cross-lighting"
-                 style="object-position: 50% 5%;"
-                 loading="lazy">
         </div>
     </section>
     <!-- END CONTENT SECTION: FRAGMENTED MEMORIES -->
 
     <!-- Press Quote: San Francisco Chronicle -->
-    <div class="testimonial testimonial--press">
-        <p>The experience isn't just a whodunnit but what economists might liken to a prisoner's dilemma.</p>
-        <cite class="testimonial-attribution">
-            <span class="testimonial-source">San Francisco Chronicle</span>
-            <span class="testimonial-author">Lily Janiak</span>
-        </cite>
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- EDITABLE IMAGE: PHOTO WITH THE SF CHRONICLE QUOTE       -->
+    <!-- SAFE TO EDIT: alt text, the quote. Replace the photo    -->
+    <!--   only with a file of the same pixel size (the width    -->
+    <!--   and height in the <img>), then look at the page,      -->
+    <!--   narrow and wide, to check the subject is not cut off. -->
+    <!-- DO NOT EDIT: class names, width/height, style=.         -->
+    <!--   Any other photo change goes to a developer: the       -->
+    <!--   file's size, its width/height and its crop (the       -->
+    <!--   object-position in style=) change together.           -->
+    <!-- FIND WITH: Search for "SF CHRONICLE QUOTE" or           -->
+    <!--   "aln-16-side-talk"                                    -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="quote-pair quote-pair--right">
+        <div class="quote-photo fade-in-section">
+            <img src="images/aln-16-side-talk.jpg"
+                 alt="Two players talking quietly, face to face"
+                 width="1200" height="857"
+                 style="object-position: 50% 20%;" loading="lazy">
+        </div>
+        <div class="testimonial testimonial--press">
+            <p>The experience isn't just a whodunnit but what economists might liken to a prisoner's dilemma.</p>
+            <cite class="testimonial-attribution">
+                <span class="testimonial-source">San Francisco Chronicle</span>
+                <span class="testimonial-author">Lily Janiak</span>
+            </cite>
+        </div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════ -->
@@ -266,51 +336,141 @@
     <!-- SAFE TO EDIT: Category explanation, differentiation     -->
     <!-- FIND WITH: Search for "What exactly" or "escape room"   -->
     <!-- ═══════════════════════════════════════════════════════ -->
-    <section id="what-exactly-is-about-last-night" class="explanation-section fade-in-section" style="background: linear-gradient(rgba(0,0,0,0.80), rgba(0,0,0,0.80)), url('images/ALN-noirdrugwall.jpg') center/cover fixed;">
+    <section id="what-exactly-is-about-last-night" class="explanation-section fade-in-section">
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- EDITABLE IMAGE: WHAT EXACTLY HEADER                     -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size (the width and height in  -->
+        <!--   the <img>), then look at the page, narrow and wide,   -->
+        <!--   to check the subject is not cut off.                  -->
+        <!-- DO NOT EDIT: class names, width/height, style=.         -->
+        <!--   Any other photo change goes to a developer: the       -->
+        <!--   file's size, its width/height and the four values in  -->
+        <!--   style= (--h and --pos: height and crop on a phone;    -->
+        <!--   --h-wide and --pos-wide: on wider screens) change     -->
+        <!--   together, and the heading must stay easy to read.     -->
+        <!-- FIND WITH: Search for "WHAT EXACTLY HEADER" or          -->
+        <!--   "aln-17-evidence-wall"                                -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="photo-head photo-head--dim" style="--h: 260px; --pos: 40% 50%; --h-wide: 410px; --pos-wide: 50% 12%;">
+            <img src="images/aln-17-evidence-wall.jpg"
+                 alt="Two players study a glowing wall of evidence bags"
+                 width="1600" height="901" loading="lazy">
+            <div class="photo-head__fade"></div>
+        </div>
         <div class="content-container">
             <h2 class="section-header">What exactly is 'About Last Night...'?</h2>
 
             <p>Think escape room meets murder mystery — but you're not solving for the "right" answer.</p>
 
             <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- EDITABLE IMAGE: WHAT EXACTLY SIDE-BY-SIDE               -->
-            <!-- SAFE TO EDIT: Replace src with another portrait image,  -->
-            <!--   update alt text. Placement: image RIGHT (reverse).    -->
-            <!-- DO NOT EDIT: div class names or grid structure.         -->
-            <!-- FIND WITH: Search for "WHAT EXACTLY SIDE-BY-SIDE" or    -->
-            <!--   "aln-02-newspaper"                                    -->
+            <!-- EDITABLE CONTENT: HOW THE NIGHT GOES                    -->
+            <!-- SAFE TO EDIT: the row's title, each step's title (the   -->
+            <!--   words after its number) and each step's line. Keep    -->
+            <!--   the space after </i> and after </b>.                  -->
+            <!--   "Repeat until time runs out" has a screen-reader      -->
+            <!--   sentence on the line below it: edit the two together. -->
+            <!--   The six steps follow how-to-play.html: Meet Your      -->
+            <!--   Character, then Unlock, Scan and Decide (the part     -->
+            <!--   that repeats), then The Group Statement, then The     -->
+            <!--   Morning After. Keep them in step with that page.      -->
+            <!--   Alt text. Replace a photo only with a file of the     -->
+            <!--   same pixel size (the width and height in the <img>),  -->
+            <!--   then look at the page, narrow and wide, to check the  -->
+            <!--   subject is not cut off.                               -->
+            <!-- DO NOT EDIT: class names, the row's tabindex/role/      -->
+            <!--   aria-labelledby, the title's id, width/height,        -->
+            <!--   style=.                                               -->
+            <!--   Any other photo change goes to a developer: the       -->
+            <!--   file's size, its width/height and its crop (the       -->
+            <!--   object-position in style=) change together.           -->
+            <!-- FIND WITH: Search for "HOW THE NIGHT GOES" or           -->
+            <!--   "Meet your character"                                 -->
             <!-- ═══════════════════════════════════════════════════════ -->
-            <div class="side-by-side side-by-side--image-right fade-in-section">
-                <div class="side-by-side__text">
-                    <p>Every puzzle unlocks a piece of the past. Backstory. Relationships. What actually happened at that party. Call it narrative archeology. You're digging up secrets that belong to everyone in the room.</p>
-                    <p>But here's the thing: you get to <span class="corrupt">CHOOSE</span> whether or not you share what you've found.</p>
-                    <p>Bury a memory for profit. Expose it as evidence. Trade it for leverage. The "truth" that emerges isn't always the objective truth.</p>
-                    <p>Instead, as you discover more about yourself and others, you are piecing together a 'truth' convincing enough to the authorities to clear <span class="corrupt">YOUR </span> name.</p>
+            <div class="night fade-in-section">
+                <h3 class="night__title" id="night-title">How the night goes</h3>
+                <div class="night__row" tabindex="0" role="group" aria-labelledby="night-title">
+                    <figure class="wide">
+                        <span class="night__kicker" aria-hidden="true">&nbsp;</span>
+                        <img src="images/aln-08-couch-laughing.jpg"
+                             alt="Two players laughing comfortably on a couch while reading character briefs"
+                             width="853" height="640"
+                             style="object-position: 62% 30%;" loading="lazy">
+                        <figcaption><b><i>1</i> Meet your character</b> Your identity, your relationships, your personal stakes.</figcaption>
+                    </figure>
+                    <figure class="loop">
+                        <span class="night__kicker" aria-hidden="true">Repeat until time runs out</span>
+                        <span class="visually-hidden">Steps 2 to 4 repeat until time runs out.</span>
+                        <img src="images/aln-18-lockbox.jpg"
+                             alt="A player holding a padlocked wooden box"
+                             width="640" height="896"
+                             style="object-position: 50% 32%;" loading="lazy">
+                        <figcaption><b><i>2</i> Unlock</b> Every puzzle unlocks a piece of the past.</figcaption>
+                    </figure>
+                    <figure class="loop wide">
+                        <span class="night__kicker" aria-hidden="true">&nbsp;</span>
+                        <img src="images/aln-19-scan.jpg"
+                             alt="Three players lean in to read a scanner screen"
+                             width="1137" height="640"
+                             style="object-position: 85% 50%;" loading="lazy">
+                        <figcaption><b><i>3</i> Scan</b> Read what it holds. Backstory. Relationships. What actually happened at that party.</figcaption>
+                    </figure>
+                    <figure class="loop loop--last">
+                        <span class="night__kicker" aria-hidden="true">&nbsp;</span>
+                        <img src="images/aln-20-whisper.jpg"
+                             alt="One player whispers to another over their character sheets"
+                             width="853" height="640"
+                             style="object-position: 56% 50%;" loading="lazy">
+                        <figcaption><b><i>4</i> Decide</b> Bury a memory for profit. Expose it as evidence. Trade it for leverage.</figcaption>
+                    </figure>
+                    <figure>
+                        <span class="night__kicker" aria-hidden="true">&nbsp;</span>
+                        <img src="images/aln-21-board.jpg"
+                             alt="A player points at the evidence board while others look on"
+                             width="897" height="640"
+                             style="object-position: 64% 50%;" loading="lazy">
+                        <figcaption><b><i>5</i> The group statement</b> One story the whole room agrees on, before the police arrive.</figcaption>
+                    </figure>
+                    <figure class="wide">
+                        <span class="night__kicker" aria-hidden="true">&nbsp;</span>
+                        <img src="images/aln-22-group.jpg"
+                             alt="A whole group posing after the game in front of a graffiti wall"
+                             width="1137" height="640"
+                             style="object-position: 50% 40%;" loading="lazy">
+                        <figcaption><b><i>6</i> The morning after</b> A report on your night arrives by email.</figcaption>
+                    </figure>
                 </div>
-                <div class="side-by-side__image">
-                    <img src="images/aln-02-newspaper.jpg"
-                         alt="Two players examining a newspaper clue together"
-                         loading="lazy">
-                </div>
+                <p class="night__hint">Swipe &rarr;</p>
             </div>
+
+            <p>Call it narrative archeology. You're digging up secrets that belong to everyone in the room.</p>
+
+            <p>But here's the thing: you get to <span class="corrupt">CHOOSE</span> whether or not you share what you've found.</p>
+
+            <p>The "truth" that emerges isn't always the objective truth. Instead, as you discover more about yourself and others, you are piecing together a 'truth' convincing enough to the authorities to clear <span class="corrupt">YOUR </span> name.</p>
 
             <p>You don't need to be an actor — there's no audience watching. You don't need to be a puzzle expert — you could never touch a lock and still play a crucial role in shaping the story.</p>
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- EDITABLE IMAGE: WHAT EXACTLY CONTAINED BANNER           -->
-            <!-- SAFE TO EDIT: Replace src with another landscape image, -->
-            <!--   update alt text                                       -->
-            <!-- DO NOT EDIT: div class. The aspect-ratio and object-    -->
-            <!--   position inline styles are TUNED to this specific     -->
-            <!--   photo's composition (preserves heads + briefs).       -->
-            <!--   Swapping the image requires re-tuning these values.   -->
+            <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+            <!--   file of the same pixel size (the width and height in  -->
+            <!--   the <img>), then look at the page, narrow and wide,   -->
+            <!--   to check the subject is not cut off.                  -->
+            <!-- DO NOT EDIT: div class, width/height, style=. The       -->
+            <!--   aspect-ratio and object-position are TUNED to this    -->
+            <!--   photo (they keep both faces and the document in       -->
+            <!--   frame). Any other photo change goes to a developer:   -->
+            <!--   the file's size, its width/height and these values    -->
+            <!--   change together.                                      -->
             <!-- FIND WITH: Search for "WHAT EXACTLY CONTAINED" or       -->
-            <!--   "aln-08-couch-laughing"                               -->
+            <!--   "aln-23-two-players"                                  -->
             <!-- ═══════════════════════════════════════════════════════ -->
             <div class="inline-banner fade-in-section">
-                <img src="images/aln-08-couch-laughing.jpg"
-                     alt="Two players laughing comfortably on a couch while reading character briefs"
-                     style="aspect-ratio: 2/1; object-position: 50% 5%;"
+                <img src="images/aln-23-two-players.jpg"
+                     alt="Two players deep in conversation, one holding a document"
+                     width="1200" height="857"
+                     style="aspect-ratio: 2/1; object-position: 50% 22%;"
                      loading="lazy">
             </div>
 
@@ -324,9 +484,30 @@
     <!-- END CONTENT SECTION: WHAT EXACTLY IS THIS -->
 
     <!-- Testimonial: Player Feedback -->
-    <div class="testimonial">
-        <p>The setup is unique and interesting, and I really like the depth of story (even if we didn't find all of it) and the way the bits of story we did find weaved into our own narrative.</p>
-        <cite class="testimonial-attribution">— Player Feedback</cite>
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- EDITABLE IMAGE: PHOTO WITH THE FIRST PLAYER QUOTE       -->
+    <!-- SAFE TO EDIT: alt text, the quote. Replace the photo    -->
+    <!--   only with a file of the same pixel size (the width    -->
+    <!--   and height in the <img>), then look at the page,      -->
+    <!--   narrow and wide, to check the subject is not cut off. -->
+    <!-- DO NOT EDIT: class names, width/height, style=.         -->
+    <!--   Any other photo change goes to a developer: the       -->
+    <!--   file's size, its width/height and its crop (the       -->
+    <!--   object-position in style=) change together.           -->
+    <!-- FIND WITH: Search for "FIRST PLAYER QUOTE" or           -->
+    <!--   "aln-07-flashlights"                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="quote-pair quote-pair--left">
+        <div class="quote-photo fade-in-section">
+            <img src="images/aln-07-flashlights.jpg"
+                 alt="Four players examining evidence under flashlights in dramatic cross-lighting"
+                 width="1600" height="1200"
+                 style="object-position: 50% 10%;" loading="lazy">
+        </div>
+        <div class="testimonial">
+            <p>The setup is unique and interesting, and I really like the depth of story (even if we didn't find all of it) and the way the bits of story we did find weaved into our own narrative.</p>
+            <cite class="testimonial-attribution">— Player Feedback</cite>
+        </div>
     </div>
 
     <div class="section-divider"></div>
@@ -395,7 +576,7 @@
     <!-- SAFE TO EDIT: Mission, indie artist voice, philosophy   -->
     <!-- FIND WITH: Search for "Why We Made" or "indie artists"  -->
     <!-- ═══════════════════════════════════════════════════════ -->
-    <section id="why-we-made-this" class="explanation-section fade-in-section" style="background: linear-gradient(rgba(15, 15, 15, 0.92), rgba(15, 15, 15, 0.94)), url('images/ALN-noirdrugwall.jpg') center/cover fixed; padding: 5rem 2rem;">
+    <section id="why-we-made-this" class="explanation-section fade-in-section">
         <div class="content-container">
             <h2 class="section-header">Our Philosophy</h2>
 
@@ -407,9 +588,15 @@
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- EDITABLE IMAGE: PHILOSOPHY SIDE-BY-SIDE                 -->
-            <!-- SAFE TO EDIT: Replace src with another portrait image,  -->
-            <!--   update alt text. Default placement: image LEFT.       -->
+            <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+            <!--   file of the same pixel size as the one it replaces,   -->
+            <!--   then look at the page, narrow and wide, to check the  -->
+            <!--   subject is not cut off.                               -->
+            <!--   Default placement: image LEFT.                        -->
             <!-- DO NOT EDIT: div class names or grid structure.         -->
+            <!--   Any other photo change goes to a developer: the       -->
+            <!--   file's size and how the photo is cropped to 3:4       -->
+            <!--   change together.                                      -->
             <!-- FIND WITH: Search for "PHILOSOPHY SIDE-BY-SIDE" or      -->
             <!--   "aln-05-intergenerational"                            -->
             <!-- ═══════════════════════════════════════════════════════ -->
@@ -435,11 +622,15 @@
 
         <!-- ═══════════════════════════════════════════════════════ -->
         <!-- EDITABLE IMAGE: PHILOSOPHY FULL-BLEED CLOSER            -->
-        <!-- SAFE TO EDIT: Replace src with another landscape image, -->
-        <!--   update alt text                                       -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size as the one it replaces,   -->
+        <!--   then look at the page, narrow and wide, to check the  -->
+        <!--   subject is not cut off.                               -->
         <!-- DO NOT EDIT: div class, aspect-ratio (fixed at 21/9     -->
-        <!--   for all full-bleeds). object-position is TUNED to     -->
-        <!--   this specific photo. Swapping requires re-tuning.     -->
+        <!--   for all full-bleeds), style=. object-position is      -->
+        <!--   TUNED to this specific photo. Any other photo change  -->
+        <!--   goes to a developer: the file's size and its crop     -->
+        <!--   change together.                                      -->
         <!-- FIND WITH: Search for "PHILOSOPHY FULL-BLEED CLOSER"    -->
         <!--   or "aln-06-joy-bar"                                   -->
         <!-- ═══════════════════════════════════════════════════════ -->
@@ -452,12 +643,33 @@
     </section>
     <!-- END CONTENT SECTION: WHY WE MADE THIS -->
     <!-- Press Quote: Tri-City Voice -->
-    <div class="testimonial testimonial--press">
-        <p>A way to not only recover memories, but to create some.</p>
-        <cite class="testimonial-attribution">
-            <span class="testimonial-source">Tri-City Voice</span>
-            <span class="testimonial-author">Stephanie Uchida</span>
-        </cite>
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- EDITABLE IMAGE: PHOTO WITH THE SECOND TRI-CITY QUOTE    -->
+    <!-- SAFE TO EDIT: alt text, the quote. Replace the photo    -->
+    <!--   only with a file of the same pixel size (the width    -->
+    <!--   and height in the <img>), then look at the page,      -->
+    <!--   narrow and wide, to check the subject is not cut off. -->
+    <!-- DO NOT EDIT: class names, width/height, style=.         -->
+    <!--   Any other photo change goes to a developer: the       -->
+    <!--   file's size, its width/height and its crop (the       -->
+    <!--   object-position in style=) change together.           -->
+    <!-- FIND WITH: Search for "SECOND TRI-CITY QUOTE" or        -->
+    <!--   "aln-24-document"                                     -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="quote-pair quote-pair--right">
+        <div class="quote-photo fade-in-section">
+            <img src="images/aln-24-document.jpg"
+                 alt="Two players showing off a document they found"
+                 width="1200" height="857"
+                 style="object-position: 50% 0%;" loading="lazy">
+        </div>
+        <div class="testimonial testimonial--press">
+            <p>A way to not only recover memories, but to create some.</p>
+            <cite class="testimonial-attribution">
+                <span class="testimonial-source">Tri-City Voice</span>
+                <span class="testimonial-author">Stephanie Uchida</span>
+            </cite>
+        </div>
     </div>
 
     <div class="section-divider"></div>
@@ -471,6 +683,26 @@
     <!-- ╚═══════════════════════════════════════════════════════╝ -->
     <!-- FAQ Section -->
     <section id="faq" class="faq-section fade-in-section">
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- EDITABLE IMAGE: FAQ HEADER                              -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size (the width and height in  -->
+        <!--   the <img>), then look at the page, narrow and wide,   -->
+        <!--   to check the subject is not cut off.                  -->
+        <!-- DO NOT EDIT: class names, width/height, style=.         -->
+        <!--   Any other photo change goes to a developer: the       -->
+        <!--   file's size, its width/height and the four values in  -->
+        <!--   style= (--h and --pos: height and crop on a phone;    -->
+        <!--   --h-wide and --pos-wide: on wider screens) change     -->
+        <!--   together, and the heading must stay easy to read.     -->
+        <!-- FIND WITH: Search for "FAQ HEADER" or "aln-25-doorway"  -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="photo-head photo-head--early" style="--h: 220px; --pos: 50% 45%; --h-wide: 300px; --pos-wide: 50% 45%;">
+            <img src="images/aln-25-doorway.jpg"
+                 alt="A dark doorway opening onto the neon-lit game room"
+                 width="1600" height="899" loading="lazy">
+            <div class="photo-head__fade"></div>
+        </div>
         <div class="container">
             <h2 class="section-header">Before You Enter: Essential Intel</h2>
             <p class="section-intro">Real answers to real questions.</p>
@@ -581,9 +813,30 @@
     <div class="section-divider"></div>
 
     <!-- Testimonial: Player Feedback -->
-    <div class="testimonial">
-        <p>My group and I were amazed by the amount of work that went into creating the room and all of its moving parts—we're still talking about it!</p>
-        <cite class="testimonial-attribution">— Player Feedback</cite>
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- EDITABLE IMAGE: PHOTO WITH THE LAST PLAYER QUOTE        -->
+    <!-- SAFE TO EDIT: alt text, the quote. Replace the photo    -->
+    <!--   only with a file of the same pixel size (the width    -->
+    <!--   and height in the <img>), then look at the page,      -->
+    <!--   narrow and wide, to check the subject is not cut off. -->
+    <!-- DO NOT EDIT: class names, width/height, style=.         -->
+    <!--   Any other photo change goes to a developer: the       -->
+    <!--   file's size, its width/height and its crop (the       -->
+    <!--   object-position in style=) change together.           -->
+    <!-- FIND WITH: Search for "LAST PLAYER QUOTE" or            -->
+    <!--   "aln-26-the-room"                                     -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="quote-pair quote-pair--left">
+        <div class="quote-photo fade-in-section">
+            <img src="images/aln-26-the-room.jpg"
+                 alt="The empty game room, lit purple and green, graffiti across the walls"
+                 width="1200" height="675"
+                 style="object-position: 50% 45%;" loading="lazy">
+        </div>
+        <div class="testimonial">
+            <p>My group and I were amazed by the amount of work that went into creating the room and all of its moving parts—we're still talking about it!</p>
+            <cite class="testimonial-attribution">— Player Feedback</cite>
+        </div>
     </div>
 
     <div class="section-divider"></div>
@@ -598,12 +851,15 @@
 
         <!-- ═══════════════════════════════════════════════════════ -->
         <!-- EDITABLE IMAGE: BOOKING FULL-BLEED PRELUDE              -->
-        <!-- SAFE TO EDIT: Replace src with another landscape image, -->
-        <!--   update alt text                                       -->
-        <!-- DO NOT EDIT: div class, aspect-ratio (fixed 21/9).      -->
-        <!--   object-position is tuned to preserve all 5-6 player   -->
-        <!--   heads and character docs in their hands. Swapping     -->
-        <!--   requires re-tuning.                                   -->
+        <!-- SAFE TO EDIT: alt text. Replace the photo only with a   -->
+        <!--   file of the same pixel size as the one it replaces,   -->
+        <!--   then look at the page, narrow and wide, to check the  -->
+        <!--   subject is not cut off.                               -->
+        <!-- DO NOT EDIT: div class, aspect-ratio (fixed 21/9),      -->
+        <!--   style=. object-position is tuned to preserve all 5-6  -->
+        <!--   player heads and character docs in their hands. Any   -->
+        <!--   other photo change goes to a developer: the file's    -->
+        <!--   size and its crop change together.                    -->
         <!-- FIND WITH: Search for "BOOKING FULL-BLEED PRELUDE" or   -->
         <!--   "aln-01-arrival"                                      -->
         <!-- ═══════════════════════════════════════════════════════ -->

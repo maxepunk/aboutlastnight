@@ -1,18 +1,25 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /*  IMAGE TREATMENTS                                                */
-/*  Three patterns for integrating new marketing photos into        */
-/*  index.html as a foreground layer over the existing noir-        */
-/*  parallax background system.                                     */
+/*  Seven patterns for the marketing photos in index.html. The      */
+/*  sections behind them sit on the plain page colour: the dimmed   */
+/*  parallax photos that used to fill them were removed in the      */
+/*  2026-11-29 photo upgrade, which added patterns D to G.          */
 /*                                                                  */
 /*  Pattern A: Side-by-side portrait + paragraph cluster            */
 /*  Pattern B: Contained landscape banner (inline rhythm break)     */
 /*  Pattern C: Full-bleed landscape closer / prelude                */
+/*  Pattern D: Photo header (a section opens on a photo)            */
+/*  Pattern E: Photo with a quote                                   */
+/*  Pattern F: Three object close-ups                               */
+/*  Pattern G: The six-step row ("How the night goes")              */
 /*                                                                  */
-/*  Per-image crops (aspect-ratio, object-position) are applied    */
-/*  via inline style attributes on the <img> elements, not in this */
-/*  file. Each crop is tuned to the specific source image's        */
-/*  composition. See docs/superpowers/specs/2026-04-06-image-      */
-/*  integration-design.md for the per-image crop spec table.       */
+/*  Per-image crops (aspect-ratio, object-position, and the photo  */
+/*  header's --h/--pos values) are set inline in index.html, not   */
+/*  in this file. Each is tuned to its photo's composition.        */
+/*  Design: docs/superpowers/specs/2026-11-29-landing-photo-       */
+/*  upgrade-design.md (patterns D to G, and what the page is now); */
+/*  patterns A to C first came from docs/superpowers/specs/        */
+/*  2026-04-06-image-integration-design.md.                        */
 /* ═══════════════════════════════════════════════════════════════ */
 
 
@@ -166,6 +173,7 @@
 
 .inline-banner img {
   width: 100%;
+  height: auto; /* the img's height attribute is only for layout reservation; the inline aspect-ratio sets the size */
   display: block;
   object-fit: cover;
   border: 1px solid rgba(204, 0, 0, 0.4);
@@ -188,10 +196,10 @@
 }
 
 
-/* ─── PATTERN C: FULL-BLEED CLOSER / PRELUDE / INTERLUDE ─────── */
+/* ─── PATTERN C: FULL-BLEED CLOSER / PRELUDE ─────────────────── */
 /*
    Landscape image that breaks out of the section's content
-   container to span the full viewport width. Three variants:
+   container to span the full viewport width. Two variants:
 
    - .section-closer-image: positioned as the LAST child of a
      section, hugs the bottom edge. Used for emotional payoff or
@@ -201,33 +209,21 @@
      section, hugs the top edge. Used for visual transitions
      into a section.
 
-   - .section-interlude-image: standalone full-bleed image placed
-     BETWEEN sections (as a body-level sibling, not inside any
-     section). No parent padding to escape, so no negative margins
-     needed — just full viewport width.
-
    object-position MUST be set per-image via inline style
    attribute on the <img> element. aspect-ratio is fixed at
-   21/9 for all three variants for visual consistency.
+   21/9 for both variants for visual consistency.
 */
 
 .section-closer-image,
 .section-prelude-image {
   position: relative;
-  width: calc(100% + 4rem);
-  margin-left: -2rem;
-  margin-right: -2rem;
-}
-
-.section-interlude-image {
-  position: relative;
-  width: 100%;
-  margin: 0;
+  width: calc(100% + 2 * var(--side));
+  margin-left: calc(-1 * var(--side));
+  margin-right: calc(-1 * var(--side));
 }
 
 .section-closer-image img,
-.section-prelude-image img,
-.section-interlude-image img {
+.section-prelude-image img {
   width: 100%;
   display: block;
   aspect-ratio: 21/9;
@@ -237,8 +233,7 @@
 }
 
 .section-closer-image::after,
-.section-prelude-image::after,
-.section-interlude-image::after {
+.section-prelude-image::after {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -257,14 +252,8 @@
    Each value matches the parent section's vertical padding so the
    negative margin cancels it out exactly.
 
-   .narrative has padding: 8rem 2rem (from layout.css).
-   #why-we-made-this has inline padding: 5rem 2rem.
-   .interest-form has padding: 6rem 2rem (from layout.css). */
-
-#narrative .section-closer-image {
-  margin-top: 3rem;
-  margin-bottom: -8rem;
-}
+   #why-we-made-this has padding: 3.5rem var(--side) 5rem (from layout.css).
+   .interest-form has padding: 6rem var(--side) (from layout.css). */
 
 #why-we-made-this .section-closer-image {
   margin-top: 3rem;
@@ -278,10 +267,462 @@
 
 /* Allow full-bleed images to escape the parent section's
    overflow:hidden (which would otherwise clip the negative margins).
-   These three sections all have overflow:hidden in layout.css. */
+   These three sections all have overflow:hidden in layout.css.
+   #why-we-made-this and #submit-evidence hold full-bleeds today;
+   #narrative's closer was removed on 2026-11-29 and it is kept in
+   the list unchanged, as the page was measured and approved that way. */
 
 #narrative,
 #why-we-made-this,
 #submit-evidence {
   overflow: visible;
+}
+
+
+/* ─── PATTERN D: PHOTO HEADER ─────────────────────────────────── */
+/*
+   A section opens on a clear photo of players that fades, at its
+   bottom, into the page colour. The section's heading sits on that
+   solid band: the element after the header is pulled up over it.
+
+   Each header's height and crop are set per photo by four custom
+   properties in the inline style of the .photo-head element:
+     --h, --pos            height and object-position on a phone
+     --h-wide, --pos-wide  the same from 769px wide
+   The fades below are tuned for those heights, so a new photo needs
+   its heading's contrast checked again (tests/layout/headers.spec.js).
+
+   Modifiers:
+     .photo-head--dim    dims the whole photo a little (bright source)
+     .photo-head--early  a fade that starts lower, for a shorter header
+*/
+
+.photo-head {
+  position: relative;
+  height: var(--h);
+  overflow: hidden;
+}
+
+.photo-head img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
+  display: block;
+}
+
+.photo-head__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,0) 0%,
+    rgba(10,10,10,.1) calc(100% - 165px),
+    rgba(10,10,10,.68) calc(100% - 105px),
+    #0a0a0a calc(100% - 62px));
+}
+
+.photo-head--dim .photo-head__fade {
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,.15) 0%,
+    rgba(10,10,10,.35) calc(100% - 156px),
+    rgba(10,10,10,.8) calc(100% - 100px),
+    #0a0a0a calc(100% - 62px));
+}
+
+.photo-head--early .photo-head__fade {
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,0) 0%,
+    rgba(10,10,10,.1) calc(100% - 132px),
+    rgba(10,10,10,.72) calc(100% - 92px),
+    #0a0a0a calc(100% - 62px));
+}
+
+/* The heading rides up onto the solid band. The first selector outranks
+   single-class margins elsewhere by specificity, not by the stylesheet's
+   place in the page; the second outranks layout.css's margin on
+   .explanation-section .content-container. */
+section > .photo-head + *,
+.explanation-section > .photo-head + .content-container {
+  position: relative;
+  margin-top: -58px;
+}
+
+/* The header runs edge to edge, through its section's side padding.
+   .party-scene has no side padding, so it needs no margin. */
+#narrative > .photo-head,
+.explanation-section > .photo-head,
+.faq-section > .photo-head {
+  margin-left: calc(-1 * var(--side));
+  margin-right: calc(-1 * var(--side));
+}
+
+/* Wide screens: a wider, shallower strip with its own crop and fade */
+@media (min-width: 769px) {
+  .photo-head {
+    height: var(--h-wide);
+  }
+
+  .photo-head img {
+    object-position: var(--pos-wide);
+  }
+
+  .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,0) 0%,
+      rgba(10,10,10,.06) calc(100% - 250px),
+      rgba(10,10,10,.62) calc(100% - 165px),
+      rgba(10,10,10,.93) calc(100% - 120px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  .photo-head--dim .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,.1) 0%,
+      rgba(10,10,10,.1) calc(100% - 250px),
+      rgba(10,10,10,.62) calc(100% - 165px),
+      rgba(10,10,10,.93) calc(100% - 120px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  .photo-head--early .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,0) 0%,
+      rgba(10,10,10,.06) calc(100% - 200px),
+      rgba(10,10,10,.62) calc(100% - 145px),
+      rgba(10,10,10,.93) calc(100% - 112px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  section > .photo-head + *,
+  .explanation-section > .photo-head + .content-container {
+    margin-top: -84px;
+  }
+}
+
+
+/* ─── PATTERN E: PHOTO WITH A QUOTE ───────────────────────────── */
+/*
+   Five of the page's quotes come with a photo. Each pair is a
+   .quote-pair div at the top level of the page, holding a
+   .quote-photo and then the quote's .testimonial.
+
+   Phone: the photo runs full width at 16:9 and fades into the page
+   colour; the quote box tucks up under it. Wide screens (769px and
+   up): photo and quote sit side by side. .quote-pair--left puts the
+   photo on the left, .quote-pair--right on the right.
+
+   object-position MUST be set per-image via inline style attribute
+   on the <img> element.
+*/
+
+.quote-photo {
+  position: relative;
+  margin: 0;
+}
+
+.quote-photo img {
+  width: 100%;
+  height: auto; /* the img's height attribute is only for layout reservation; the ratio below sets the size */
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+
+.quote-photo::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 34%;
+  background: linear-gradient(to bottom, rgba(10,10,10,0), #0a0a0a);
+}
+
+/* The quote box tucks up under the photo. Its words start below the photo. */
+.quote-photo + .testimonial {
+  margin-top: -1.2rem;
+  z-index: 1;
+}
+
+@media (min-width: 769px) {
+  .quote-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    max-width: 1080px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .quote-pair--right .quote-photo {
+    order: 2;
+  }
+
+  .quote-pair .quote-photo img {
+    aspect-ratio: 16/10;
+    border: 1px solid rgba(204, 0, 0, 0.4);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  }
+
+  .quote-pair .quote-photo::after {
+    display: none;
+  }
+
+  .quote-pair .testimonial,
+  .quote-pair .quote-photo + .testimonial {
+    margin: 0;
+    max-width: none;
+    padding: 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .quote-pair {
+    gap: 2.5rem;
+    padding: 0 2rem;
+  }
+
+  .quote-pair .testimonial,
+  .quote-pair .quote-photo + .testimonial {
+    padding: 2rem 3rem;
+  }
+}
+
+
+/* ─── PATTERN F: THREE OBJECT CLOSE-UPS ───────────────────────── */
+/*
+   Three square photos of the game's objects in a row, inside
+   Fragmented Memories. The files are cropped square already, so
+   there is no crop value here or in the HTML.
+   Wide screens (769px and up): the row is at most 720 wide, centred.
+*/
+
+.object-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 2.4rem;
+}
+
+.object-row figure {
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(204, 0, 0, 0.4);
+}
+
+.object-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (min-width: 769px) {
+  .object-row {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ─── PATTERN G: THE SIX-STEP ROW ─────────────────────────────── */
+/*
+   "How the night goes": six figures, each a photo, a numbered title
+   and one line, in .night__row. Steps 2 to 4 (.loop) repeat all
+   night: one red rule runs over the three, drawn by the top border
+   of each .night__kicker, stretched across the gap to the next.
+
+   Phone: one row that scrolls sideways and snaps card by card,
+   running to both screen edges. Cards are 64% of the row's content
+   width, .wide cards 84%. Photos 212px tall. "Swipe →" under it.
+   769 to 1199: two rows of three, photos at 4:3, nothing to swipe.
+   1200 and up: one row of six, wider than the text column.
+
+   The lines are in <figcaption>, not <p>, and the hint has its own
+   overrides, so neither picks up .explanation-section p styling.
+   Each photo's object-position is set inline, per photo.
+*/
+
+.night {
+  position: relative;
+  margin: 2.2rem 0 2.4rem;
+}
+
+.night__title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  color: #cc0000;
+  letter-spacing: .05em;
+  text-align: center;
+  margin: 0 0 .7rem;
+}
+
+.night__row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side);
+  scrollbar-width: none;
+}
+
+.night__row::-webkit-scrollbar {
+  display: none;
+}
+
+/* The row is a keyboard stop, so it can be scrolled with the arrow keys */
+.night__row:focus-visible {
+  outline: 2px solid #ff3333;
+  outline-offset: 4px;
+}
+
+/* On a phone the row runs to both screen edges, so the ring goes inside it,
+   where all four sides show */
+@media (max-width: 768px) {
+  .night__row:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.night__row figure {
+  flex: 0 0 64%;
+  /* A photo that fails to load shows its alt text, which would otherwise
+     widen the card past 64% and shorten the row */
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: center;
+}
+
+.night__row figure.wide {
+  flex-basis: 84%;
+}
+
+.night__row img {
+  width: 100%;
+  height: 212px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(204, 0, 0, 0.4);
+}
+
+.night__row figcaption {
+  font-size: .95rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
+  padding-top: .45rem;
+}
+
+.night__row figcaption b {
+  display: block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  letter-spacing: .04em;
+  color: #fff;
+}
+
+/* The caption has a real space after the number and after the title, so it
+   reads as words without CSS. That space is about .2em of Bebas Neue, so
+   the margin is trimmed by it and the title starts where it always did. */
+.night__row figcaption b i {
+  font-style: normal;
+  color: #ff3333;
+  margin-right: calc(.45rem - .2em);
+}
+
+/* Steps 2 to 4 repeat all night: one red line runs over the three cards */
+.night__kicker {
+  display: block;
+  height: 1.3rem;
+  margin-bottom: .3rem;
+  border-top: 2px solid transparent;
+  font: 600 .7rem/1.3rem Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #ff4d4d;
+  white-space: nowrap;
+}
+
+.night__row figure.loop .night__kicker {
+  border-top-color: #cc0000;
+  margin-right: -10px;
+}
+
+.night__row figure.loop--last .night__kicker {
+  margin-right: 0;
+}
+
+.explanation-section p.night__hint {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+  margin: .5rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.explanation-section p.night__hint::before {
+  content: none;
+  display: none;
+}
+
+@media (min-width: 769px) {
+  /* Six steps: two rows of three, nothing to swipe */
+  .night__row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 14px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .night__row img {
+    height: auto;
+    aspect-ratio: 4/3;
+  }
+
+  .night__row figure.loop .night__kicker {
+    margin-right: -14px;
+  }
+
+  /* Step 3 ends the first row; step 4 ends the rule */
+  .night__row figure:nth-child(3) .night__kicker,
+  .night__row figure.loop--last .night__kicker {
+    margin-right: 0;
+  }
+
+  .explanation-section p.night__hint {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  /* Six steps in one row, wider than the text column */
+  .night {
+    --w: min(1400px, calc(100vw - 4rem));
+    width: var(--w);
+    margin-left: calc((100% - var(--w)) / 2);
+  }
+
+  .night__row {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .night__row figure:nth-child(3) .night__kicker {
+    margin-right: -14px;
+  }
+
+  .night__row figcaption b {
+    font-size: 1.25rem;
+  }
 }
