@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 const { test, expect } = require('../utils/fixtures');
 const { stripAnalytics, replaceWidget } = require('../utils/strip');
 const { checkStructure } = require('../utils/html-structure');
+const { jpegInfo } = require('../utils/jpeg-info');
 const ROOT = path.join(__dirname, '..', '..');
 const page = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 
@@ -40,4 +41,10 @@ test('structure check catches bad nesting, a stray close and a repeated id', () 
   expect(checkStructure('<div></div></section>')).toHaveLength(1);
   expect(checkStructure('<div id="a"></div><span id="a"></span>')).toHaveLength(1);
   expect(checkStructure('<p>a<br><img src="x"><!-- <div> --></p><script>if (a < b) {}</script>')).toEqual([]);
+});
+test('jpegInfo reads a file already on the site', () => {
+  const i = jpegInfo(path.join(ROOT, 'images', 'aln-01-arrival.jpg'));
+  expect([i.width, i.height]).toEqual([1600, 900]);
+  expect(i.exif).toBe(false);
+  expect(i.icc).toMatch(/sRGB/);
 });
