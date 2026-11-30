@@ -32,6 +32,8 @@ npm run test:acceptance
 
 The split exists so a content editor's change never turns the suite red. Rewording an alt text, a quote or a step's line, or adding an FAQ item, passes quick and layout; only acceptance notices.
 
+**The one exception** is the layout test "the hero and the booking bar take the same space before and after the fonts arrive" (`layout/gates.spec.js`). It loads the page with Google's font files blocked, so the hero and the bar draw in the stand-in fonts from `css/fonts.css`, then with the fonts, and checks that every top and height matches within 2 pixels. Those stand-ins are tuned to the hero's and the bar's words, so a change to the words, a font or a size in the hero or the booking bar can fail it. A failure means the page will jump on load again. The fix is to re-tune the `size-adjust` values in `css/fonts.css`, which is a developer's job; the method is in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`.
+
 **No comprehensive specs exist.** `npm run test:comprehensive` and its settings in `playwright.config.js` are there for a pre-deployment mode against the real backends, but the `comprehensive/` folder has never been written, so the command finds no tests.
 
 ```
@@ -349,7 +351,7 @@ jobs:
 
 | Test File | Purpose |
 |-----------|---------|
-| `gates.spec.js` | Sideways scroll, arrows, photo budget, `reach_` names, the booking bar and where links land, motion, layout shift, failed photos |
+| `gates.spec.js` | Sideways scroll, arrows, photo budget, `reach_` names, the booking bar and where links land, the hero and the bar before and after the fonts arrive, motion, layout shift, failed photos |
 | `headers.spec.js` | Photo header heights from their markup, full width, heading contrast, plain section backgrounds |
 | `quote-pairs.spec.js` | Photos with quotes, phone and wide |
 | `night-row.spec.js` | The six-step row and the object row |

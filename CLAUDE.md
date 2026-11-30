@@ -54,6 +54,7 @@ JS (js/*.js)      = All behavior (organized by concern)
 - `layout.css` - Grid system, sections, responsive breakpoints
 - `components.css` - FAQ items, buttons, cards, form styling
 - `animations.css` - Keyframes, scroll effects, parallax backgrounds
+- `fonts.css` - Stand-in fonts for the landing page's hero and booking bar. Only `index.html` links it
 
 **JavaScript Organization (js/ directory):**
 - `utils.js` - Device detection, UTM parameter tracking, hidden field population
@@ -97,7 +98,7 @@ npm run test:layout      # landing page layout gates
 npm run test:acceptance  # the 2026-11-29 photo upgrade as approved
 ```
 
-**The three modes split by what they hold.** Quick and layout hold whatever the words and photos are, so a content editor's change (alt text, a quote, a step's line, an FAQ item) never fails them. Acceptance pins the approved build: its words, file names, crops and page lengths. When the page's content changes on purpose, acceptance fails, and its values are updated or the test is retired. Layout and acceptance need the network, for Google Fonts.
+**The three modes split by what they hold.** Quick and layout hold whatever the words and photos are, so a content editor's change (alt text, a quote, a step's line, an FAQ item) never fails them. There is one exception. The layout test "the hero and the booking bar take the same space before and after the fonts arrive" can fail after a change to the words, a font or a size in the hero or the booking bar. A failure means the page will jump on load again. The fix is to re-tune the `size-adjust` values in `css/fonts.css`, which is a developer's job (see "Stand-in Fonts" under the CSS gotchas). Acceptance pins the approved build: its words, file names, crops and page lengths. When the page's content changes on purpose, acceptance fails, and its values are updated or the test is retired. Layout and acceptance need the network, for Google Fonts.
 
 **A plain local server sends analytics.** Opening `index.html` through `python -m http.server` loads the real `gtag` snippet and the booking widget, and each sends a page view to GA4. The Playwright suite does not: `tests/utils/fixtures.js` serves every page with the analytics tag and the widget stripped. Use the suite for measuring and checking the page. See `tests/README.md`.
 
@@ -177,7 +178,8 @@ What the hook does, from `.githooks/pre-commit`: it runs only when the commit st
 6. Success message displayed or error shown with retry option
 
 ### Performance Architecture
-- **Passive scroll listeners:** Non-blocking scroll tracking with 16ms debouncing
+- **Passive scroll listeners:** every scroll, wheel and touch listener in `js/interactions.js` is passive. One scroll listener runs on the landing page: it pauses the scanlines while the page scrolls and restarts them 500ms after scrolling stops. `setupParallax()` would add one that updates once per animation frame, but only on a page with `.hero-bg-image` elements, and no page has them now
+- **Fonts asked for early, with matched stand-ins:** `index.html` asks for the Google Fonts stylesheet with a `<link>` in its head, at the same address as the `@import` in `css/base.css` (which the other pages rely on), so the request starts one step sooner and the fonts download once. Until the fonts arrive, the hero and the booking bar draw in stand-in fonts from `css/fonts.css`, scaled so their lines break where the web fonts' do. Nothing in the first screen moves when the fonts arrive
 - **GPU acceleration:** CSS transforms/opacity for parallax and animations
 - **Minimal DOM manipulation:** Progressive enhancement approach
 - **No render-blocking resources:** photos load lazily, and each one carries its real `width` and `height` or has its space reserved in CSS, so the page does not jump as they arrive. The landing page has no background photos; `how-to-play.html` and the playtest and feedback pages still sit on dimmed ones
@@ -467,6 +469,12 @@ When checking what images a page actually renders, read its CSS as well as its H
 **Example:** the side-by-side image cluster in OUR PHILOSOPHY — the first cluster paragraph got the unwanted red-bordered lead callout because it was `<p>:first-of-type` inside `.side-by-side__text`, and the existing `.explanation-section p:first-of-type` rule outranked the simpler `.side-by-side__text p` override. Fix: a more-specific selector (`.explanation-section .side-by-side__text p:first-of-type`) that resets `border`, `background`, `padding`, `font-size`. See `css/images.css` for the existing override block as a template when adding new content inside explanation-sections.
 
 **Second example:** the six-step row in WHAT EXACTLY. Its step lines are `<figcaption>`, not `<p>`, so the paragraph rules never reach them. The "Swipe →" hint under the row is a `<p class="night__hint">`, the first `<p>` in its parent, so it matches `.explanation-section p:first-of-type`. `css/images.css` resets it with `.explanation-section p.night__hint` (`font-size`, `color`, `margin`, `padding`, `border`, `background`) and `.explanation-section p.night__hint::before` (no chevron). Those selectors have the same specificity as the `:first-of-type` rules in `css/layout.css`, so they win only because `css/images.css` is linked after `css/layout.css` in `index.html`. Keep that order.
+
+### Stand-in Fonts
+
+`css/fonts.css` gives the hero and the booking bar stand-in fonts built on Roboto (Android) and Arial (iPhones, Macs, Windows), each scaled with `size-adjust` so its text takes the same width as Bebas Neue or Barlow. Each stand-in also carries `ascent-override` and `descent-override`, set to its web font's height above and below the baseline: the hero's buttons sit on a line whose height depends on those, and the title's letters sit in their line by them. Safari ignores the two overrides, so there the button lines and the title still move a little. The values are measured against the hero's and the bar's own words. The hero title has `text-transform: uppercase` there: Bebas Neue draws every letter as a capital anyway, and capitals scale more evenly in the stand-in.
+
+**Changing a font, a size or the words in the hero or the booking bar can bring the jump back.** The check is the layout test "the hero and the booking bar take the same space before and after the fonts arrive" (`tests/layout/gates.spec.js`). If it fails, re-measure and re-tune the values in `css/fonts.css`; the method is in `docs/superpowers/specs/2026-11-29-landing-page-jumps-design.md`. Text below the first screen has no stand-ins and still re-wraps when the fonts arrive, out of sight.
 
 ## Common Debugging Patterns
 

@@ -67,6 +67,28 @@ The landing page moves under the visitor twice. Both jumps were on the site befo
 - Checked in the test browser: no movement at the pin, link landings, the hero's size before and after the fonts at every test width, the layout-shift scores, the other pages unchanged.
 - Not checked: a real phone. The Arial stand-in is measured on this PC. The Roboto stand-in is tuned against Google's copy of Roboto and has not been seen on an Android phone. After the site updates, a Lighthouse run on a phone profile is the outside check.
 
+### As measured, 2026-11-29
+
+The test browser (Chromium on Windows) has no Roboto, so on this PC it draws the Arial stand-ins, from the system's own Arial files (Arial, Arial Bold, Arial Italic).
+
+**The text.** The title is Bebas Neue 400. The tagline and the awards line are Barlow 300, the hook is Barlow 300 italic (Barlow has no italic here, so the browser slants the upright), the press line and the bar's dividers are Barlow 400, and the hero's buttons, the case number and everything else in the bar are Barlow 600 or 700, both drawn with Barlow's 700 face.
+
+**The method.** Each value started as the width of that face's own text, in the web font, divided by its width in the local font, measured with a canvas at 100px with no letter-spacing. Bebas Neue draws lower case as capitals (the title measures 605.8 both ways), so the title is set in capitals and measured in capitals: capitals scale far more evenly in the stand-in (57 to 60% across the title's words, against 72 to 78% in mixed case). For Roboto, Google's copy was loaded into the measuring page only. Then each value was moved up and down, with the hero and the bar compared against the loaded page at all twelve test widths, and set in the middle of the range where nothing moved. For Roboto, that comparison drew the stand-ins from Google's Roboto files in place of the device's.
+
+| Face | Arial | works from, to | Roboto | works from, to |
+|---|---|---|---|---|
+| Bebas Neue 400 | 58.6% | 55.6 to 61.6 or wider | 62.2% | 59.2 to 65.2 or wider |
+| Barlow 300 | 86.5% | 85 to 88 | 94.3% | 92.6 to 95.6 |
+| Barlow 300 italic | 97.5% | 95.2 to 99.7 or wider | 101% | 98.9 to 103.4 or wider |
+| Barlow 400 | 87.4% | 84.4 to 90.4 or wider | 95.2% | 92.2 to 98.2 or wider |
+| Barlow 600 and 700 | 89.2% | 88 to 90.5 | 96% | 95 to 96.5 |
+
+The tightest are Barlow 300, set by the awards line's wrap on phones, and Barlow 700, set by the bar's first line on wide screens.
+
+**Heights.** Widths alone left each hero button line 2px taller in the stand-in: the buttons are inline blocks with `overflow: hidden`, so the line they sit on takes its height from the font's height above and below the baseline, whatever the line-height. And the title's letters sat 20px lower in their line. Each stand-in therefore also has `ascent-override` and `descent-override`, set to the web font's own values (Barlow 1.00 and 0.20, Bebas Neue 0.95 and 0.35) divided by its `size-adjust`, because the browser scales them by it. Safari does not support these two, so in Safari the button lines and the title still move a little.
+
+**Results.** With either stand-in, every top and height in the hero and the bar matches the loaded page to the pixel at all twelve widths. At 375 by 812 with the fonts 400ms late, layout shift at load is 0.0036, from the tagline's text, which moves by less than a pixel. A whole scroll to the bottom with fonts and photos late is also 0.0036, and scrolling with the photos late adds 0.0008. Before: 0.078 to 0.12 at load.
+
 ## Left to the builder
 
 - The exact `size-adjust` values, found by measuring.
