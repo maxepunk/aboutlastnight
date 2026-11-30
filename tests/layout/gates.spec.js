@@ -13,8 +13,9 @@
  * - In-page links, tapped or opened, and the booking widget's own scroll
  *   request land their target 16px below the bar.
  * - The hero and the booking bar take the same space before and after the
- *   web fonts arrive, at every width. The one gate here that depends on
- *   words: see "The hero and the bar before the fonts arrive".
+ *   web fonts arrive, at every size in STAND_IN_SIZES. The one gate here
+ *   that depends on words: see "The hero and the bar before the fonts
+ *   arrive". Without size-adjust, the stand-ins lay the hero out as before.
  * - Photos fade in on scroll, show with reduced motion, and a photo that
  *   fails to load leaves the page the same length.
  * - Layout shift at 375 by 812 with the fonts late: 0.03 or less at load,
@@ -181,9 +182,17 @@ test('the booking widget\'s own scroll request lands 16px below the bar, also af
 // the web font, so nothing moves when it arrives. This depends on the words:
 // a change to the words, a font or a size in the hero or the booking bar can
 // break lines differently in the two fonts, and then the page jumps on load
-// again. When this fails, re-tune the size-adjust values in css/fonts.css.
+// again. When this fails, re-tune that face's size-adjust in css/fonts.css
+// and recompute its two overrides, which are worked out from it.
 
 const FONT_FILES = 'https://fonts.gstatic.com/**';
+
+// The devices the stand-in test looks at: the layout gates' sizes, plus
+// common phones (393 to 440 wide), iPads on their end (744 to 820) and
+// common laptops (1366, 1536). Every size here is clean.
+const STAND_IN_SIZES = [...PHONE_WIDTHS, ...WIDTHS,
+  [393, 852], [402, 874], [412, 915], [440, 956], [744, 1133], [768, 1024], [810, 1080], [820, 1180], [1366, 768], [1536, 864]]
+  .sort((a, b) => a[0] - b[0]);
 
 /** Top and height of the hero's text block, each of its children, and the bar. */
 const heroAndBarBoxes = (page) => page.evaluate(() => {
@@ -194,17 +203,38 @@ const heroAndBarBoxes = (page) => page.evaluate(() => {
   return out;
 });
 
-for (const size of [...PHONE_WIDTHS, ...WIDTHS]) {
+/** Each top and height that differs between two records by more than `within`. */
+function boxesApart(a, b, within, aName, bName) {
+  expect(Object.keys(a), 'the same elements').toEqual(Object.keys(b));
+  return Object.keys(b).flatMap((name) => ['top', 'height'].map((what, i) => ({ name, what, a: a[name][i], b: b[name][i] })))
+    .filter((m) => Math.abs(m.a - m.b) > within)
+    .map((m) => `${m.name} ${m.what}: ${m.a.toFixed(1)} ${aName}, ${m.b.toFixed(1)} ${bName}`);
+}
+
+/** Load the page with Google's font files blocked, let it settle and record the hero and the bar. */
+async function boxesWithFontsBlocked(page) {
+  const blockFonts = (route) => route.abort('aborted');
+  await page.route(FONT_FILES, blockFonts);
+  await page.goto('/index.html');
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(500);
+  const boxes = await heroAndBarBoxes(page);
+  const faces = await page.evaluate(() => [...document.fonts].map((f) => ({ family: f.family.replace(/["']/g, ''), status: f.status })));
+  await page.unroute(FONT_FILES, blockFonts);
+  return { boxes, faces };
+}
+
+for (const size of STAND_IN_SIZES) {
   test(`the hero and the booking bar take the same space before and after the fonts arrive at ${key(size)}`, async ({ page }) => {
     await page.setViewportSize({ width: size[0], height: size[1] });
-    const blockFonts = (route) => route.abort('aborted');
-    await page.route(FONT_FILES, blockFonts);
-    await page.goto('/index.html');
-    await page.waitForLoadState('load');
-    await page.waitForTimeout(500);
-    const blocked = await heroAndBarBoxes(page);
+    const { boxes: blocked, faces } = await boxesWithFontsBlocked(page);
+    // The block must have worked, and a stand-in must have been drawn, or
+    // this compares the web font with itself
+    expect(faces.filter((f) => WEB_FONTS.includes(f.family) && f.status === 'loaded').map((f) => f.family),
+      'web font faces loaded although their files were blocked (do they come from a host other than fonts.gstatic.com?)').toEqual([]);
+    expect(faces.some((f) => f.family.includes('Stand-in') && f.status === 'loaded'),
+      'a stand-in face loaded (if not, this machine has neither Arial nor Roboto, so the stand-ins cannot be drawn and this test cannot run here)').toBe(true);
 
-    await page.unroute(FONT_FILES, blockFonts);
     await page.goto('/index.html');
     await page.waitForLoadState('load');
     await page.evaluate(() => document.fonts.ready);
@@ -213,11 +243,31 @@ for (const size of [...PHONE_WIDTHS, ...WIDTHS]) {
     expect(missing, 'web fonts that did not load (they come from Google Fonts, so this needs the network)').toEqual([]);
     const loaded = await heroAndBarBoxes(page);
 
-    expect(Object.keys(blocked), 'the same elements').toEqual(Object.keys(loaded));
-    const off = Object.keys(loaded).flatMap((name) => ['top', 'height'].map((what, i) => ({ name, what, blocked: blocked[name][i], loaded: loaded[name][i] })))
-      .filter((m) => Math.abs(m.blocked - m.loaded) > 2)
-      .map((m) => `${m.name} ${m.what}: ${Math.round(m.blocked)} in the stand-in, ${Math.round(m.loaded)} in the web font`);
-    expect(off, 'tops and heights more than 2px apart').toEqual([]);
+    expect(boxesApart(blocked, loaded, 2, 'in the stand-in', 'in the web font'), 'tops and heights more than 2px apart').toEqual([]);
+  });
+}
+
+// A browser that does not know size-adjust (Safari 16 and older) draws the
+// stand-ins at full size. There the hero must look as it did before
+// css/fonts.css existed: css/fonts.css with its size-adjust and override
+// lines removed must lay out the same as no css/fonts.css at all.
+for (const size of [[375, 812], [390, 844], [1440, 900]]) {
+  test(`browsers that do not know size-adjust see the hero as they did before at ${key(size)}`, async ({ page }) => {
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    const serveFontsCss = (edit) => page.route('**/css/fonts.css', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: edit(await response.text()) });
+    });
+    await serveFontsCss((css) => {
+      const unscaledCss = css.replace(/^\s*(size-adjust|ascent-override|descent-override):[^;]*;\s*$/gm, '');
+      if (/size-adjust|-override/.test(unscaledCss.replace(/\/\*[\s\S]*?\*\//g, ''))) throw new Error('a size-adjust or override line was left in css/fonts.css');
+      return unscaledCss;
+    });
+    const unscaled = (await boxesWithFontsBlocked(page)).boxes;
+    await page.unroute('**/css/fonts.css');
+    await serveFontsCss(() => '');
+    const before = (await boxesWithFontsBlocked(page)).boxes;
+    expect(boxesApart(unscaled, before, 0.5, 'with unscaled stand-ins', 'with no css/fonts.css'), 'tops and heights more than 0.5px apart').toEqual([]);
   });
 }
 
