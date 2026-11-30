@@ -187,22 +187,22 @@
     color: rgba(204, 0, 0, 0.8);
 }
 
-/* Booking Bar */
+/* Booking Bar: sticks to the top of the screen once the hero has scrolled
+   away, and keeps its space in the page, so nothing below it moves */
 .booking-bar {
     position: sticky;
     top: 0;
+    z-index: 1000;
     background: linear-gradient(to bottom,
                 rgba(0, 0, 0, 0.98) 0%,
                 rgba(10, 0, 0, 0.96) 50%,
                 rgba(0, 0, 0, 0.94) 100%);
     border-bottom: 1px solid rgba(204, 0, 0, 0.3);
     padding: 0.8rem 2rem;
-    z-index: 90;
     backdrop-filter: blur(10px);
     margin: 0;
     box-shadow: 0 2px 20px rgba(0,0,0,0.9),
                 inset 0 -1px 0 rgba(204, 0, 0, 0.1);
-    position: relative;
 }
 
 .booking-bar::after {
