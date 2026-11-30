@@ -147,3 +147,163 @@ test('the quote that has no photo is outside every quote pair', async ({ page })
   expect(await lone.count()).toBe(1);
   expect(await lone.evaluate((el) => !!el.closest('.quote-pair'))).toBe(false);
 });
+
+// "What exactly is 'About Last Night...'?": six steps in photos, then the
+// section's own sentences. The sentences that say what you do moved into
+// steps 2, 3 and 4 word for word; the rest follow the row in their order.
+const STEPS = [
+  ['Meet your character', 'Your identity, your relationships, your personal stakes.', 'aln-08-couch-laughing.jpg', '62% 30%'],
+  ['Unlock', 'Every puzzle unlocks a piece of the past.', 'aln-18-lockbox.jpg', '50% 32%'],
+  ['Scan', 'Read what it holds. Backstory. Relationships. What actually happened at that party.', 'aln-19-scan.jpg', '85% 50%'],
+  ['Decide', 'Bury a memory for profit. Expose it as evidence. Trade it for leverage.', 'aln-20-whisper.jpg', '56% 50%'],
+  ['The group statement', 'One story the whole room agrees on, before the police arrive.', 'aln-21-board.jpg', '64% 50%'],
+  ['The morning after', 'A report on your night arrives by email.', 'aln-22-group.jpg', '50% 40%'],
+];
+const AFTER_ROW = [
+  "Call it narrative archeology. You're digging up secrets that belong to everyone in the room.",
+  "But here's the thing: you get to CHOOSE whether or not you share what you've found.",
+  `The "truth" that emerges isn't always the objective truth. Instead, as you discover more about yourself and others, you are piecing together a 'truth' convincing enough to the authorities to clear YOUR name.`,
+];
+const ONCE = ['Every puzzle unlocks a piece of the past.', 'Backstory. Relationships. What actually happened at that party.',
+              'Bury a memory for profit. Expose it as evidence. Trade it for leverage.', 'Call it narrative archeology.'];
+
+// The served markup, parsed: the page's script writes inline styles onto
+// elements once it runs, so the live page is not the file as written
+const served = (page, fn, arg) => page.evaluate(async ({ src, arg }) => {
+  const html = await (await fetch('/index.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return new Function('doc', 'arg', `return (${src})(doc, arg);`)(doc, arg);
+}, { src: fn.toString(), arg });
+
+test('What exactly: heading, first line, the row, the three paragraphs, then the rest', async ({ page }) => {
+  await page.goto('/index.html');
+  const got = await served(page, (doc) => {
+    const squash = (s) => s.replace(/\s+/g, ' ').trim();
+    return [...doc.querySelector('#what-exactly-is-about-last-night .content-container').children].map((el) => ({
+      tag: el.tagName.toLowerCase(), classes: [...el.classList], text: squash(el.textContent),
+    }));
+  });
+  expect(got.map((c) => c.tag)).toEqual(['h2', 'p', 'div', 'p', 'p', 'p', 'p', 'div', 'p', 'div']);
+  expect(got[1].text).toMatch(/^Think escape room meets murder mystery/);
+  expect(got[2].classes).toContain('night');
+  expect(got.slice(3, 6).map((c) => c.text)).toEqual(AFTER_ROW);
+  expect(got[6].text).toMatch(/^You don't need to be an actor/);
+  expect(got[7].classes).toContain('inline-banner');
+  expect(got[8].text).toBe('You just need to decide: what kind of story do you want to tell tonight?');
+  expect(got[9].classes).toContain('cta-wrapper');
+  expect(got[9].text).toBe('Learn more about how the game is played →');
+});
+
+test('the six-step row: titles, lines, photos and the loop over steps 2 to 4', async ({ page }) => {
+  await page.goto('/index.html');
+  const got = await served(page, (doc) => {
+    const squash = (s) => s.replace(/\s+/g, ' ').trim();
+    const night = doc.querySelector('.night');
+    const row = night.querySelector('.night__row');
+    return {
+      title: squash(night.querySelector('.night__title').textContent),
+      row: { tabindex: row.getAttribute('tabindex'), role: row.getAttribute('role'), label: row.getAttribute('aria-label') },
+      hint: squash(night.querySelector('.night__hint').textContent),
+      repeats: doc.body.textContent.split('Repeat until time runs out').length - 1,
+      figures: [...row.children].map((f) => {
+        const img = f.querySelector('img'), cap = f.querySelector('figcaption'), b = cap && cap.querySelector('b');
+        const line = cap && [...cap.childNodes].filter((n) => n !== b).map((n) => n.textContent).join('');
+        return {
+          tag: f.tagName.toLowerCase(), loop: f.classList.contains('loop'),
+          number: b && b.querySelector('i') && squash(b.querySelector('i').textContent),
+          title: b && squash([...b.childNodes].filter((n) => n.nodeName !== 'I').map((n) => n.textContent).join('')),
+          line: line && squash(line), ps: cap ? cap.querySelectorAll('p').length : -1,
+          kicker: squash((f.querySelector('.night__kicker') || { textContent: '' }).textContent),
+          hidden: [...f.querySelectorAll('.visually-hidden')].map((h) => squash(h.textContent)),
+          src: img && img.getAttribute('src'), alt: img && img.getAttribute('alt'), style: img && img.getAttribute('style'),
+          loading: img && img.getAttribute('loading'), width: img && img.getAttribute('width'), height: img && img.getAttribute('height'),
+        };
+      }),
+    };
+  });
+  expect(got.title).toBe('How the night goes');
+  expect(got.row).toEqual({ tabindex: '0', role: 'group', label: 'How the night goes, six steps' });
+  expect(got.hint).toBe('Swipe →');
+  expect(got.repeats).toBe(1);
+  expect(got.figures).toHaveLength(6);
+  got.figures.forEach((f, i) => {
+    const [title, line, file, crop] = STEPS[i], n = i + 1;
+    expect(f.tag, `step ${n}`).toBe('figure');
+    expect(f.number, `step ${n} number`).toBe(String(n));
+    expect(f.title, `step ${n} title`).toBe(title);
+    expect(f.line, `step ${n} line`).toBe(line);
+    expect(f.ps, `step ${n} has a figcaption with no <p>`).toBe(0);
+    expect(f.loop, `step ${n} loop`).toBe([2, 3, 4].includes(n));
+    expect(f.kicker, `step ${n} kicker`).toBe(n === 2 ? 'Repeat until time runs out' : '');
+    expect(f.hidden, `step ${n} hidden text`).toEqual(n === 2 ? ['Steps 2 to 4 repeat until time runs out.'] : []);
+    expect(f.src, `step ${n}`).toBe(`images/${file}`);
+    expect((f.alt || '').trim(), `step ${n} alt`).not.toBe('');
+    expect(f.style, `step ${n} crop`).toContain(`object-position: ${crop}`);
+    expect(f.loading, `step ${n}`).toBe('lazy');
+    const { width, height } = jpegInfo(path.join(ROOT, 'images', file));
+    expect([Number(f.width), Number(f.height)], `step ${n} size`).toEqual([width, height]);
+  });
+});
+
+test('each sentence that moved into the row is on the page once, and CHOOSE and YOUR keep their styling', async ({ page }) => {
+  await page.goto('/index.html');
+  const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+  for (const s of ONCE) expect(text.split(s).length - 1, s).toBe(1);
+  const corrupt = await page.evaluate(() => [...document.querySelectorAll('#what-exactly-is-about-last-night span.corrupt')]
+    .map((s) => s.textContent));
+  expect(corrupt).toEqual(['CHOOSE', 'YOUR ']);
+});
+
+test('the banner is the two-players photo at 2:1', async ({ page }) => {
+  await page.goto('/index.html');
+  const img = await served(page, (doc) => {
+    const i = doc.querySelector('#what-exactly-is-about-last-night .inline-banner img');
+    return { src: i.getAttribute('src'), alt: i.getAttribute('alt'), style: i.getAttribute('style'),
+      loading: i.getAttribute('loading'), width: i.getAttribute('width'), height: i.getAttribute('height') };
+  });
+  expect(img.src).toBe('images/aln-23-two-players.jpg');
+  expect(img.alt).toBe('Two players deep in conversation, one holding a document');
+  expect(img.style).toContain('aspect-ratio: 2/1');
+  expect(img.style).toContain('object-position: 50% 22%');
+  expect(img.loading).toBe('lazy');
+  const { width, height } = jpegInfo(path.join(ROOT, 'images', 'aln-23-two-players.jpg'));
+  expect([Number(img.width), Number(img.height)]).toEqual([width, height]);
+});
+
+test('three object close-ups follow the memory block that ends "secure your alibi."', async ({ page }) => {
+  await page.goto('/index.html');
+  const got = await served(page, (doc) => {
+    const row = doc.querySelector('.object-row');
+    const prev = row && row.previousElementSibling;
+    return {
+      parent: row && row.parentElement.className,
+      prev: prev && [prev.className, prev.textContent.replace(/\s+/g, ' ').trim()],
+      children: row && [...row.children].map((f) => f.tagName.toLowerCase() + '>' + [...f.children].map((c) => c.tagName.toLowerCase()).join(',')),
+      imgs: row && [...row.querySelectorAll('img')].map((i) => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt'),
+        loading: i.getAttribute('loading'), width: i.getAttribute('width'), height: i.getAttribute('height'), style: i.getAttribute('style') })),
+    };
+  });
+  expect(got.parent).toBe('narrative-content');
+  expect(got.prev[0]).toBe('memory-block');
+  expect(got.prev[1]).toMatch(/secure your alibi\.$/);
+  expect(got.children).toEqual(['figure>img', 'figure>img', 'figure>img']);
+  const want = [['aln-13-scanner.jpg', 'A hand holding one of the memory scanners'],
+    ['aln-14-tokens.jpg', 'A player sorting memory tokens beside a scanner'],
+    ['aln-15-terminal.jpg', 'A terminal screen glowing in the dark']];
+  got.imgs.forEach((img, i) => {
+    const [file, alt] = want[i];
+    expect(img.src).toBe(`images/${file}`);
+    expect(img.alt).toBe(alt);
+    expect(img.loading).toBe('lazy');
+    expect(img.style).toBeNull();
+    const { width, height } = jpegInfo(path.join(ROOT, 'images', file));
+    expect([Number(img.width), Number(img.height)]).toEqual([width, height]);
+  });
+});
+
+test('the newspaper photo and its side-by-side are gone; the new blocks have markers', async () => {
+  const raw = RAW();
+  for (const gone of ['aln-02-newspaper', 'WHAT EXACTLY SIDE-BY-SIDE']) expect(raw, gone).not.toContain(gone);
+  for (const marker of ['EDITABLE CONTENT: HOW THE NIGHT GOES', 'EDITABLE IMAGE: THREE OBJECTS']) expect(raw, marker).toContain(marker);
+  expect(fs.existsSync(path.join(ROOT, 'images', 'aln-02-newspaper.jpg'))).toBe(false);
+});
