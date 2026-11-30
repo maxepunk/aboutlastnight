@@ -16,6 +16,7 @@
  *   size and crop values; quote and step photos carry a crop;
  * - the six-step row has six numbered steps and its accessibility wiring;
  * - the booking bar does not stick in print;
+ * - the head asks for the same fonts as css/base.css, before it;
  * - the analytics tag is the stored one, byte for byte.
  *
  * The words, file names and crops approved on 2026-11-29 are pinned in
@@ -133,6 +134,21 @@ test('the booking bar does not stick in print', async ({ page }) => {
   await page.emulateMedia({ media: 'print' });
   await page.goto('/index.html');
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('booking-bar')).position)).toBe('static');
+});
+
+// The head asks for the fonts one step sooner than the @import in
+// css/base.css, at the same address, so the browser downloads them once
+test('the page head asks for the same fonts as css/base.css', async () => {
+  const html = RAW(), css = fs.readFileSync(path.join(ROOT, 'css', 'base.css'), 'utf8');
+  const imported = (css.match(/@import\s+url\(\s*['"]?([^'")]+)['"]?\s*\)/) || [])[1];
+  expect(imported, 'the @import address in css/base.css').toMatch(/^https:\/\/fonts\.googleapis\.com\//);
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0])
+    .filter((tag) => /\srel="stylesheet"/.test(tag))
+    .map((tag) => (tag.match(/\shref="([^"]*)"/) || [null, ''])[1].replace(/&amp;/g, '&'));
+  const fonts = links.findIndex((href) => href.startsWith('https://fonts.googleapis.com/'));
+  expect(fonts, 'a stylesheet link to fonts.googleapis.com in index.html').toBeGreaterThanOrEqual(0);
+  expect(links[fonts], 'the link\'s address, against the @import in css/base.css').toBe(imported);
+  expect(fonts, 'the fonts link comes before css/base.css').toBeLessThan(links.indexOf('css/base.css'));
 });
 
 test('the analytics tag is the stored one', async () => {

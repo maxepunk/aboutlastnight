@@ -12,17 +12,21 @@
  * - Nothing below the booking bar moves when it pins, and it stays on top.
  * - In-page links, tapped or opened, and the booking widget's own scroll
  *   request land their target 16px below the bar.
+ * - The hero and the booking bar take the same space before and after the
+ *   web fonts arrive, at every width. The one gate here that depends on
+ *   words: see "The hero and the bar before the fonts arrive".
  * - Photos fade in on scroll, show with reduced motion, and a photo that
  *   fails to load leaves the page the same length.
- * - Every layout shift at load comes from the hero or the booking bar under
- *   it (LOAD_SHIFT_ALLOWED), and scrolling adds none (a control proves a
- *   late photo with no size would be caught); the whole scroll-through is
- *   recorded, not judged.
+ * - Layout shift at 375 by 812 with the fonts late: 0.03 or less at load,
+ *   all of it from the hero or the booking bar under it (LOAD_SHIFT_ALLOWED);
+ *   scrolling adds none with the photos late (a control proves a late photo
+ *   with no size would be caught); 0.05 or less for a whole scroll to the
+ *   bottom with fonts and photos late.
  */
 
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('../utils/fixtures');
-const { WIDTHS, PHOTO_BUDGET_KB, ANCHORS, open, measure, arrowGaps, reachNames, anchorLandings } = require('../utils/landing-measure');
+const { WIDTHS, PHONE_WIDTHS, PHOTO_BUDGET_KB, WEB_FONTS, ANCHORS, open, measure, arrowGaps, reachNames, anchorLandings } = require('../utils/landing-measure');
 
 const ROOT = path.join(__dirname, '..', '..');
 const T = require('./targets.json');
@@ -170,6 +174,53 @@ test('the booking widget\'s own scroll request lands 16px below the bar, also af
   expect(Math.abs(gap - 16), `#book ${gap}px below the bar`).toBeLessThanOrEqual(2);
 });
 
+// ─── The hero and the bar before the fonts arrive ───
+
+// Until the web fonts arrive the page draws in a stand-in font
+// (css/fonts.css). The stand-ins are scaled so lines break where they do in
+// the web font, so nothing moves when it arrives. This depends on the words:
+// a change to the words, a font or a size in the hero or the booking bar can
+// break lines differently in the two fonts, and then the page jumps on load
+// again. When this fails, re-tune the size-adjust values in css/fonts.css.
+
+const FONT_FILES = 'https://fonts.gstatic.com/**';
+
+/** Top and height of the hero's text block, each of its children, and the bar. */
+const heroAndBarBoxes = (page) => page.evaluate(() => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return [r.top + window.scrollY, r.height]; };
+  const content = document.querySelector('.hero-content'), out = { '.hero-content': box(content) };
+  [...content.children].forEach((el, i) => { out[`${i + 1}: ${el.tagName.toLowerCase()}.${el.className}`] = box(el); });
+  out['#booking-bar'] = box(document.getElementById('booking-bar'));
+  return out;
+});
+
+for (const size of [...PHONE_WIDTHS, ...WIDTHS]) {
+  test(`the hero and the booking bar take the same space before and after the fonts arrive at ${key(size)}`, async ({ page }) => {
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    const blockFonts = (route) => route.abort('aborted');
+    await page.route(FONT_FILES, blockFonts);
+    await page.goto('/index.html');
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(500);
+    const blocked = await heroAndBarBoxes(page);
+
+    await page.unroute(FONT_FILES, blockFonts);
+    await page.goto('/index.html');
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
+    const missing = await page.evaluate((fonts) => fonts.filter((family) =>
+      ![...document.fonts].some((f) => f.family.replace(/["']/g, '') === family && f.status === 'loaded')), WEB_FONTS);
+    expect(missing, 'web fonts that did not load (they come from Google Fonts, so this needs the network)').toEqual([]);
+    const loaded = await heroAndBarBoxes(page);
+
+    expect(Object.keys(blocked), 'the same elements').toEqual(Object.keys(loaded));
+    const off = Object.keys(loaded).flatMap((name) => ['top', 'height'].map((what, i) => ({ name, what, blocked: blocked[name][i], loaded: loaded[name][i] })))
+      .filter((m) => Math.abs(m.blocked - m.loaded) > 2)
+      .map((m) => `${m.name} ${m.what}: ${Math.round(m.blocked)} in the stand-in, ${Math.round(m.loaded)} in the web font`);
+    expect(off, 'tops and heights more than 2px apart').toEqual([]);
+  });
+}
+
 // ─── Motion ───
 
 const opacityOf = (page, el) => page.evaluate((e) => getComputedStyle(e).opacity, el);
@@ -204,17 +255,17 @@ test('with reduced motion every new photo block shows once scrolled to', async (
   }
 });
 
-// Layout shift at 375 by 812. The page before the photo work already shifted
-// at load (the hero heading reflows as its web font swaps in), which is not
-// the photo work's. So the gates are: every shift at load, before any
-// scrolling, has its sources inside LOAD_SHIFT_ALLOWED, and no shift is added
-// while scrolling with the photos arriving late. The booking bar sticks by
-// CSS and keeps its space in the page, so it moves nothing when it pins.
+// Layout shift at 375 by 812. The fonts are held 400ms so the stand-in is
+// always drawn first. The gates are: the shift at load, before any
+// scrolling, is 0.03 or less with its sources inside LOAD_SHIFT_ALLOWED; no
+// shift is added while scrolling with the photos arriving late; and a whole
+// scroll to the bottom, fonts and photos late, is 0.05 or less. The booking
+// bar sticks by CSS and keeps its space in the page, so it moves nothing
+// when it pins.
 
-// Where a load-time shift may come from. The hero reflows as its web font
-// swaps in. The booking bar sits directly under the hero, so that reflow
-// pushes it 4 pixels. Both are outside the photo upgrade's scope. Anything
-// this work added that moves at load is outside both, and still fails.
+// Where a load-time shift may come from. Text in the hero can still move a
+// little as the web font swaps in for its stand-in, and the booking bar sits
+// directly under the hero. Anything else that moves at load still fails.
 const LOAD_SHIFT_ALLOWED = ['.hero', '#booking-bar'];
 
 /** Count layout shifts from the first paint; open the page at 375 by 812 and let it settle. */
@@ -257,7 +308,18 @@ async function scrollToBottom(page) {
 
 const describe = (shifts) => shifts.map((s) => `${s.value.toFixed(4)} at scroll ${Math.round(s.scrollY)}: ${s.sources.map((x) => x.text).join(', ')}`).join('\n  ');
 
-test('every layout shift at load comes from the hero or the booking bar', async ({ page }) => {
+/** Hold every matching response 400ms, then let the fixture's own route see it. */
+const late = (page, url) => page.route(url, async (route) => {
+  await new Promise((done) => setTimeout(done, 400));
+  await route.fallback();
+});
+// The fonts late, so the stand-in is drawn first; the photos late, so they
+// arrive while the page is on screen
+const fontsLate = (page) => late(page, FONT_FILES);
+const photosLate = (page) => late(page, '**/images/aln-*');
+
+test('layout shift at load is 0.03 or less when the fonts arrive late', async ({ page }) => {
+  await fontsLate(page);
   await loadWithShiftLog(page);
   const shifts = await shiftsSoFar(page);
   const shift = total(shifts);
@@ -267,6 +329,7 @@ test('every layout shift at load comes from the hero or the booking bar', async 
   // Each source outside the allowed places, with where it moved from and to
   const outside = shifts.flatMap((s) => s.sources.filter((x) => !x.allowed).map((x) => `${x.text} (in a shift of ${s.value.toFixed(4)})`));
   expect(outside, `sources of a load-time shift outside ${LOAD_SHIFT_ALLOWED.join(' and ')}:\n  ${outside.join('\n  ')}`).toEqual([]);
+  expect(shift, `layout shift at load:\n  ${describe(shifts)}`).toBeLessThanOrEqual(0.03);
 });
 
 /**
@@ -275,10 +338,7 @@ test('every layout shift at load comes from the hero or the booking bar', async 
  * `beforeScroll` runs once the page has loaded, before the first scroll.
  */
 async function shiftAddedWhileScrolling(page, beforeScroll = async () => {}) {
-  await page.route('**/images/aln-*', async (route) => {
-    await new Promise((done) => setTimeout(done, 400));
-    await route.fallback();
-  });
+  await photosLate(page);
   await loadWithShiftLog(page);
   await beforeScroll();
   const atLoad = (await shiftsSoFar(page)).length;
@@ -324,13 +384,16 @@ test('control: the same measurement catches a late photo that has no width and h
   expect(shift, `layout shift the late photo caused:\n  ${moved}`).toBeGreaterThan(0.01);
 });
 
-test('whole scroll-through layout shift is recorded', async ({ page }) => {
+test('a whole scroll to the bottom shifts 0.05 or less, with fonts and photos late', async ({ page }) => {
+  await fontsLate(page);
+  await photosLate(page);
   await loadWithShiftLog(page);
   await scrollToBottom(page);
-  const shift = total(await shiftsSoFar(page));
+  const shifts = await shiftsSoFar(page);
+  const shift = total(shifts);
   test.info().annotations.push({ type: 'whole scroll-through shift', description: shift.toFixed(4) });
   console.log(`[gates] whole scroll-through layout shift at 375x812: ${shift.toFixed(4)}`);
-  expect(Number.isFinite(shift), 'a measured number').toBe(true);
+  expect(shift, `layout shift over the whole scroll:\n  ${describe(shifts)}`).toBeLessThanOrEqual(0.05);
 });
 
 // ─── Photos that fail to load ───
