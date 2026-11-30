@@ -575,6 +575,9 @@
 
 .night__row figure {
   flex: 0 0 64%;
+  /* A photo that fails to load shows its alt text, which would otherwise
+     widen the card past 64% and shorten the row */
+  min-width: 0;
   margin: 0;
   scroll-snap-align: center;
 }

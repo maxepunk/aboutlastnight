@@ -307,3 +307,11 @@ test('the newspaper photo and its side-by-side are gone; the new blocks have mar
   for (const marker of ['EDITABLE CONTENT: HOW THE NIGHT GOES', 'EDITABLE IMAGE: THREE OBJECTS']) expect(raw, marker).toContain(marker);
   expect(fs.existsSync(path.join(ROOT, 'images', 'aln-02-newspaper.jpg'))).toBe(false);
 });
+
+test('the two old section backgrounds are gone from the stylesheet and the images folder', async () => {
+  const layout = fs.readFileSync(path.join(ROOT, 'css', 'layout.css'), 'utf8');
+  for (const file of ['ALN-seatingarea', 'ALN-partyentry']) {
+    expect(layout, file).not.toContain(file);
+    expect(fs.existsSync(path.join(ROOT, 'images', `${file}.jpg`)), file).toBe(false);
+  }
+});

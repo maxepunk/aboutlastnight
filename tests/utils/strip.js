@@ -45,4 +45,4 @@ function replaceWidget(html) {
   return html.replace(WIDGET_BLOCK, WIDGET_BOX);
 }
 
-module.exports = { stripAnalytics, replaceWidget };
+module.exports = { stripAnalytics, replaceWidget, GTAG_BLOCK };

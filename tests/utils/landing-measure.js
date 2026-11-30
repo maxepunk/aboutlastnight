@@ -245,4 +245,57 @@ function sha1(record) {
   return crypto.createHash('sha1').update(JSON.stringify(record)).digest('hex');
 }
 
-module.exports = { WIDTHS, PHONE_WIDTHS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1 };
+/**
+ * The section reach events the landing page logs at 1440 by 900, sorted.
+ * Each top-level section, the booking widget and the footer is scrolled to
+ * the middle of the screen in turn and held there past the 1-second dwell.
+ */
+async function reachNames(page) {
+  const reach = [];
+  const onConsole = (msg) => {
+    const [tag, name] = msg.text().split(' ');
+    if (tag === '[analytics]' && name.startsWith('reach_')) reach.push(name);
+  };
+  page.on('console', onConsole);
+  await open(page, '/index.html', [1440, 900]);
+  const stops = await page.evaluate(() => {
+    const sections = [...document.querySelectorAll('section')].filter((s) => !s.parentElement.closest('section'));
+    return [...sections, document.getElementById('otcContainer'), document.querySelector('footer')].map((el, i) => {
+      el.dataset.reachStop = String(i);
+      return i;
+    });
+  });
+  for (const i of stops) {
+    await page.evaluate((n) => document.querySelector(`[data-reach-stop="${n}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), i);
+    await page.waitForTimeout(1300);
+  }
+  page.off('console', onConsole);
+  return reach.sort();
+}
+
+const ANCHORS = ['#book', '#faq', '#submit-evidence'];
+
+/**
+ * Where the in-page links land, below the booking bar: for each width, the
+ * gap in pixels between the bar's bottom and each target's top, after a
+ * fresh load of the page on that link.
+ */
+async function anchorLandings(page, sizes = [[375, 812], [1440, 900]]) {
+  const anchors = {};
+  for (const [w, h] of sizes) {
+    anchors[w] = {};
+    await page.setViewportSize({ width: w, height: h });
+    for (const hash of ANCHORS) {
+      await page.goto('about:blank');   // a fresh load each time, not a jump within the page
+      await page.goto('/index.html' + hash);
+      await page.waitForTimeout(2500);
+      anchors[w][hash] = await page.evaluate((sel) => {
+        const gap = document.querySelector(sel).getBoundingClientRect().top - document.querySelector('.booking-bar').getBoundingClientRect().bottom;
+        return Math.round(gap * 10) / 10;
+      }, hash);
+    }
+  }
+  return anchors;
+}
+
+module.exports = { WIDTHS, PHONE_WIDTHS, ANCHORS, open, prepare, measure, contrast, arrowGaps, fingerprint, fingerprintRecord, sha1, reachNames, anchorLandings };

@@ -622,7 +622,7 @@
 @media (max-width: 768px) {
     .testimonial {
         padding: 1.5rem 2rem;
-        margin: 3rem 1rem;
+        margin: 2.5rem 1rem;      /* was 3rem — pays for the landing page's photos */
     }
 
     .testimonial p {
@@ -768,5 +768,28 @@
     .faq-question {
         font-size: 1.2rem;        /* was 1.5rem — questions read in 1-2 lines */
         margin-bottom: 0.75rem;   /* was 1rem */
+    }
+
+    /* ─── Landing page only: tighter cards pay for its photos ─── */
+    /* how-to-play.html uses .faq-grid, .faq-item and .faq-question for
+       its own cards, so each rule is scoped to a landing-page section */
+    .creators .personnel-file {
+        /* 2.5rem on the right is the chevron's room — do not shrink it */
+        padding: 1.6rem 2.5rem 1.6rem 1.4rem;
+        margin-bottom: 1rem;      /* was 2rem */
+    }
+
+    .faq-section .faq-grid {
+        gap: 0.75rem;             /* was 2rem */
+        margin-top: 1.5rem;       /* was 3rem */
+    }
+
+    .faq-section .faq-item {
+        padding: 1rem 2.5rem 1rem 1.2rem;  /* chevron clearance preserved */
+    }
+
+    .faq-section .faq-question {
+        font-size: 1.35rem;
+        margin-bottom: 0;         /* the answer opens with its own margin */
     }
 }
