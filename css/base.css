@@ -181,7 +181,7 @@ h1 {
 /* CTA prompt - text before a call-to-action button */
 .cta-prompt {
     font-size: 1.3rem;
-    color: rgba(204, 0, 0, 0.9);
+    color: #ff3333;   /* 4.5 to 1 or better on the dark page; #cc0000 is 3.4 */
     font-weight: 600;
     margin-bottom: 1rem;
 }
@@ -203,12 +203,12 @@ h1 {
 
 /* Inline link within body text (red accent) */
 .link-inline {
-    color: rgba(204, 0, 0, 0.9);
+    color: #ff3333;   /* 4.5 to 1 or better on the dark page; #cc0000 is 3.4 */
     text-decoration: underline;
 }
 
 .link-inline:hover {
-    color: #cc0000;
+    color: #ff6666;
 }
 
 /* Utility: Always-visible FAQ answer (no accordion) */

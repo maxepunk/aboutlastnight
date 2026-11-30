@@ -45,6 +45,7 @@ tests/
 │   ├── bench.spec.js
 │   ├── landing-files.spec.js
 │   ├── landing-structure.spec.js
+│   ├── text-contrast.spec.js
 │   └── landing-analytics-tag.txt   # the analytics tag, as it must stay
 ├── layout/                 # Landing page layout gates; hold whatever the content is
 │   ├── gates.spec.js
@@ -347,6 +348,7 @@ jobs:
 | `bench.spec.js` | Page stripper, structure check, JPEG reader (EXIF, XMP, IPTC) | |
 | `landing-files.spec.js` | Every photo the page names exists, no camera data, sRGB | |
 | `landing-structure.spec.js` | Section order, HTML structure, markers, photo attributes, the row's wiring, the booking bar in print, the analytics tag | |
+| `text-contrast.spec.js` | The red prompt lines, the red links inside sentences and the footer's links are 4.5 to 1 or better against the dark page, on `index.html` and `how-to-play.html` | |
 
 ### Layout Tests (Landing page changes)
 
