@@ -95,7 +95,7 @@ The fixture runs for every test. Each page the browser opens (a document whose p
 - ✅ Comment markers intact (content editor navigation)
 - ✅ The page stripper, the JPEG reader and the HTML structure check (`checkStructure`, which stands in for `tidy`)
 - ✅ Every photo the landing page names exists and carries no camera data (no EXIF, XMP or IPTC) and no colour profile but sRGB
-- ✅ Landing page structure: the top-level sections in order (the `reach_` event names depend on it), every photo pattern directly under its comment marker, every photo in those patterns with alt text, lazy loading and its file's real `width` and `height`, the six-step row's numbering and accessibility wiring, and the analytics tag byte for byte against `quick/landing-analytics-tag.txt`
+- ✅ Landing page structure: the top-level sections in order (the `reach_` event names depend on it), every photo pattern directly under its comment marker, every photo in those patterns with alt text, lazy loading and its file's real `width` and `height`, the six-step row's numbering and accessibility wiring, the booking bar not sticking in print, and the analytics tag byte for byte against `quick/landing-analytics-tag.txt`
 
 **Speed:** about 20 seconds
 **Backend:** Mocked Google Apps Script responses
@@ -114,7 +114,8 @@ npm run test:quick
 - ✅ No sideways scroll at any width; the sections that had a dimmed photo behind them on the plain page colour
 - ✅ The photos with quotes on the side their class names, the six-step row (geometry, titles on one line from 1200, the red rule ending at step 4, a long line, the keyboard and its focus ring) and the object row, at phone, tablet and desktop widths
 - ✅ FAQ and Who We Are text clear of the arrows; the photo budget (`PHOTO_BUDGET_KB` in `utils/landing-measure.js`) and lazy loading
-- ✅ The ten `reach_` analytics event names, and where `#book`, `#faq` and `#submit-evidence` land
+- ✅ The ten `reach_` analytics event names
+- ✅ The booking bar: nothing below it moves when it sticks to the top, it stays above what it scrolls over, and `#book` and `#submit-evidence` land 16px below it, whether a link is tapped, the page is opened on the link, or the booking widget asks to be scrolled to (`#faq` lands at 16px or no worse than before)
 - ✅ Scroll fade-ins, reduced motion, the page length when photos fail to load
 - ✅ Layout shift: every shift at load comes from the hero or the booking bar the hero's reflow pushes; scrolling adds none with photos arriving late, and a control in the same spec shows a late photo with no size would be caught
 - ✅ `how-to-play.html` and `press.html` unchanged, element by element (skipped without the fingerprints file, see below)
@@ -342,13 +343,13 @@ jobs:
 | `critical-elements.spec.js` | Element existence & JS errors | ~2s |
 | `bench.spec.js` | Page stripper, structure check, JPEG reader (EXIF, XMP, IPTC) | |
 | `landing-files.spec.js` | Every photo the page names exists, no camera data, sRGB | |
-| `landing-structure.spec.js` | Section order, HTML structure, markers, photo attributes, the row's wiring, the analytics tag | |
+| `landing-structure.spec.js` | Section order, HTML structure, markers, photo attributes, the row's wiring, the booking bar in print, the analytics tag | |
 
 ### Layout Tests (Landing page changes)
 
 | Test File | Purpose |
 |-----------|---------|
-| `gates.spec.js` | Sideways scroll, arrows, photo budget, `reach_` names, anchors, motion, layout shift, failed photos |
+| `gates.spec.js` | Sideways scroll, arrows, photo budget, `reach_` names, the booking bar and where links land, motion, layout shift, failed photos |
 | `headers.spec.js` | Photo header heights from their markup, full width, heading contrast, plain section backgrounds |
 | `quote-pairs.spec.js` | Photos with quotes, phone and wide |
 | `night-row.spec.js` | The six-step row and the object row |

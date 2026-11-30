@@ -58,13 +58,13 @@ JS (js/*.js)      = All behavior (organized by concern)
 **JavaScript Organization (js/ directory):**
 - `utils.js` - Device detection, UTM parameter tracking, hidden field population
 - `forms.js` - Form submission, localStorage recovery, retry logic with exponential backoff
-- `interactions.js` - Accordions, sticky header, scroll effects, analytics events (for index.html and how-to-play.html)
+- `interactions.js` - Accordions, in-page link scrolling, scroll effects, analytics events (for index.html and how-to-play.html)
 - `playtest-interactions.js` - Playtest-specific: spot counter, date selection, capacity fetching (for playtest.html)
 - `feedback-interactions.js` - Feedback form: URL parameter parsing, form submission (for feedback.html)
 
 ### Progressive Enhancement
 - Core content works without JavaScript
-- Enhanced interactions layer on top (accordions, sticky header, parallax, form recovery)
+- Enhanced interactions layer on top (accordions, in-page link scrolling, parallax, form recovery)
 - Accessibility preserved: WCAG AA compliance, keyboard navigation, screen reader support
 
 ## Common Development Tasks
@@ -230,7 +230,7 @@ A small inline script directly **above** the embed script stops this. It listens
 
 Every booking link ("Join the Party", "Let's Play!", the FAQ's "Scroll down") is `href="#book"`. `<div id="book">` sits directly above the widget in `index.html`, so the links land on the widget, not on the booking section's photo and intro text. `https://www.aboutlastnightgame.com/#book` works as a direct link, and the JSON-LD offer URL uses it. The section keeps `id="submit-evidence"` (CSS and old links depend on it).
 
-In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which puts the target 16px below the booking bar. It has to account for the bar: once past the hero the bar pins to the top and covers what is under it, and when it pins it leaves the page flow, moving everything below up by its height (99px on desktop, about 190px on phones). `settleOnAnchor()` re-checks the landing once the page stops moving, and gives way if the visitor scrolls or taps first. A page opened on a link ending in `#book`, `#faq` or `#submit-evidence` gets the same correction after load.
+In-page links scroll through `scrollToAnchor()` in `js/interactions.js`, which puts the target 16px below the booking bar. It has to account for the bar: `.booking-bar` is `position: sticky` (`css/layout.css`), so once the hero has scrolled away the bar stays at the top of the screen and covers what is under it. A target past the bar gets room for the bar's height as well as the 16px. The bar keeps its space in the page while it sticks, so nothing below it moves; no script pins it. `anchorScrollTop()` reads the hero's bottom from `.hero`, because a stuck bar reports its stuck position. `settleOnAnchor()` re-checks the landing once the page stops moving, and gives way if the visitor scrolls or taps first. A page opened on a link ending in `#book`, `#faq` or `#submit-evidence` gets the same correction after load.
 
 ### Image Treatment Patterns (`css/images.css`)
 
