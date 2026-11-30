@@ -31,7 +31,7 @@ async function open(page, path, [w, h]) {
 /**
  * Put the page in a state that measures the same every time: no smooth
  * scrolling, every scroll-reveal element shown with no transition, every
- * image loaded, fonts in, and the booking bar back in the page flow.
+ * image loaded, and fonts in.
  * Throws "web fonts did not load" when either web font is missing (they
  * come from Google Fonts, so the measured suites need the network).
  */
@@ -56,8 +56,6 @@ async function prepare(page) {
     const missing = fonts.filter((family) => !document.fonts.check(`16px "${family}"`)
       || ![...document.fonts].some((f) => f.family.replace(/["']/g, '') === family && f.status === 'loaded'));
     if (missing.length) throw new Error(`web fonts did not load: ${missing.join(', ')} (they come from Google Fonts, so the measured suites need the network)`);
-    const bar = document.querySelector('.booking-bar');
-    if (bar) bar.classList.remove('sticky');
   }, WEB_FONTS);
 }
 
@@ -69,29 +67,22 @@ async function prepare(page) {
 async function measure(page) {
   return page.evaluate(() => {
     const doc = document, win = window;
-    // Past the hero the booking bar pins and leaves the page flow, which makes
-    // the page shorter by the bar's height. Put it back in the flow while
-    // measuring, so the numbers are the same wherever the page is scrolled.
-    const bar = doc.querySelector('.booking-bar'), pinned = bar && bar.classList.contains('sticky');
-    if (pinned) bar.classList.remove('sticky');
-    try {
-      // measureInFlow, from mockup.html
-      const H = doc.documentElement.scrollHeight;
-      const top = (el) => el.getBoundingClientRect().top + win.scrollY;
-      const spans = [...doc.querySelectorAll('img')].filter((i) => !i.closest('footer')).map((i) => {
-        const box = i.closest('.photo-head, .object-row figure') || i, r = box.getBoundingClientRect();
-        return [r.top + win.scrollY, r.top + win.scrollY + r.height];
-      }).sort((a, b) => a[0] - b[0]);
-      let covered = 0, end = -1;
-      spans.forEach(([a, b]) => { if (b > end) { covered += b - Math.max(a, end); end = b; } });
-      return {
-        px: H,
-        screens: H / win.innerHeight,
-        firstPx: spans.length ? spans[0][0] : 0,
-        share: covered / H,
-        widgetPx: top(doc.getElementById('otcContainer')),
-      };
-    } finally { if (pinned) bar.classList.add('sticky'); }
+    // measureInFlow, from mockup.html
+    const H = doc.documentElement.scrollHeight;
+    const top = (el) => el.getBoundingClientRect().top + win.scrollY;
+    const spans = [...doc.querySelectorAll('img')].filter((i) => !i.closest('footer')).map((i) => {
+      const box = i.closest('.photo-head, .object-row figure') || i, r = box.getBoundingClientRect();
+      return [r.top + win.scrollY, r.top + win.scrollY + r.height];
+    }).sort((a, b) => a[0] - b[0]);
+    let covered = 0, end = -1;
+    spans.forEach(([a, b]) => { if (b > end) { covered += b - Math.max(a, end); end = b; } });
+    return {
+      px: H,
+      screens: H / win.innerHeight,
+      firstPx: spans.length ? spans[0][0] : 0,
+      share: covered / H,
+      widgetPx: top(doc.getElementById('otcContainer')),
+    };
   });
 }
 

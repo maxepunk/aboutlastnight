@@ -8,15 +8,16 @@
  * - Every width: no sideways scroll.
  * - FAQ questions and Who We Are names stay 12 pixels clear of the arrow.
  * - The photos total no more than PHOTO_BUDGET_KB and every one loads lazily.
- * - The ten reach_ events and where the in-page links land are as they
- *   were (tests/layout/targets.json).
+ * - The ten reach_ events are as they were (tests/layout/targets.json).
+ * - Nothing below the booking bar moves when it pins, and it stays on top.
+ * - In-page links, tapped or opened, and the booking widget's own scroll
+ *   request land their target 16px below the bar.
  * - Photos fade in on scroll, show with reduced motion, and a photo that
  *   fails to load leaves the page the same length.
  * - Every layout shift at load comes from the hero or the booking bar under
- *   it (LOAD_SHIFT_ALLOWED), and scrolling
- *   adds none once the booking bar's pin is held in the page flow (a
- *   control proves a late photo with no size would be caught); the whole
- *   scroll-through, bar pinning, is recorded, not judged.
+ *   it (LOAD_SHIFT_ALLOWED), and scrolling adds none (a control proves a
+ *   late photo with no size would be caught); the whole scroll-through is
+ *   recorded, not judged.
  */
 
 const fs = require('fs'), path = require('path');
@@ -69,20 +70,104 @@ test('the ten reach_ events are the same as before', async ({ page }) => {
   expect(await reachNames(page)).toEqual(T.reach);
 });
 
+// ─── The booking bar ───
+
+// The bar sticks to the top of the screen once the hero has scrolled away,
+// and keeps its space in the page while it does, so nothing below it moves.
+
+const heroBottomOf = (page) => page.evaluate(() => {
+  const hero = document.querySelector('.hero');
+  return hero.offsetTop + hero.offsetHeight;
+});
+const scrollInstant = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+const topOf = (page, sel) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, sel);
+// The gap between the bar's bottom and the booking widget's anchor
+const bookGap = (page) => page.evaluate(() => document.getElementById('book').getBoundingClientRect().top
+  - document.querySelector('.booking-bar').getBoundingClientRect().bottom);
+
+/** Wait until scrollY has not changed for 500ms; give up at 8 seconds. */
+async function waitForScrollStop(page) {
+  let last = await page.evaluate(() => window.scrollY), stillFor = 0;
+  for (let waited = 0; waited < 8000 && stillFor < 500; waited += 100) {
+    await page.waitForTimeout(100);
+    const y = await page.evaluate(() => window.scrollY);
+    stillFor = y === last ? stillFor + 100 : 0;
+    last = y;
+  }
+}
+
+for (const motion of ['full', 'reduced']) {
+  for (const size of [[375, 812], [1440, 900]]) {
+    test(`nothing below the booking bar moves when it pins at ${key(size)}, ${motion} motion`, async ({ page }) => {
+      if (motion === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, '/index.html', size);
+      const heroBottom = await heroBottomOf(page);
+      await scrollInstant(page, heroBottom);
+      await page.waitForTimeout(300);
+      const before = await topOf(page, '.party-scene');
+      await scrollInstant(page, heroBottom + 2);
+      await page.waitForTimeout(600);
+      const after = await topOf(page, '.party-scene');
+      expect(Math.abs(before - after - 2), `.party-scene top went from ${before} to ${after} across a 2px scroll`).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(await topOf(page, '#booking-bar')), 'the bar\'s top once pinned').toBeLessThanOrEqual(0.5);
+
+      await scrollInstant(page, heroBottom + 1500);
+      await page.waitForTimeout(300);
+      expect(Math.abs(await topOf(page, '#booking-bar')), 'the bar\'s top further down').toBeLessThanOrEqual(0.5);
+      const onTop = await page.evaluate(() => {
+        const r = document.getElementById('booking-bar').getBoundingClientRect();
+        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!(el && el.closest('#booking-bar'));
+      });
+      expect(onTop, 'the bar is above what it scrolls over').toBe(true);
+
+      await scrollInstant(page, 0);
+      await page.waitForTimeout(600);
+      expect(Math.abs(await topOf(page, '#booking-bar') - heroBottom), 'the bar back under the hero').toBeLessThanOrEqual(1);
+    });
+  }
+}
+
 // ─── Anchors ───
 
-// #faq lands anywhere in a 10-pixel range from one load of today's page to
-// the next, so its tolerance is wider than the other two links'
-const ANCHOR_TOLERANCE = { '#book': 3, '#faq': 12, '#submit-evidence': 3 };
-
-test('in-page links land where they do today', async ({ page }) => {
+// #faq lands a few pixels under the bar, for a reason that is not the bar
+// (it was -3.9 at 375 and -3.3 at 1440 before the photo work), and anywhere
+// in a 10-pixel range from one load to the next. It may land at 16 like the
+// others, or no worse than it did.
+test('links that open the page land 16px below the bar', async ({ page }) => {
   const got = await anchorLandings(page);
   for (const w of ['375', '1440']) {
     for (const hash of ANCHORS) {
-      const want = T.anchors[w][hash];
-      expect(Math.abs(got[w][hash] - want), `${hash} at ${w}: ${got[w][hash]}px, was ${want}px`).toBeLessThanOrEqual(ANCHOR_TOLERANCE[hash]);
+      const gap = got[w][hash], was = T.anchors[w][hash];
+      const ok = Math.abs(gap - 16) <= 2 || (hash === '#faq' && Math.abs(gap - was) <= 12);
+      expect(ok, `${hash} at ${w}: ${gap}px below the bar${hash === '#faq' ? `, was ${was}px` : ''}`).toBe(true);
     }
   }
+});
+
+for (const size of [[375, 812], [1440, 900]]) {
+  test(`a tapped booking link lands 16px below the bar at ${key(size)}`, async ({ page }) => {
+    // No prepare(): the page as a visitor gets it
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    await page.goto('/index.html');
+    await page.waitForLoadState('load');
+    await page.click('.hero a[href="#book"]');
+    await waitForScrollStop(page);
+    const gap = await bookGap(page);
+    expect(Math.abs(gap - 16), `#book ${gap}px below the bar`).toBeLessThanOrEqual(2);
+  });
+}
+
+test('the booking widget\'s own scroll request lands 16px below the bar, also after the screen turns', async ({ page }) => {
+  await open(page, '/index.html', [375, 812]);
+  await scrollInstant(page, (await heroBottomOf(page)) + 1500);
+  await page.setViewportSize({ width: 812, height: 375 });
+  await page.waitForTimeout(300);
+  expect(Math.abs(await topOf(page, '#booking-bar')), 'the bar\'s top after the turn').toBeLessThanOrEqual(0.5);
+  await page.evaluate(() => scrollToBookingWidget());
+  await waitForScrollStop(page);
+  const gap = await bookGap(page);
+  expect(Math.abs(gap - 16), `#book ${gap}px below the bar`).toBeLessThanOrEqual(2);
 });
 
 // ─── Motion ───
@@ -119,12 +204,12 @@ test('with reduced motion every new photo block shows once scrolled to', async (
   }
 });
 
-// Layout shift at 375 by 812. The page before this work already shifts at
-// load (the hero heading reflows as its web font swaps in), and the booking
-// bar leaving the page flow when it pins moves whatever is on screen;
-// neither is this work's. So the gates are: every shift at load, before any
+// Layout shift at 375 by 812. The page before the photo work already shifted
+// at load (the hero heading reflows as its web font swaps in), which is not
+// the photo work's. So the gates are: every shift at load, before any
 // scrolling, has its sources inside LOAD_SHIFT_ALLOWED, and no shift is added
-// while scrolling once the bar's pin is held in the flow and the photos arrive late.
+// while scrolling with the photos arriving late. The booking bar sticks by
+// CSS and keeps its space in the page, so it moves nothing when it pins.
 
 // Where a load-time shift may come from. The hero reflows as its web font
 // swaps in. The booking bar sits directly under the hero, so that reflow
@@ -186,7 +271,7 @@ test('every layout shift at load comes from the hero or the booking bar', async 
 
 /**
  * The layout shift added while scrolling to the bottom at 375 by 812, with
- * every photo 400ms late and the pinned bar held in the page flow.
+ * every photo 400ms late.
  * `beforeScroll` runs once the page has loaded, before the first scroll.
  */
 async function shiftAddedWhileScrolling(page, beforeScroll = async () => {}) {
@@ -195,8 +280,6 @@ async function shiftAddedWhileScrolling(page, beforeScroll = async () => {}) {
     await route.fallback();
   });
   await loadWithShiftLog(page);
-  // In this test only: the pinned bar keeps its place in the page flow
-  await page.addStyleTag({ content: '.booking-bar.sticky { position: relative !important; animation: none !important; }' });
   await beforeScroll();
   const atLoad = (await shiftsSoFar(page)).length;
   await scrollToBottom(page);
@@ -204,7 +287,7 @@ async function shiftAddedWhileScrolling(page, beforeScroll = async () => {}) {
   return { shift: total(added), moved: describe(added) };
 }
 
-test('scrolling adds no layout shift when the bar stays in the flow and photos arrive late', async ({ page }) => {
+test('scrolling adds no layout shift when photos arrive late', async ({ page }) => {
   const { shift, moved } = await shiftAddedWhileScrolling(page);
   test.info().annotations.push({ type: 'shift added while scrolling', description: shift.toFixed(4) });
   expect(shift, `layout shift added while scrolling:\n  ${moved}`).toBeLessThanOrEqual(0.01);
@@ -241,12 +324,12 @@ test('control: the same measurement catches a late photo that has no width and h
   expect(shift, `layout shift the late photo caused:\n  ${moved}`).toBeGreaterThan(0.01);
 });
 
-test('whole scroll-through layout shift, with the bar pinning, is recorded', async ({ page }) => {
+test('whole scroll-through layout shift is recorded', async ({ page }) => {
   await loadWithShiftLog(page);
   await scrollToBottom(page);
   const shift = total(await shiftsSoFar(page));
   test.info().annotations.push({ type: 'whole scroll-through shift', description: shift.toFixed(4) });
-  console.log(`[gates] whole scroll-through layout shift at 375x812, bar pinning: ${shift.toFixed(4)}`);
+  console.log(`[gates] whole scroll-through layout shift at 375x812: ${shift.toFixed(4)}`);
   expect(Number.isFinite(shift), 'a measured number').toBe(true);
 });
 

@@ -15,6 +15,7 @@
  *   carries its file's real width and height; headers carry their four
  *   size and crop values; quote and step photos carry a crop;
  * - the six-step row has six numbered steps and its accessibility wiring;
+ * - the booking bar does not stick in print;
  * - the analytics tag is the stored one, byte for byte.
  *
  * The words, file names and crops approved on 2026-11-29 are pinned in
@@ -126,6 +127,12 @@ test('the six-step row: six numbered steps, captions without <p>, and its access
     expect(f.ps, `step ${i + 1} has a figcaption with no <p>`).toBe(0);
     expect(f.kickers, `step ${i + 1} kicker hidden from screen readers`).toEqual(['true']);
   });
+});
+
+test('the booking bar does not stick in print', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' });
+  await page.goto('/index.html');
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('booking-bar')).position)).toBe('static');
 });
 
 test('the analytics tag is the stored one', async () => {
