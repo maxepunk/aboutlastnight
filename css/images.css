@@ -1,8 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /*  IMAGE TREATMENTS                                                */
-/*  Seven patterns for integrating new marketing photos into        */
-/*  index.html as a foreground layer over the existing noir-        */
-/*  parallax background system.                                     */
+/*  Seven patterns for the marketing photos in index.html. The      */
+/*  sections behind them sit on the plain page colour: the dimmed   */
+/*  parallax photos that used to fill them were removed in the      */
+/*  2026-11-29 photo upgrade, which added patterns D to G.          */
 /*                                                                  */
 /*  Pattern A: Side-by-side portrait + paragraph cluster            */
 /*  Pattern B: Contained landscape banner (inline rhythm break)     */
@@ -12,11 +13,13 @@
 /*  Pattern F: Three object close-ups                               */
 /*  Pattern G: The six-step row ("How the night goes")              */
 /*                                                                  */
-/*  Per-image crops (aspect-ratio, object-position) are applied    */
-/*  via inline style attributes on the <img> elements, not in this */
-/*  file. Each crop is tuned to the specific source image's        */
-/*  composition. See docs/superpowers/specs/2026-04-06-image-      */
-/*  integration-design.md for the per-image crop spec table.       */
+/*  Per-image crops (aspect-ratio, object-position, and the photo  */
+/*  header's --h/--pos values) are set inline in index.html, not   */
+/*  in this file. Each is tuned to its photo's composition.        */
+/*  Design: docs/superpowers/specs/2026-11-29-landing-photo-       */
+/*  upgrade-design.md (patterns D to G, and what the page is now); */
+/*  patterns A to C first came from docs/superpowers/specs/        */
+/*  2026-04-06-image-integration-design.md.                        */
 /* ═══════════════════════════════════════════════════════════════ */
 
 
@@ -264,7 +267,10 @@
 
 /* Allow full-bleed images to escape the parent section's
    overflow:hidden (which would otherwise clip the negative margins).
-   These three sections all have overflow:hidden in layout.css. */
+   These three sections all have overflow:hidden in layout.css.
+   #why-we-made-this and #submit-evidence hold full-bleeds today;
+   #narrative's closer was removed on 2026-11-29 and it is kept in
+   the list unchanged, as the page was measured and approved that way. */
 
 #narrative,
 #why-we-made-this,
@@ -332,9 +338,11 @@
     #0a0a0a calc(100% - 62px));
 }
 
-/* The heading rides up onto the solid band. The second selector
-   outranks layout.css's margin on .explanation-section .content-container. */
-.photo-head + *,
+/* The heading rides up onto the solid band. The first selector outranks
+   single-class margins elsewhere by specificity, not by the stylesheet's
+   place in the page; the second outranks layout.css's margin on
+   .explanation-section .content-container. */
+section > .photo-head + *,
 .explanation-section > .photo-head + .content-container {
   position: relative;
   margin-top: -58px;
@@ -386,7 +394,7 @@
       #0a0a0a calc(100% - 88px));
   }
 
-  .photo-head + *,
+  section > .photo-head + *,
   .explanation-section > .photo-head + .content-container {
     margin-top: -84px;
   }
@@ -573,6 +581,14 @@
   outline-offset: 4px;
 }
 
+/* On a phone the row runs to both screen edges, so the ring goes inside it,
+   where all four sides show */
+@media (max-width: 768px) {
+  .night__row:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
 .night__row figure {
   flex: 0 0 64%;
   /* A photo that fails to load shows its alt text, which would otherwise
@@ -611,10 +627,13 @@
   color: #fff;
 }
 
+/* The caption has a real space after the number and after the title, so it
+   reads as words without CSS. That space is about .2em of Bebas Neue, so
+   the margin is trimmed by it and the title starts where it always did. */
 .night__row figcaption b i {
   font-style: normal;
   color: #ff3333;
-  margin-right: .45rem;
+  margin-right: calc(.45rem - .2em);
 }
 
 /* Steps 2 to 4 repeat all night: one red line runs over the three cards */
