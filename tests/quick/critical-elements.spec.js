@@ -6,7 +6,7 @@
  * Used in pre-commit hook for fast validation (<2s).
  */
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../utils/fixtures');
 const {
   INDEX_SELECTORS,
   PLAYTEST_SELECTORS,
@@ -176,8 +176,8 @@ test.describe('CSS and Assets', () => {
   test('index.html has no broken images', async ({ page }) => {
     await page.goto('/index.html');
     await page.waitForLoadState('domcontentloaded');
-    // Wait for images to load
-    await page.waitForTimeout(2000);
+    // Wait for images to load (lazy ones below the fold would never start)
+    await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
 
     // Check for images
     const images = await page.locator('img').all();

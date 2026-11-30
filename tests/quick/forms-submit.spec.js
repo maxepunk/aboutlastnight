@@ -5,7 +5,7 @@
  * Used in pre-commit hook for fast validation (<3s).
  */
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../utils/fixtures');
 const { setupMockBackends, setupMockErrorResponse } = require('../utils/mock-backends');
 const {
   PLAYTEST_SELECTORS,
@@ -97,20 +97,14 @@ test.describe('Form Submissions (Quick)', () => {
     expect(validationMessage).toBeTruthy();
   });
 
-  test('index.html booking widget loads', async ({ page }) => {
+  test('index.html booking widget container is in place', async ({ page }) => {
     await page.goto('/index.html');
     await page.waitForLoadState('domcontentloaded');
 
-    // Wait for Off the Couch iframe to be inserted by JS
-    const iframe = await page.waitForSelector('#otcContainer iframe', {
-      timeout: 10000,
-    });
-
-    expect(iframe).toBeTruthy();
-
-    // Verify iframe has src attribute
-    const src = await iframe.getAttribute('src');
-    expect(src).toContain('offthecouch.io');
+    // The test fixture serves the page with the Off the Couch widget replaced
+    // by an empty box of the same id (the real widget sends a GA4 page view),
+    // so this checks the container, not the iframe.
+    await expect(page.locator('#otcContainer')).toBeVisible();
   });
 });
 

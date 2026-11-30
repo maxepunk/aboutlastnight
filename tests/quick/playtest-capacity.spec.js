@@ -5,7 +5,7 @@
  * Used in pre-commit hook for fast validation (<3s).
  */
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../utils/fixtures');
 const { setupMockBackends } = require('../utils/mock-backends');
 const {
   PLAYTEST_SELECTORS,
