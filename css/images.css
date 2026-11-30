@@ -1,12 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /*  IMAGE TREATMENTS                                                */
-/*  Three patterns for integrating new marketing photos into        */
+/*  Four patterns for integrating new marketing photos into         */
 /*  index.html as a foreground layer over the existing noir-        */
 /*  parallax background system.                                     */
 /*                                                                  */
 /*  Pattern A: Side-by-side portrait + paragraph cluster            */
 /*  Pattern B: Contained landscape banner (inline rhythm break)     */
 /*  Pattern C: Full-bleed landscape closer / prelude                */
+/*  Pattern D: Photo header (a section opens on a photo)            */
 /*                                                                  */
 /*  Per-image crops (aspect-ratio, object-position) are applied    */
 /*  via inline style attributes on the <img> elements, not in this */
@@ -214,9 +215,9 @@
 .section-closer-image,
 .section-prelude-image {
   position: relative;
-  width: calc(100% + 4rem);
-  margin-left: -2rem;
-  margin-right: -2rem;
+  width: calc(100% + 2 * var(--side));
+  margin-left: calc(-1 * var(--side));
+  margin-right: calc(-1 * var(--side));
 }
 
 .section-interlude-image {
@@ -257,9 +258,9 @@
    Each value matches the parent section's vertical padding so the
    negative margin cancels it out exactly.
 
-   .narrative has padding: 8rem 2rem (from layout.css).
-   #why-we-made-this has inline padding: 5rem 2rem.
-   .interest-form has padding: 6rem 2rem (from layout.css). */
+   .narrative had padding: 8rem 2rem (from layout.css).
+   #why-we-made-this has padding: 3.5rem var(--side) 5rem (from layout.css).
+   .interest-form has padding: 6rem var(--side) (from layout.css). */
 
 #narrative .section-closer-image {
   margin-top: 3rem;
@@ -284,4 +285,124 @@
 #why-we-made-this,
 #submit-evidence {
   overflow: visible;
+}
+
+
+/* ─── PATTERN D: PHOTO HEADER ─────────────────────────────────── */
+/*
+   A section opens on a clear photo of players that fades, at its
+   bottom, into the page colour. The section's heading sits on that
+   solid band: the element after the header is pulled up over it.
+
+   Each header's height and crop are set per photo by four custom
+   properties in the inline style of the .photo-head element:
+     --h, --pos            height and object-position on a phone
+     --h-wide, --pos-wide  the same from 769px wide
+   The fades below are tuned for those heights, so a new photo needs
+   its heading's contrast checked again (tests/layout/headers.spec.js).
+
+   Modifiers:
+     .photo-head--dim    dims the whole photo a little (bright source)
+     .photo-head--early  a fade that starts lower, for a shorter header
+*/
+
+.photo-head {
+  position: relative;
+  height: var(--h);
+  overflow: hidden;
+}
+
+.photo-head img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
+  display: block;
+}
+
+.photo-head__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,0) 0%,
+    rgba(10,10,10,.1) calc(100% - 165px),
+    rgba(10,10,10,.68) calc(100% - 105px),
+    #0a0a0a calc(100% - 62px));
+}
+
+.photo-head--dim .photo-head__fade {
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,.15) 0%,
+    rgba(10,10,10,.35) calc(100% - 156px),
+    rgba(10,10,10,.8) calc(100% - 100px),
+    #0a0a0a calc(100% - 62px));
+}
+
+.photo-head--early .photo-head__fade {
+  background: linear-gradient(to bottom,
+    rgba(10,10,10,0) 0%,
+    rgba(10,10,10,.1) calc(100% - 132px),
+    rgba(10,10,10,.72) calc(100% - 92px),
+    #0a0a0a calc(100% - 62px));
+}
+
+/* The heading rides up onto the solid band. The second selector
+   outranks layout.css's margin on .explanation-section .content-container. */
+.photo-head + *,
+.explanation-section > .photo-head + .content-container {
+  position: relative;
+  margin-top: -58px;
+}
+
+/* The header runs edge to edge, through its section's side padding.
+   .party-scene has no side padding, so it needs no margin. */
+#narrative > .photo-head,
+.explanation-section > .photo-head,
+.faq-section > .photo-head {
+  margin-left: calc(-1 * var(--side));
+  margin-right: calc(-1 * var(--side));
+}
+
+/* Wide screens: a wider, shallower strip with its own crop and fade */
+@media (min-width: 769px) {
+  .photo-head {
+    height: var(--h-wide);
+  }
+
+  .photo-head img {
+    object-position: var(--pos-wide);
+  }
+
+  .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,0) 0%,
+      rgba(10,10,10,.06) calc(100% - 250px),
+      rgba(10,10,10,.62) calc(100% - 165px),
+      rgba(10,10,10,.93) calc(100% - 120px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  .photo-head--dim .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,.1) 0%,
+      rgba(10,10,10,.1) calc(100% - 250px),
+      rgba(10,10,10,.62) calc(100% - 165px),
+      rgba(10,10,10,.93) calc(100% - 120px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  .photo-head--early .photo-head__fade {
+    background: linear-gradient(to bottom,
+      rgba(10,10,10,0) 0%,
+      rgba(10,10,10,.06) calc(100% - 200px),
+      rgba(10,10,10,.62) calc(100% - 145px),
+      rgba(10,10,10,.93) calc(100% - 112px),
+      #0a0a0a calc(100% - 88px));
+  }
+
+  .photo-head + *,
+  .explanation-section > .photo-head + .content-container {
+    margin-top: -84px;
+  }
 }

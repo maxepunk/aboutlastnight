@@ -11,6 +11,11 @@
     box-sizing: border-box;
 }
 
+/* Shared values */
+:root {
+    --side: 1.25rem;   /* side gutter of the landing page's sections */
+}
+
 /* Global Link Styles */
 a {
     color: #cc0000;

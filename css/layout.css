@@ -73,12 +73,11 @@
     max-width: 1000px;
 }
 
-/* Narrative Section with Crime Board Background */
+/* Narrative Section */
 .narrative {
     position: relative;
-    padding: 8rem 2rem;
-    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
-                url('../images/ALN-partyentry.jpg') center/cover fixed;
+    padding: 0 var(--side) 3.5rem;
+    background: #0a0a0a;
     overflow: hidden;
     margin-top: 0;
 }
@@ -93,38 +92,21 @@
 /* Party Scene */
 .party-scene {
     position: relative;
-    background: url('../images/ALN-seatingarea.jpg') center/cover fixed;
-    background-position: center top;
-    min-height: 80vh;
-    display: flex;
-    align-items: center;
-}
-
-.party-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.3) 100%);
+    background: #0a0a0a;
 }
 
 .party-content {
     position: relative;
     z-index: 2;
-    padding: 2rem 2rem;
+    padding: 0 var(--side) 3.5rem;
     width: 100%;
     text-align: center;
 }
 
 /* Creators as Interrogation Files */
 .creators {
-    padding: 6rem 2rem;
-    background:
-        radial-gradient(circle at 20% 50%, rgba(204,0,0,0.03), transparent 40%),
-        radial-gradient(circle at 80% 50%, rgba(204,0,0,0.02), transparent 40%),
-        linear-gradient(rgba(0,0,0,0.93), rgba(0,0,0,0.95)),
-        url('../images/ALN-seatingarea.jpg') center/cover fixed;
+    padding: 3.5rem var(--side);
+    background: #0a0a0a;
     position: relative;
 }
 
@@ -135,11 +117,9 @@
 
 /* Interest Form as Evidence Submission */
 .interest-form {
-    padding: 6rem 2rem;
+    padding: 6rem var(--side);
     position: relative;
-    background:
-        linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.9) 100%),
-        url('../images/ALN-puzzlingtogether.jpg') center/cover fixed;
+    background: #0a0a0a;
 }
 
 .form-container {
@@ -272,10 +252,8 @@
 
 /* FAQ Section */
 .faq-section {
-    padding: 6rem 2rem;
-    background:
-        linear-gradient(180deg, rgba(10,10,10,0.9) 0%, rgba(0,0,0,0.95) 100%),
-        url('../images/ALN-seatingarea.jpg') center/cover fixed;
+    padding: 0 var(--side) 3.5rem;
+    background: #0a0a0a;
 }
 
 .faq-grid {
@@ -375,6 +353,19 @@
         linear-gradient(rgba(0,0,0,0.93), rgba(0,0,0,0.93)),
         url('../images/ALN-noirdrugwall.jpg') center/cover fixed;
     overflow: hidden;
+}
+
+/* The landing page's two explanation sections sit on the plain page
+   colour with tighter padding. .explanation-section above is shared with
+   how-to-play.html, which keeps it as it is. */
+#what-exactly-is-about-last-night {
+    padding: 0 var(--side) 3.5rem;
+    background: #0a0a0a;
+}
+
+#why-we-made-this {
+    padding: 3.5rem var(--side) 5rem;
+    background: #0a0a0a;
 }
 
 .explanation-section::before {
