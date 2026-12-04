@@ -433,7 +433,7 @@ describe('1C: a check still failing shows under the line it names (spec 6.3)', (
     { type: 'story-terms', message: 'rework: a1 story figure', line: 'The angle\'s story holds a money figure.', place: 'angles[#a1]' },
     { type: 'story-terms', message: 'rework: t5 clock time', line: 'The line of "The letter" holds a clock time.', place: 'threads[#t5]' },
     { type: 'duplicate-id', message: 'rework: q1 repeated', line: 'Two questions share one id.', place: 'questions[#q1]' },
-    { type: 'over-length', message: 'rework: 470 words', line: "The writer's part of the meeting runs to 400 words, past the 350 it may use." }
+    { type: 'over-length', message: 'rework: 520 words', line: "The writer's part of the meeting runs to 450 words, past the 400 it may use." }
   ]);
   const view = ViewLogic.meetingView(data, ViewLogic.meetingDraftOf(data), '');
   const tree = renderMeeting({ data });
@@ -466,7 +466,7 @@ describe('1C: a check still failing shows under the line it names (spec 6.3)', (
 
   it('keeps a failure with no place at the top, in the round\'s lines', () => {
     expect(checksIn(round)).toEqual(view.checkFailures);
-    expect(view.checkFailures).toEqual(["Check still failing: The writer's part of the meeting runs to 400 words, past the 350 it may use."]);
+    expect(view.checkFailures).toEqual(["Check still failing: The writer's part of the meeting runs to 450 words, past the 400 it may use."]);
   });
 });
 

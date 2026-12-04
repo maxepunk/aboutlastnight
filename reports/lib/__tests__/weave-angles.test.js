@@ -37,8 +37,8 @@ describe("the shape: angles over one shared set of threads (spec 17)", () => {
     expect(ANGLE_FIELDS).toEqual(['headline', 'gist', 'story', 'question', 'lands', 'ends']);
     expect(Object.isFrozen(ANGLE_FIELDS)).toBe(true);
     expect(PICKED_KEY).toBe('picked');
-    expect(MEETING_WORD_BOUND).toBe(450);
-    expect(MEETING_WORD_FLOOR).toBe(350);
+    expect(MEETING_WORD_BOUND).toBe(500);
+    expect(MEETING_WORD_FLOOR).toBe(400);
     expect(QUESTION_WORD_BOUND).toBe(40);
     expect(WEAVE_QUESTION_THREAD_KEY).toBe('thread');
   });

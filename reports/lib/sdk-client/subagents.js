@@ -33,8 +33,8 @@ const ANGLE_FIELD_SCHEMAS = {
   gist: { type: 'string', description: 'One sentence that sums the angle up, for its card' },
   story: { type: 'string', description: 'The story, in two or three sentences' },
   question: { type: 'string', description: 'The question the article asks near its top and answers at its end' },
-  lands: { type: 'string', description: 'Why it lands with the players, in one line' },
-  ends: { type: 'string', description: "Where it ends up: Nova's answer to the question, in one line" }
+  lands: { type: 'string', description: 'Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say' },
+  ends: { type: 'string', description: 'Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two' }
 };
 
 /**

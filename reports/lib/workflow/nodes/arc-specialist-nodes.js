@@ -220,8 +220,8 @@ Return one JSON object in this shape:
       "gist": "One sentence that sums the angle up, for its card",
       "story": "The story in two or three plain sentences, in the third person",
       "question": "The question the article asks near its top and answers at its end",
-      "lands": "Why it lands with the players, in one line",
-      "ends": "Where it ends up: Nova's answer to the question, in one line",
+      "lands": "Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say",
+      "ends": "Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two",
       "threads": ["t1", "t2"]
     }
   ],
@@ -273,17 +273,18 @@ function changedEditsFormat(property) {
  * sections 4, 5 and 9): which field holds what, and the page's bound. The weave writer's own part
  * (<job-weave>) says what an angle, a thread and a connection are, and how each line is said;
  * the task points at it and states only what it does not say: that the director opens one angle
- * at a time, that the writer's own lines with any angle open come to about 325 words and which
+ * at a time, that the writer's own lines with any angle open come to about 375 words and which
  * lines those are, that the evidence is not counted, that a check counts the words, and what to
  * leave out first when a page runs long (phase 18, run 2c: the wording doc, part 4). The bound
  * itself is not printed: the checks hold the writer's own words to the allowance lib/word-count.js
  * pageLengthOf's rule gives, MEETING_WORD_BOUND less the words code prints, never less than
- * MEETING_WORD_FLOOR, 350, so 325 holds with the angle whose page runs longest open (R5);
+ * MEETING_WORD_FLOOR, 400, so 375 holds with the angle whose page runs longest open (R5; each
+ * figure 50 lower until the endings pass of 2026-12-03, lib/weave.js MEETING_WORD_BOUND);
  * where each lands in the weave's fields, the words
  * "from your notes" holds, the verdict flag, where a piece names its sources, and the bound on a
  * question (R4: QUESTION_WORD_BOUND).
  */
-const WEAVE_TASK = `Pitch two or three angles for the director to read in a few minutes at the story meeting and pick from. The director opens one angle at a time. With any one angle open, your lines on the page come to about 325 words: that angle's pitch, its threads and its connections, the questions, and the headline and one-line summary of each other angle. The evidence under a line is not counted. A check counts the words and says when a page runs over. Write each line in full, plain words. When the page is too long, leave out a thread or a connection before you clip a sentence. <job-weave> below says what an angle, a thread and a connection are, and how each line is said. The fields hold them:
+const WEAVE_TASK = `Pitch two or three angles for the director to read in a few minutes at the story meeting and pick from. The director opens one angle at a time. With any one angle open, your lines on the page come to about 375 words: that angle's pitch, its threads and its connections, the questions, and the headline and one-line summary of each other angle. The evidence under a line is not counted. A check counts the words and says when a page runs over. Write each line in full, plain words. When the page is too long, leave out a thread or a connection before you clip a sentence. <job-weave> below says what an angle, a thread and a connection are, and how each line is said. The fields hold them:
 
 - **angles**: each angle's **headline**, the article's own printed line; its **gist**, one sentence that sums it up for its card; its **story**, its **question**, why it **lands** with the players and where it **ends** up; and its **threads**, the ids of the threads it tells, in the order it tells them.
 - **fromYourNotes**: when angle 1 is the director's read, the words it rests on: one unbroken passage, copied exactly from the notes or the corrections. When every angle is your own, the field stays out.

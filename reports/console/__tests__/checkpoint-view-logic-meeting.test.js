@@ -1028,11 +1028,11 @@ describe('1B: a code check still failing sits beside the line it names', () => {
   test("shows the director's line, not the rework's message, and a stored failure with no line by its message", () => {
     const view = withFailures([
       { type: 'evidence-not-in-record', message: 'The connection "The night of the sale": piece 1 names "zzz999".', line: 'The evidence behind the connection "The night of the sale" cites a document the record does not hold.', place: 'connections[#c2]' },
-      { type: 'over-length', message: "The meeting's page runs to 470 words, past its bound of 450.", line: "The writer's part of the meeting runs to 400 words, past the 350 it may use." },
+      { type: 'over-length', message: "The meeting's page runs to 520 words, past its bound of 500.", line: "The writer's part of the meeting runs to 450 words, past the 400 it may use." },
       { type: 'story-terms', message: 'The thread "The letter": its line holds a clock time.', place: 'threads[#t5]' }
     ]);
     expect(view.connections[1].failures).toEqual(['Check still failing: The evidence behind the connection "The night of the sale" cites a document the record does not hold.']);
-    expect(view.checkFailures).toEqual(["Check still failing: The writer's part of the meeting runs to 400 words, past the 350 it may use."]);
+    expect(view.checkFailures).toEqual(["Check still failing: The writer's part of the meeting runs to 450 words, past the 400 it may use."]);
     expect(threadOf(view, 't5').failures).toEqual(['Check still failing: The thread "The letter": its line holds a clock time.']);
   });
 

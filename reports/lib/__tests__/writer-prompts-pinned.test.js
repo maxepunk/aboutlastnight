@@ -609,11 +609,21 @@ const REPO = path.join(__dirname, '..', '..');
  *   the director like gapNote and dropped (R50). The fixture's map lists none, so its empty list
  *   leaves <STORY_MAP> (-22): article-journalist 27267 -> 27245. The outline and arc pins do not
  *   move.
+ * - The endings pass, the weave writer's two lines the ending rests on, as the director approved
+ *   them on 2026-12-03 (docs/superpowers/specs/2026-12-03-weave-endings-wording.md). In the
+ *   OUTPUT FORMAT, "why it lands" says what the players find of themselves in the article, and
+ *   what it says about the real world when this session gives it something to say (+96), and
+ *   "where it ends up" is what Nova concludes, who is better off and what they can do now, in a
+ *   sentence or two (+43). The task asks for about 375 words of the writer's own with any one
+ *   angle open, where it asked for 325 (0): arcs-journalist 13038 -> 13177 (+139). The rule files
+ *   are stubs here, so the new paragraphs of the weave writer's own part move no pin
+ *   (lib/__tests__/rule-set.test.js RULE_FILE_PINS holds that file). The outline and article pins
+ *   do not move.
  */
 const PINNED = {
   'outline-journalist': ['1c2c5d57f9d868f857a6e4fbe83e9349c8f8416626ab327b4f7899aa463bf3d8', 25585],
   'article-journalist': ['a9cb7b2d5b00a57d7a108efe6df94c78b49db513e5042ea8c3f11eaed715f27d', 27245],
-  'arcs-journalist': ['6456b789025a9e9d9dbb85d62947735299b005fa5064bbcd17dd5fd95f0c0da5', 13038]
+  'arcs-journalist': ['36359c060cf15b27b5523801354c76846d0e14d71f710bfdb05604c7fc4cadfe', 13177]
 };
 
 describe('the writers send exactly what they sent before the reworkers were built from them', () => {

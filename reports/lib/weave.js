@@ -87,15 +87,20 @@ const CONNECTION_KINDS = Object.freeze(['person', 'moment', 'document', 'line'])
  * (weaveWritersTextBlank; lib/workflow/nodes/arc-specialist-nodes.js meetingPageWords), on the
  * writer's share of the weave (writersShareOf). The writer's task asks
  * for the page and for its own share of it.
+ *
+ * The endings pass (the director, 2026-12-03): the bound and the floor each rose by 50 words (450
+ * and 350 before). An angle's "where it ends up" grew from one line to a sentence or two, and its
+ * "why it lands" now says what the article speaks to in the real world when the session gives it
+ * something to say, so the open angle's pitch runs about 50 words longer.
  */
-const MEETING_WORD_BOUND = 450;
+const MEETING_WORD_BOUND = 500;
 
 /**
  * The integrator's guard (fix round 4): the words of its own the meeting's writer may always use,
  * the floor of pageLengthOf's rule, so that the lines code prints, such as a long split vote,
- * never leave the writer fewer than 350 words (R5).
+ * never leave the writer fewer than 400 words (R5; 350 until the endings pass of 2026-12-03).
  */
-const MEETING_WORD_FLOOR = 350;
+const MEETING_WORD_FLOOR = 400;
 
 /**
  * The meeting's length as the check reads it, by pageLengthOf's rule with the meeting's bound
@@ -1250,7 +1255,8 @@ module.exports = {
   CONNECTION_KINDS,
   WEAVE_CHECKS_SOURCE,
   FACT_CHECK_MARK_KEY,
-  // Phase 4b (brief 1B; R5; piece 3): the meeting's page at most 450 words with any angle open; fix
+  // Phase 4b (brief 1B; R5; piece 3): the meeting's page at most 500 words with any angle open
+  // (450 until the endings pass of 2026-12-03); fix
   // round 4: the writer held to its own words, by lib/word-count.js pageLengthOf's rule
   MEETING_WORD_BOUND,
   MEETING_WORD_FLOOR,

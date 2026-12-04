@@ -189,10 +189,14 @@ describe("the weave's shape (WEAVE_SCHEMA), on a weave in 100226's shape", () =>
   it('every description in the schema is free of an em-dash and names no theme', () => {
     const text = JSON.stringify(WEAVE_SCHEMA);
     expect(text).not.toMatch(/[–—]/);
-    // Phase 18 (B, R17): "where it ends up" is Nova's answer to the question, in the read's words.
-    // Nova is the one name the schema's descriptions carry, in that line alone.
+    // Phase 18 (B, R17): "where it ends up" was Nova's answer to the question, in the read's words.
+    // The endings pass (2026-12-03): it is what Nova concludes, who is better off and what they can
+    // do now, and "why it lands" says what the article speaks to in the real world when the session
+    // gives it something to say. Nova is the one name the schema's descriptions carry, in the
+    // ending's line alone.
     expect(text.match(/Nova/g)).toHaveLength(1);
-    expect(WEAVE_SCHEMA.properties.angles.items.properties.ends.description).toBe("Where it ends up: Nova's answer to the question, in one line");
+    expect(WEAVE_SCHEMA.properties.angles.items.properties.ends.description).toBe('Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two');
+    expect(WEAVE_SCHEMA.properties.angles.items.properties.lands.description).toBe('Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say');
     expect(text).not.toMatch(/NovaNews|detective/i);
     expect(text).not.toMatch(/named exactly|receipt/i);
   });
@@ -292,11 +296,11 @@ describe('the weave helpers', () => {
   });
 
   // Spec 4.1 (R5): the meeting's page within its bound; piece 3 (R5): 450 words with any angle
-  // open, and a floor of 350. The old bound on the writer's own fields and the receipt that named
-  // the ledger went with their last readers.
-  it("states the meeting's bound once: 450 words of the page with any angle open", () => {
-    expect(MEETING_WORD_BOUND).toBe(450);
-    expect(MEETING_WORD_FLOOR).toBe(350);
+  // open, and a floor of 350; the endings pass (2026-12-03): 500 and 400. The old bound on the
+  // writer's own fields and the receipt that named the ledger went with their last readers.
+  it("states the meeting's bound once: 500 words of the page with any angle open", () => {
+    expect(MEETING_WORD_BOUND).toBe(500);
+    expect(MEETING_WORD_FLOOR).toBe(400);
     expect(weaveLib).not.toHaveProperty('WEAVE_WORD_BOUND');
     expect(weaveLib).not.toHaveProperty('weaveWordCount');
     expect(weaveLib).not.toHaveProperty('LEDGER_RECEIPT');
@@ -517,7 +521,7 @@ describe('the weave checks (checkWeave)', () => {
       const open = `With the angle "${WEAVE.angles.find((angle) => angle.id === 'a2').headline}" open, the`;
       expect(failures).toEqual([{
         type: 'over-length',
-        message: expect.stringContaining(`${open} meeting's page runs to 301 words, 263 of them in the lines you write, past the 262 those lines may use (350, or more while the whole page stays within 450). Cut 1 words or more from your lines on that page, starting with the longest: `),
+        message: expect.stringContaining(`${open} meeting's page runs to 301 words, 263 of them in the lines you write, past the 262 those lines may use (400, or more while the whole page stays within 500). Cut 1 words or more from your lines on that page, starting with the longest: `),
         line: `${open} writer's part of the meeting runs to 263 words, past the 262 it may use.`
       }]);
       expect(failures[0].message).toContain("angle a2's pitch (");

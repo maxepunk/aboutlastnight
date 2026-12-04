@@ -1,7 +1,7 @@
 /**
  * The story meeting (phase 4, task 4.8; phase 4b, piece 3, briefs 3B and 3D; spec 2026-10-06
  * sections 5 and 6): the arc stop, where the director settles the story before anything is planned.
- * A memo of at most 450 words with any angle open, in the spec's order: the verdict; "from your
+ * A memo of at most 500 words with any angle open, in the spec's order: the verdict; "from your
  * notes", or the line that says the notes end without the director's read; the angles side by side,
  * each a card that opens it, the open one saying only that it is open below; the open angle's pitch,
  * its headline, story, question, why it lands and where it ends up, with the questions that sit by

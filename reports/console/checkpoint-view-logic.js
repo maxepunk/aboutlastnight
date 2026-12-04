@@ -1321,7 +1321,7 @@
   // ── The story meeting (phase 4, task 4.8; spec 4.3 and 4.4) ────────────────
   //
   // The arc stop is the story meeting: a memo of two or three pitched angles over one shared set
-  // of threads, at most 450 words with any angle open (phase 4b, piece 3, brief 3B; spec
+  // of threads, at most 500 words with any angle open (phase 4b, piece 3, brief 3B; spec
   // 2026-10-06 sections 5 and 6), that the director reads and settles in minutes. ArcSelection.js
   // renders it from meetingView and changes the weave only through the operations below; it sends
   // only meetingPayload's payloads, 4.5's `{meeting: 'approve' | 'reweave' | 'send-back', weave,

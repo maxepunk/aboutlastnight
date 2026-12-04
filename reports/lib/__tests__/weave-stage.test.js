@@ -137,11 +137,13 @@ describe('the arc writer writes one weave in one call', () => {
     expect(task).not.toMatch(/\b[TC]\d{1,2}\b|<craft-|the room/);
     // R17: the format echoes three field descriptions in the read's shorter words.
     expect(format).toContain('"question": "The question the article asks near its top and answers at its end"');
-    expect(format).toContain('"ends": "Where it ends up: Nova\'s answer to the question, in one line"');
+    // The endings pass (2026-12-03): the two lines of a pitch the ending rests on, in the words the director approved.
+    expect(format).toContain('"lands": "Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say"');
+    expect(format).toContain('"ends": "Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two"');
     expect(format).toContain('"line": "Where the two threads connect, in one plain line"');
     expect(format).not.toMatch(/\b[TC]\d{1,2}\b/);
     // Run 2c (the wording doc, part 4): the task gives the writer's own share, and no longer the page's bound.
-    expect(task).toContain('With any one angle open, your lines on the page come to about 325 words');
+    expect(task).toContain('With any one angle open, your lines on the page come to about 375 words');
     expect(task).not.toContain(`comes to at most ${MEETING_WORD_BOUND} words`);
     expect(task).toContain('under each connection, the pieces that show what the two threads share;');
     expect(task).not.toContain('touch');
@@ -286,7 +288,7 @@ describe('the weave checks (the check node)', () => {
     /** The weave with one angle's story run long. */
     const longAngle = (weave, id) => ({
       ...clone(weave),
-      angles: weave.angles.map((angle) => (angle.id === id ? { ...angle, story: `${angle.story} ${'The room kept arguing about the money. '.repeat(40).trim()}` } : angle))
+      angles: weave.angles.map((angle) => (angle.id === id ? { ...angle, story: `${angle.story} ${'The room kept arguing about the money. '.repeat(50).trim()}` } : angle))
     });
 
     it("records the worst angle's count with its id, each angle counted open, the folded evidence left out", () => {
@@ -377,14 +379,14 @@ describe('the weave checks (the check node)', () => {
       return state;
     };
 
-    // Piece 3 (R5): the bound 450 and the floor 350.
-    it('the bound is 450 and the floor 350: the writer may use 350 words of its own, and more only while the whole page stays within 450', () => {
+    // Piece 3 (R5): the bound 450 and the floor 350. The endings pass (2026-12-03): 500 and 400.
+    it('the bound is 500 and the floor 400: the writer may use 400 words of its own, and more only while the whole page stays within 500', () => {
       const { pageLengthOf } = require('../word-count');
       const { meetingLengthOf, MEETING_WORD_FLOOR } = require('../weave');
-      expect([MEETING_WORD_BOUND, MEETING_WORD_FLOOR]).toEqual([450, 350]);
-      expect(meetingLengthOf(281, 38)).toEqual({ page: 281, writer: 243, allowance: 412 });
-      expect(meetingLengthOf(430, 140)).toEqual({ page: 430, writer: 290, allowance: 350 });
-      expect(pageLengthOf(281, 38, { bound: 450, floor: 350 })).toEqual(meetingLengthOf(281, 38));
+      expect([MEETING_WORD_BOUND, MEETING_WORD_FLOOR]).toEqual([500, 400]);
+      expect(meetingLengthOf(281, 38)).toEqual({ page: 281, writer: 243, allowance: 462 });
+      expect(meetingLengthOf(430, 140)).toEqual({ page: 430, writer: 290, allowance: 400 });
+      expect(pageLengthOf(281, 38, { bound: 500, floor: 400 })).toEqual(meetingLengthOf(281, 38));
     });
 
     it("records the worst angle's page, the writer's own words and the allowance on _arcValidation: the verdict, the open card's line and the lock are code's", () => {
@@ -392,8 +394,8 @@ describe('the weave checks (the check node)', () => {
       const { _arcValidation } = validateArcStructure(state, {});
       const { page, writer, allowance, angle } = _arcValidation.words;
       // 2026-10-11: the fixture's nine-word "from your notes" counts as the director's, so the
-      // writer's words are 259, not 268, and its allowance 417 (450 less 33 the writer did not write).
-      expect({ page, writer, allowance, angle }).toEqual({ page: 292, writer: 259, allowance: 417, angle: 'a1' });
+      // writer's words are 259, not 268, and its allowance 467 (500 less 33 the writer did not write).
+      expect({ page, writer, allowance, angle }).toEqual({ page: 292, writer: 259, allowance: 467, angle: 'a1' });
       expect(page).toBe(pageOf(state, { ...state.weave, picked: angle }));
       state.weave.angles.forEach((a) => {
         const open = { ...state.weave, picked: a.id };
@@ -403,18 +405,18 @@ describe('the weave checks (the check node)', () => {
       expect(_arcValidation.passed).toBe(true);
     });
 
-    it('a long split vote never fails a writer within its floor, though the page runs past 450', () => {
+    it('a long split vote never fails a writer within its floor, though the page runs past 500', () => {
       const state = longVote(storyLevelState(), 70);
       const { _arcValidation } = validateArcStructure(state, {});
       expect(pageOf(state, state.weave)).toBeGreaterThan(MEETING_WORD_BOUND);
-      expect(_arcValidation.words.writer).toBeLessThanOrEqual(350);
-      expect(_arcValidation.words.allowance).toBe(350);
+      expect(_arcValidation.words.writer).toBeLessThanOrEqual(400);
+      expect(_arcValidation.words.allowance).toBe(400);
       expect(_arcValidation.failures).toEqual([]);
     });
 
     it("the writer's own words past its allowance fail: the director's line names the angle open, and the rework's names the words to cut and its longest lines", () => {
       const state = storyLevelState();
-      state.weave.angles[2].story = `${state.weave.angles[2].story} ${'The room kept arguing about the money. '.repeat(40).trim()}`;
+      state.weave.angles[2].story = `${state.weave.angles[2].story} ${'The room kept arguing about the money. '.repeat(50).trim()}`;
       const { _arcValidation } = validateArcStructure(state, {});
       const { page, writer, allowance, angle } = _arcValidation.words;
       expect(angle).toBe('a3');
@@ -427,7 +429,7 @@ describe('the weave checks (the check node)', () => {
       const a3 = state.weave.angles[2];
       const card = (i) => wordCount(state.weave.angles[i].headline) + wordCount(state.weave.angles[i].gist);
       const pitch = wordCount(a3.headline) + wordCount(a3.story) + wordCount(a3.question) + wordCount(a3.lands) + wordCount(a3.ends);
-      expect(failure.message).toBe(`${open} meeting's page runs to ${page} words, ${writer} of them in the lines you write, past the ${allowance} those lines may use (350, or more while the whole page stays within 450). Cut ${writer - allowance} words or more from your lines on that page, starting with the longest: angle a3's pitch (${pitch} words), angle a1's headline and card line (${card(0)} words) and angle a2's headline and card line (${card(1)} words). Keep each line short, and keep in each angle only the threads its story turns on: the headline and card line of every other angle print beside the open one. The rest of the page (the verdict, the labels beside your lines and "from your notes", the director's own words) is not yours to cut.`);
+      expect(failure.message).toBe(`${open} meeting's page runs to ${page} words, ${writer} of them in the lines you write, past the ${allowance} those lines may use (400, or more while the whole page stays within 500). Cut ${writer - allowance} words or more from your lines on that page, starting with the longest: angle a3's pitch (${pitch} words), angle a1's headline and card line (${card(0)} words) and angle a2's headline and card line (${card(1)} words). Keep each line short, and keep in each angle only the threads its story turns on: the headline and card line of every other angle print beside the open one. The rest of the page (the verdict, the labels beside your lines and "from your notes", the director's own words) is not yours to cut.`);
     });
 
     // 2026-10-11, the director's ruling after 100926: "from your notes" is the director's own
@@ -463,14 +465,15 @@ describe('the weave checks (the check node)', () => {
       });
     });
 
-    // Piece 3 (brief 3B; R5): about 325 of the writer's own words with any angle open. Run 2c (the
+    // Piece 3 (brief 3B; R5): about 325 of the writer's own words with any angle open, 375 since the
+    // endings pass of 2026-12-03. Run 2c (the
     // wording doc, part 4): the task says what is counted and what to leave out first; its first
     // sentence and the two that follow stay as they were. The bound and its check are unchanged.
-    it("the writer's task says what is counted with any angle open, about 325 words of its own, and what to leave out first", () => {
+    it("the writer's task says what is counted with any angle open, about 375 words of its own, and what to leave out first", () => {
       const prompt = buildWeavePrompt(weaveState());
-      expect(prompt).toContain("Pitch two or three angles for the director to read in a few minutes at the story meeting and pick from. The director opens one angle at a time. With any one angle open, your lines on the page come to about 325 words: that angle's pitch, its threads and its connections, the questions, and the headline and one-line summary of each other angle. The evidence under a line is not counted. A check counts the words and says when a page runs over. Write each line in full, plain words. When the page is too long, leave out a thread or a connection before you clip a sentence. <job-weave> below says what an angle, a thread and a connection are, and how each line is said. The fields hold them:");
+      expect(prompt).toContain("Pitch two or three angles for the director to read in a few minutes at the story meeting and pick from. The director opens one angle at a time. With any one angle open, your lines on the page come to about 375 words: that angle's pitch, its threads and its connections, the questions, and the headline and one-line summary of each other angle. The evidence under a line is not counted. A check counts the words and says when a page runs over. Write each line in full, plain words. When the page is too long, leave out a thread or a connection before you clip a sentence. <job-weave> below says what an angle, a thread and a connection are, and how each line is said. The fields hold them:");
       expect(prompt).not.toContain('The page they read comes to at most');
-      expect(MEETING_WORD_BOUND).toBe(450);
+      expect(MEETING_WORD_BOUND).toBe(500);
     });
   });
 });
@@ -948,9 +951,10 @@ describe('the arc rework\'s prompt', () => {
   it('the writer\'s share of the page reaches the rework through the writer\'s task', () => {
     const state = weaveState();
     const prompt = buildArcRevisionPrompt(state, '', '');
-    // Phase 4b (brief 1B; R5): the meeting's page within its bound, 450 words since piece 3.
+    // Phase 4b (brief 1B; R5): the meeting's page within its bound, 450 words since piece 3 and
+    // 500 since the endings pass of 2026-12-03.
     // Run 2c (the wording doc, part 4): the task states the writer's share, not the bound.
-    expect(prompt).toContain('With any one angle open, your lines on the page come to about 325 words');
-    expect(MEETING_WORD_BOUND).toBe(450);
+    expect(prompt).toContain('With any one angle open, your lines on the page come to about 375 words');
+    expect(MEETING_WORD_BOUND).toBe(500);
   });
 });
