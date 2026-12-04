@@ -125,7 +125,7 @@ What the director says a photo shows, given at the character-IDs stop: who is in
 _Avoid_: beat (a map item), narrative moment, story relevance
 
 **Angle**:
-One story the article could tell, pitched at the story meeting: a headline, the story in two or three sentences, the question that carries it, why it lands with the players, and where it ends up, told through the threads it uses, in its own order. The arc writer pitches two or three; when the director's notes end with their own read, angle 1 is that read. The director picks one and settles it, and the settled angle is the story every later writer works from.
+One story the article could tell, pitched at the story meeting: a headline, the story in two or three sentences, the question that carries it, why it lands with the players (what they find of themselves in it and, when the session gives it something to say, what the article says about the real world), and where it ends up, told through the threads it uses, in its own order. The arc writer pitches two or three; when the director's notes end with their own read, angle 1 is that read. The director picks one and settles it, and the settled angle is the story every later writer works from.
 _Avoid_: option, variant, draft
 
 **Arc**:
@@ -153,7 +153,7 @@ The question that carries the thesis. It opens early and runs through every sect
 _Avoid_: thread (an arc), theme
 
 **Convergence**:
-The point near the end where the threads meet and the thesis lands. Each angle says where it ends up in a plain line; the article says it once and sharply, in this session's names and sums.
+The point near the end where the threads meet and the thesis lands. Each angle says where it ends up in a sentence or two of plain words: what Nova concludes, who is better off and what they can do now. The article says it once and sharply, in this session's names and sums.
 _Avoid_: climax, resolution, payoff (a detail planted early coming back)
 
 **Whiteboard**:

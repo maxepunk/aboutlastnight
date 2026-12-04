@@ -2961,6 +2961,17 @@ textarea.input {
   resize: vertical;
 }
 
+/* "Why it lands" and "where it ends up" run to a sentence or two (the endings pass, 2026-12-03).
+   Every box here is at least 80px tall (textarea.input outranks .meeting__input's min-height),
+   which holds four lines. Past that, these two grow to their text, so no part of the line sits
+   below the box's edge; a browser without field-sizing scrolls inside the box, as before.
+   Measured in Chromium at an 820px window: a 240-word line shows whole, where 118px of it was
+   hidden. */
+.meeting__input--lands,
+.meeting__input--ends {
+  field-sizing: content;
+}
+
 .meeting__inline:hover:not(:disabled),
 .meeting__inline:focus {
   background: var(--bg-input);

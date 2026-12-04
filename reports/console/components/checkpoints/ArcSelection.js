@@ -347,6 +347,9 @@ function ArcSelection({ data, onApprove, onReject, onRollback, dispatch, pending
         fieldEditor('headline', LABELS.headline, pitch.headline, 2),
         fieldEditor('story', LABELS.story, pitch.story, 3),
         fieldEditor('question', LABELS.question, pitch.question, 2),
+        // The endings pass (2026-12-03): these two lines run to a sentence or two, and the last
+        // part of "why it lands" is the real-world part, so neither may end below its box's edge:
+        // console.css grows each of the two boxes to its text (.meeting__input--lands, --ends).
         fieldEditor('lands', LABELS.lands, pitch.lands, 2),
         fieldEditor('ends', LABELS.ends, pitch.ends, 2),
         beside(pitch),
