@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Seven of the nine people in Marcus Blackwood&#x27;s warehouse voted to hand over his investor, Vic Kingsley, to the police. By evening, the woman Vic accused, Sarah Blackwood, is rumored to be in line to run NeurAI, and control the technology that took their memories last night.">
+  <meta name="author" content="Cassandra Nova | NovaNews">
+  <meta property="og:title" content="The VC and the Ex-Wife. The Story Behind the Story of Marcus Blackwood&#x27;s Death.">
+  <meta property="og:description" content="Seven of the nine people in Marcus Blackwood&#x27;s warehouse voted to hand over his investor, Vic Kingsley, to the police. By evening, the woman Vic accused, Sarah Blackwood, is rumored to be in line to run NeurAI, and control the technology that took their memories last night.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="NovaNews">
+
+  <title>The VC and the Ex-Wife. The Story Behind the Story of Marcus Blackwood&#x27;s Death. | NovaNews</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+/**
+ * NovaNews Base Styles
+ *
+ * Reset, typography, and fundamental element styles.
+ */
+
+/* ============================================
+   RESET
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 18px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  font-family: var(--nn-font-body);
+  background: var(--nn-bg-deep);
+  color: var(--nn-text-primary);
+  line-height: var(--nn-leading-relaxed);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Noir grain texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  z-index: var(--nn-z-grain);
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--nn-font-headline);
+  font-weight: 600;
+  line-height: var(--nn-leading-tight);
+  color: var(--nn-text-primary);
+}
+
+h1 {
+  font-size: clamp(var(--nn-text-3xl), 6vw, var(--nn-text-5xl));
+  font-weight: 700;
+  letter-spacing: var(--nn-tracking-tight);
+}
+
+h2 {
+  font-size: var(--nn-text-2xl);
+  margin-bottom: var(--nn-space-6);
+  padding-bottom: var(--nn-space-3);
+  border-bottom: 2px solid var(--nn-accent-crimson);
+  display: inline-block;
+}
+
+h3 {
+  font-size: var(--nn-text-xl);
+}
+
+p {
+  margin-bottom: var(--nn-space-5);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+/* Links */
+a {
+  color: var(--nn-accent-crimson-light);
+  text-decoration: none;
+  transition: color var(--nn-transition-fast);
+}
+
+a:hover {
+  color: var(--nn-accent-amber);
+}
+
+/* Strong/Bold - character names on first mention */
+strong {
+  color: var(--nn-text-primary);
+  font-weight: 600;
+}
+
+/* Emphasis/Italics - memory content */
+em {
+  color: var(--nn-text-secondary);
+  font-style: italic;
+}
+
+/* Inline code / data */
+code {
+  font-family: var(--nn-font-mono);
+  font-size: 0.9em;
+  background: var(--nn-bg-elevated);
+  padding: 0.1em 0.3em;
+  border-radius: var(--nn-radius-sm);
+}
+
+/* Blockquotes */
+blockquote {
+  margin: var(--nn-space-8) 0;
+  padding-left: var(--nn-space-6);
+  border-left: 3px solid var(--nn-accent-crimson);
+  font-style: italic;
+  color: var(--nn-text-secondary);
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Timestamps */
+.timestamp {
+  font-family: var(--nn-font-mono);
+  font-size: 0.9em;
+  color: var(--nn-accent-amber);
+  background: var(--nn-accent-amber-glow);
+  padding: 0.1em 0.4em;
+  border-radius: var(--nn-radius-sm);
+}
+
+/* Money amounts */
+.money {
+  font-family: var(--nn-font-mono);
+  font-weight: 500;
+  color: var(--nn-accent-amber);
+}
+
+/* Monospace labels */
+.mono-label {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  color: var(--nn-text-muted);
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================
+   FOCUS STATES (Accessibility)
+   ============================================ */
+
+:focus-visible {
+  outline: 2px solid var(--nn-accent-amber);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   SELECTION
+   ============================================ */
+
+::selection {
+  background: var(--nn-accent-crimson);
+  color: var(--nn-text-primary);
+}
+
+/* ============================================
+   SCROLLBAR (Webkit)
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--nn-bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nn-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nn-text-muted);
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  a {
+    color: black;
+    text-decoration: underline;
+  }
+
+  h2 {
+    border-bottom-color: black;
+  }
+}
+
+
+/**
+ * NovaNews Components
+ *
+ * Evidence cards, timeline markers, pull quotes, buried markers, and other
+ * visual components for investigative journalism articles.
+ */
+
+/* ============================================
+   EVIDENCE CARD
+   Leaked source material - memory content
+   ============================================ */
+
+.evidence-card {
+  background: var(--nn-bg-elevated);
+  border: 1px solid var(--nn-border);
+  border-left: 3px solid var(--nn-accent-crimson);
+  border-radius: var(--nn-radius-md);
+  padding: var(--nn-space-6);
+  margin: var(--nn-space-8) 0;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--nn-transition-base), transform var(--nn-transition-base);
+}
+
+.evidence-card--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.evidence-card__label {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  color: var(--nn-accent-crimson);
+  margin-bottom: var(--nn-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--nn-space-2);
+}
+
+.evidence-card__label::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--nn-accent-crimson);
+  border-radius: 50%;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--nn-accent-crimson-glow);
+  }
+  50% {
+    box-shadow: 0 0 8px 4px var(--nn-accent-crimson-glow);
+  }
+}
+
+.evidence-card__content {
+  font-style: italic;
+  color: var(--nn-text-secondary);
+  line-height: var(--nn-leading-relaxed);
+  margin-bottom: var(--nn-space-4);
+}
+
+.evidence-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nn-space-2);
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  color: var(--nn-text-muted);
+  padding-top: var(--nn-space-3);
+  border-top: 1px solid var(--nn-border);
+}
+
+.evidence-card__owner {
+  color: var(--nn-text-secondary);
+}
+
+.evidence-card__submitter {
+  color: var(--nn-accent-amber);
+}
+
+/* ============================================
+   PULL QUOTE
+   Emphasis moments - key statements
+   ============================================ */
+
+.pull-quote {
+  margin: var(--nn-space-10) 0;
+  padding: var(--nn-space-8) var(--nn-space-6);
+  background: linear-gradient(
+    135deg,
+    var(--nn-bg-elevated) 0%,
+    var(--nn-bg-surface) 100%
+  );
+  border-radius: var(--nn-radius-lg);
+  position: relative;
+  text-align: center;
+}
+
+.pull-quote::before {
+  content: '"';
+  font-family: var(--nn-font-headline);
+  font-size: 4rem;
+  color: var(--nn-accent-crimson);
+  opacity: 0.3;
+  position: absolute;
+  top: var(--nn-space-2);
+  left: var(--nn-space-4);
+  line-height: 1;
+}
+
+.pull-quote__text {
+  font-family: var(--nn-font-headline);
+  font-size: var(--nn-text-xl);
+  font-weight: 500;
+  line-height: var(--nn-leading-snug);
+  color: var(--nn-text-primary);
+  margin-bottom: var(--nn-space-4);
+}
+
+.pull-quote__attribution {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-wide);
+  color: var(--nn-text-muted);
+  text-transform: uppercase;
+}
+
+/* ============================================
+   ARTICLE PHOTO
+   Session photos embedded in article
+   ============================================ */
+
+.article-photo {
+  margin: var(--nn-space-8) 0;
+  background: var(--nn-bg-elevated);
+  border: 1px solid var(--nn-border);
+  border-radius: var(--nn-radius-md);
+  overflow: hidden;
+}
+
+.article-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.article-photo__caption {
+  padding: var(--nn-space-4);
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-muted);
+  line-height: var(--nn-leading-normal);
+  border-top: 1px solid var(--nn-border);
+}
+
+.article-photo__caption strong {
+  color: var(--nn-text-secondary);
+}
+
+/* Hero photo - full width above headline */
+.article-photo--hero {
+  margin: calc(-1 * var(--nn-space-12)) calc(-1 * var(--nn-gutter)) var(--nn-space-8);
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+
+.article-photo--hero img {
+  max-height: 50vh;
+  /* Default crop bias toward the upper portion of the image. Hero photos
+     are typically portrait-orientation group shots where heads sit in the
+     upper third, and center-center crop bites into them on wide viewports.
+     Per-image overrides go via inline `style="object-position: ..."` on
+     the <img> when a specific shot needs different framing. */
+  object-position: center 20%;
+}
+
+/* Inline photo - within article flow */
+.article-photo--inline {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .article-photo {
+    margin: var(--nn-space-6) calc(-1 * var(--nn-space-2));
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .article-photo__caption {
+    padding: var(--nn-space-3);
+    font-size: var(--nn-text-xs);
+  }
+}
+
+/* ============================================
+   SECTION DIVIDER
+   Visual break between sections
+   ============================================ */
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--nn-space-4);
+  margin: var(--nn-space-12) 0;
+  color: var(--nn-text-muted);
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--nn-border);
+}
+
+.section-divider__icon {
+  font-size: var(--nn-text-lg);
+}
+
+/* ============================================
+   INLINE HIGHLIGHTS
+   ============================================ */
+
+/* Redacted text effect */
+.redacted {
+  background: var(--nn-text-muted);
+  color: transparent;
+  border-radius: 2px;
+  padding: 0 var(--nn-space-1);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+/* Classified stamp */
+.classified-stamp {
+  display: inline-block;
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  color: var(--nn-accent-crimson);
+  border: 2px solid var(--nn-accent-crimson);
+  padding: var(--nn-space-1) var(--nn-space-3);
+  transform: rotate(-3deg);
+  opacity: 0.8;
+}
+
+/* ============================================
+   MOBILE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 768px) {
+  .evidence-card {
+    padding: var(--nn-space-4);
+    margin: var(--nn-space-6) 0;
+  }
+
+  .evidence-card__meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pull-quote {
+    padding: var(--nn-space-6) var(--nn-space-4);
+  }
+
+  .pull-quote__text {
+    font-size: var(--nn-text-lg);
+  }
+
+  .pull-quote::before {
+    font-size: 3rem;
+  }
+}
+
+
+/**
+ * NovaNews Layout
+ *
+ * Two-column article layout with sticky sidebar, nav, and footer.
+ */
+
+/* ============================================
+   NAV HEADER
+   ============================================ */
+
+.nn-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nn-nav-height);
+  background: var(--nn-bg-overlay);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--nn-border);
+  z-index: var(--nn-z-nav);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--nn-gutter);
+}
+
+.nn-nav__brand {
+  font-family: var(--nn-font-headline);
+  font-size: var(--nn-text-xl);
+  font-weight: 700;
+  color: var(--nn-text-primary);
+  text-decoration: none;
+  letter-spacing: var(--nn-tracking-wide);
+}
+
+.nn-nav__brand span {
+  color: var(--nn-accent-crimson);
+}
+
+.nn-nav__links {
+  display: flex;
+  gap: var(--nn-space-6);
+  list-style: none;
+}
+
+.nn-nav__link {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-wider);
+  text-transform: uppercase;
+  color: var(--nn-text-muted);
+  text-decoration: none;
+  transition: color var(--nn-transition-fast);
+  padding: var(--nn-space-2) 0;
+  position: relative;
+}
+
+.nn-nav__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--nn-accent-crimson);
+  transition: width var(--nn-transition-base);
+}
+
+.nn-nav__link:hover {
+  color: var(--nn-text-primary);
+}
+
+.nn-nav__link:hover::after {
+  width: 100%;
+}
+
+.nn-nav__link--active {
+  color: var(--nn-accent-crimson-light);
+}
+
+.nn-nav__link--active::after {
+  width: 100%;
+}
+
+/* Mobile hamburger */
+.nn-nav__toggle {
+  display: none;
+  background: none;
+  border: none;
+  padding: var(--nn-space-2);
+  cursor: pointer;
+}
+
+.nn-nav__toggle-icon {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--nn-text-primary);
+  position: relative;
+}
+
+.nn-nav__toggle-icon::before,
+.nn-nav__toggle-icon::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 2px;
+  background: var(--nn-text-primary);
+  left: 0;
+  transition: transform var(--nn-transition-fast);
+}
+
+.nn-nav__toggle-icon::before {
+  top: -7px;
+}
+
+.nn-nav__toggle-icon::after {
+  top: 7px;
+}
+
+/* ============================================
+   MAIN CONTAINER
+   ============================================ */
+
+.nn-container {
+  max-width: var(--nn-container-max);
+  margin: 0 auto;
+  padding: calc(var(--nn-nav-height) + var(--nn-space-12)) var(--nn-gutter) var(--nn-space-16);
+  display: grid;
+  grid-template-columns: 1fr var(--nn-sidebar-width);
+  gap: var(--nn-space-12);
+  align-items: start;
+}
+
+/* ============================================
+   ARTICLE COLUMN
+   ============================================ */
+
+.nn-article {
+  max-width: var(--nn-article-width);
+  width: 100%;
+}
+
+.nn-article__header {
+  margin-bottom: var(--nn-space-12);
+  padding-bottom: var(--nn-space-8);
+  border-bottom: 1px solid var(--nn-border);
+}
+
+.nn-article__kicker {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  color: var(--nn-accent-crimson);
+  margin-bottom: var(--nn-space-4);
+}
+
+.nn-article__headline {
+  font-size: clamp(var(--nn-text-3xl), 5vw, var(--nn-text-5xl));
+  font-weight: 700;
+  line-height: var(--nn-leading-tight);
+  margin-bottom: var(--nn-space-6);
+}
+
+.nn-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nn-space-4);
+  align-items: center;
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-muted);
+}
+
+.nn-article__byline {
+  color: var(--nn-text-secondary);
+}
+
+.nn-article__byline a {
+  color: var(--nn-accent-crimson-light);
+}
+
+.nn-article__guest-reporter {
+  font-style: italic;
+  margin-left: 0.25em;
+}
+
+.nn-article__date {
+  color: var(--nn-text-muted);
+}
+
+.nn-article__divider {
+  color: var(--nn-border-light);
+}
+
+/* Section styling */
+.nn-section {
+  margin-bottom: var(--nn-space-16);
+}
+
+.nn-section__title {
+  font-size: var(--nn-text-2xl);
+  margin-bottom: var(--nn-space-6);
+  padding-bottom: var(--nn-space-3);
+  border-bottom: 2px solid var(--nn-accent-crimson);
+  display: inline-block;
+}
+
+/* ============================================
+   SIDEBAR COLUMN
+   ============================================ */
+
+.nn-sidebar {
+  position: sticky;
+  top: calc(var(--nn-nav-height) + var(--nn-space-8));
+  max-height: calc(100vh - var(--nn-nav-height) - var(--nn-space-16));
+  overflow-y: auto;
+  padding-right: var(--nn-space-2);
+}
+
+/* Custom scrollbar for sidebar */
+.nn-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.nn-sidebar::-webkit-scrollbar-thumb {
+  background: var(--nn-border);
+  border-radius: 2px;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.nn-footer {
+  background: var(--nn-bg-elevated);
+  border-top: 1px solid var(--nn-border);
+  padding: var(--nn-space-10) var(--nn-gutter);
+  margin-top: var(--nn-space-20);
+}
+
+.nn-footer__inner {
+  max-width: var(--nn-container-max);
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nn-space-6);
+}
+
+.nn-footer__brand {
+  font-family: var(--nn-font-headline);
+  font-size: var(--nn-text-lg);
+  color: var(--nn-text-secondary);
+}
+
+.nn-footer__brand span {
+  color: var(--nn-accent-crimson);
+}
+
+.nn-footer__links {
+  display: flex;
+  gap: var(--nn-space-6);
+  list-style: none;
+}
+
+.nn-footer__link {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-wide);
+  color: var(--nn-text-muted);
+  text-decoration: none;
+  transition: color var(--nn-transition-fast);
+}
+
+.nn-footer__link:hover {
+  color: var(--nn-text-secondary);
+}
+
+.nn-footer__copyright {
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-muted);
+  width: 100%;
+  text-align: center;
+  margin-top: var(--nn-space-6);
+  padding-top: var(--nn-space-6);
+  border-top: 1px solid var(--nn-border);
+}
+
+/* ============================================
+   MOBILE LAYOUT
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .nn-container {
+    grid-template-columns: 1fr;
+    gap: var(--nn-space-8);
+  }
+
+  .nn-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .nn-article {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .nn-nav__links {
+    display: none;
+    position: absolute;
+    top: var(--nn-nav-height);
+    left: 0;
+    right: 0;
+    background: var(--nn-bg-overlay);
+    backdrop-filter: blur(10px);
+    flex-direction: column;
+    padding: var(--nn-space-4) var(--nn-gutter);
+    border-bottom: 1px solid var(--nn-border);
+  }
+
+  .nn-nav__links--open {
+    display: flex;
+  }
+
+  .nn-nav__toggle {
+    display: block;
+  }
+
+  .nn-footer__inner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .nn-footer__links {
+    justify-content: center;
+  }
+}
+
+/* ============================================
+   READING PROGRESS BAR (Mobile Top)
+   ============================================ */
+
+.nn-progress {
+  position: fixed;
+  top: var(--nn-nav-height);
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--nn-bg-elevated);
+  z-index: var(--nn-z-sticky);
+}
+
+.nn-progress__bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--nn-accent-crimson), var(--nn-accent-amber));
+  transition: width 100ms ease-out;
+}
+
+
+/**
+ * NovaNews Sidebar Components
+ *
+ * Case file box, financial tracker, and reading progress for sticky sidebar.
+ */
+
+/* ============================================
+   SIDEBAR BOX (Base)
+   ============================================ */
+
+.sidebar-box {
+  background: var(--nn-bg-elevated);
+  border: 1px solid var(--nn-border);
+  border-radius: var(--nn-radius-lg);
+  padding: var(--nn-space-5);
+  margin-bottom: var(--nn-space-6);
+}
+
+.sidebar-box__title {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  color: var(--nn-text-muted);
+  margin-bottom: var(--nn-space-4);
+  padding-bottom: var(--nn-space-3);
+  border-bottom: 1px solid var(--nn-border);
+  display: flex;
+  align-items: center;
+  gap: var(--nn-space-2);
+}
+
+.sidebar-box__title::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--nn-accent-crimson);
+  border-radius: 2px;
+}
+
+/* ============================================
+   CASE FILE BOX
+   Session metadata display
+   ============================================ */
+
+.case-file {
+  /* Uses sidebar-box base */
+}
+
+.case-file__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--nn-space-2) 0;
+  border-bottom: 1px dotted var(--nn-border);
+}
+
+.case-file__item:last-child {
+  border-bottom: none;
+}
+
+.case-file__label {
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-muted);
+}
+
+.case-file__value {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-secondary);
+  text-align: right;
+}
+
+.case-file__value--highlight {
+  color: var(--nn-accent-crimson-light);
+}
+
+.case-file__accusation {
+  margin-top: var(--nn-space-4);
+  padding-top: var(--nn-space-4);
+  border-top: 1px solid var(--nn-border);
+}
+
+.case-file__accusation-label {
+  font-size: var(--nn-text-xs);
+  color: var(--nn-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--nn-tracking-wide);
+  margin-bottom: var(--nn-space-2);
+}
+
+.case-file__accusation-names {
+  font-family: var(--nn-font-headline);
+  font-size: var(--nn-text-lg);
+  color: var(--nn-accent-crimson-light);
+  font-weight: 600;
+}
+
+/* ============================================
+   FINANCIAL TRACKER
+   Black Market shell account visualization
+   ============================================ */
+
+.financial-tracker {
+  /* Uses sidebar-box base */
+}
+
+.financial-tracker__accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nn-space-3);
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--nn-space-3);
+  align-items: center;
+}
+
+.account-row__name {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-row__bar-container {
+  flex: 1;
+  height: 6px;
+  background: var(--nn-bg-surface);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: var(--nn-space-1);
+  grid-column: 1 / -1;
+}
+
+.account-row__bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--nn-accent-crimson), var(--nn-accent-amber));
+  border-radius: 3px;
+  transition: width var(--nn-transition-slow);
+}
+
+.account-row__amount {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-accent-amber);
+  font-weight: 500;
+  text-align: right;
+}
+
+.financial-tracker__divider {
+  height: 1px;
+  background: var(--nn-border);
+  margin: var(--nn-space-4) 0;
+}
+
+.financial-tracker__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.financial-tracker__total-label {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  letter-spacing: var(--nn-tracking-wide);
+  text-transform: uppercase;
+  color: var(--nn-text-muted);
+}
+
+.financial-tracker__total-amount {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xl);
+  font-weight: 700;
+  color: var(--nn-accent-amber);
+  text-shadow: var(--nn-shadow-glow-amber);
+}
+
+/* ============================================
+   READING PROGRESS (Sidebar Version)
+   ============================================ */
+
+.reading-progress {
+  /* Uses sidebar-box base */
+}
+
+.reading-progress__bar-container {
+  height: 8px;
+  background: var(--nn-bg-surface);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: var(--nn-space-3);
+}
+
+.reading-progress__bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--nn-accent-crimson), var(--nn-accent-amber));
+  border-radius: 4px;
+  transition: width 100ms ease-out;
+}
+
+.reading-progress__text {
+  font-family: var(--nn-font-mono);
+  font-size: var(--nn-text-xs);
+  color: var(--nn-text-muted);
+  text-align: center;
+}
+
+/* ============================================
+   SECTION NAV (Optional)
+   Jump links to article sections
+   ============================================ */
+
+.section-nav {
+  /* Uses sidebar-box base */
+}
+
+.section-nav__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nn-space-1);
+}
+
+.section-nav__link {
+  display: block;
+  padding: var(--nn-space-2) var(--nn-space-3);
+  font-size: var(--nn-text-sm);
+  color: var(--nn-text-muted);
+  text-decoration: none;
+  border-radius: var(--nn-radius-sm);
+  transition: all var(--nn-transition-fast);
+  position: relative;
+}
+
+.section-nav__link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 0;
+  background: var(--nn-accent-crimson);
+  transition: height var(--nn-transition-fast);
+}
+
+.section-nav__link:hover {
+  color: var(--nn-text-secondary);
+  background: var(--nn-bg-surface);
+}
+
+.section-nav__link--active {
+  color: var(--nn-text-primary);
+  background: var(--nn-bg-surface);
+}
+
+.section-nav__link--active::before {
+  height: 60%;
+}
+
+/* ============================================
+   EVIDENCE CARD MINI (Sidebar)
+   Compact evidence summary for sidebar display
+   ============================================ */
+
+.evidence-card-mini {
+  background: var(--nn-bg-surface);
+  border: 1px solid var(--nn-border);
+  border-left: 3px solid var(--nn-accent-crimson);
+  border-radius: var(--nn-radius-sm);
+  padding: var(--nn-space-3);
+  margin-bottom: var(--nn-space-3);
+  transition: border-color var(--nn-transition-fast);
+}
+
+.evidence-card-mini:last-child {
+  margin-bottom: 0;
+}
+
+.evidence-card-mini:hover {
+  border-left-color: var(--nn-accent-crimson-light);
+}
+
+.evidence-card-mini__header {
+  display: flex;
+  align-items: center;
+  gap: var(--nn-space-2);
+  margin-bottom: var(--nn-space-2);
+}
+
+.evidence-card-mini__badge {
+  font-family: var(--nn-font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--nn-tracking-widest);
+  text-transform: uppercase;
+  padding: var(--nn-space-1) var(--nn-space-2);
+  border-radius: var(--nn-radius-sm);
+  background: var(--nn-bg-elevated);
+  color: var(--nn-text-muted);
+}
+
+/* Significance modifiers */
+.evidence-card-mini.evidence-card--critical .evidence-card-mini__badge {
+  background: var(--nn-accent-crimson-glow);
+  color: var(--nn-accent-crimson-light);
+}
+
+.evidence-card-mini.evidence-card--supporting .evidence-card-mini__badge {
+  background: var(--nn-accent-amber-glow);
+  color: var(--nn-accent-amber);
+}
+
+.evidence-card-mini.evidence-card--contextual .evidence-card-mini__badge {
+  background: var(--nn-bg-elevated);
+  color: var(--nn-text-muted);
+}
+
+.evidence-card-mini__headline {
+  font-family: var(--nn-font-headline);
+  font-size: var(--nn-text-sm);
+  font-weight: 600;
+  color: var(--nn-text-primary);
+  line-height: var(--nn-leading-snug);
+  margin-bottom: var(--nn-space-2);
+}
+
+.evidence-card-mini__summary {
+  font-size: var(--nn-text-xs);
+  color: var(--nn-text-muted);
+  line-height: var(--nn-leading-normal);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================
+   MOBILE: INLINE FINANCIAL TRACKER
+   Shown after FOLLOW THE MONEY section
+   ============================================ */
+
+.financial-tracker--inline {
+  display: none;
+  margin: var(--nn-space-8) 0;
+}
+
+@media (max-width: 1024px) {
+  .nn-sidebar .financial-tracker,
+  .nn-sidebar .reading-progress,
+  .nn-sidebar .section-nav {
+    display: none;
+  }
+
+  .financial-tracker--inline {
+    display: block;
+  }
+
+  .case-file {
+    display: block;
+  }
+}
+
+
+/**
+ * NovaNews Design Tokens
+ *
+ * Central source of truth for colors, typography, spacing, and breakpoints.
+ * Update these values to theme the entire publication.
+ */
+
+:root {
+  /* ============================================
+     COLOR PALETTE - Noir Cyberpunk
+     ============================================ */
+
+  /* Backgrounds - Dark to light */
+  --nn-bg-deep: #0a0908;
+  --nn-bg-elevated: #141210;
+  --nn-bg-surface: #1c1915;
+  --nn-bg-overlay: rgba(10, 9, 8, 0.95);
+
+  /* Text hierarchy */
+  --nn-text-primary: #f5f1eb;
+  --nn-text-secondary: #a8a29e;
+  --nn-text-muted: #6b6560;
+  --nn-text-inverse: #0a0908;
+
+  /* Accent colors */
+  --nn-accent-crimson: #9b1b30;
+  --nn-accent-crimson-light: #c42a45;
+  --nn-accent-crimson-glow: rgba(155, 27, 48, 0.3);
+  --nn-accent-amber: #c9a227;
+  --nn-accent-amber-light: #e0b82e;
+  --nn-accent-amber-glow: rgba(201, 162, 39, 0.2);
+  --nn-accent-cyan: #3dd9d6;
+
+  /* Borders and dividers */
+  --nn-border: #2a2520;
+  --nn-border-light: #3a3530;
+
+  /* ============================================
+     TYPOGRAPHY
+     ============================================ */
+
+  --nn-font-headline: 'Zilla Slab', serif;
+  --nn-font-body: 'Source Serif Pro', Georgia, serif;
+  --nn-font-mono: 'JetBrains Mono', monospace;
+
+  /* Type scale */
+  --nn-text-xs: 0.75rem;    /* 12px */
+  --nn-text-sm: 0.875rem;   /* 14px */
+  --nn-text-base: 1rem;     /* 16px */
+  --nn-text-lg: 1.125rem;   /* 18px */
+  --nn-text-xl: 1.25rem;    /* 20px */
+  --nn-text-2xl: 1.5rem;    /* 24px */
+  --nn-text-3xl: 2rem;      /* 32px */
+  --nn-text-4xl: 2.5rem;    /* 40px */
+  --nn-text-5xl: 3rem;      /* 48px */
+
+  /* Line heights */
+  --nn-leading-tight: 1.1;
+  --nn-leading-snug: 1.3;
+  --nn-leading-normal: 1.5;
+  --nn-leading-relaxed: 1.7;
+
+  /* Letter spacing */
+  --nn-tracking-tight: -0.02em;
+  --nn-tracking-normal: 0;
+  --nn-tracking-wide: 0.05em;
+  --nn-tracking-wider: 0.1em;
+  --nn-tracking-widest: 0.2em;
+
+  /* ============================================
+     SPACING
+     ============================================ */
+
+  --nn-space-1: 0.25rem;    /* 4px */
+  --nn-space-2: 0.5rem;     /* 8px */
+  --nn-space-3: 0.75rem;    /* 12px */
+  --nn-space-4: 1rem;       /* 16px */
+  --nn-space-5: 1.25rem;    /* 20px */
+  --nn-space-6: 1.5rem;     /* 24px */
+  --nn-space-8: 2rem;       /* 32px */
+  --nn-space-10: 2.5rem;    /* 40px */
+  --nn-space-12: 3rem;      /* 48px */
+  --nn-space-16: 4rem;      /* 64px */
+  --nn-space-20: 5rem;      /* 80px */
+
+  /* ============================================
+     LAYOUT
+     ============================================ */
+
+  --nn-article-width: 720px;
+  --nn-sidebar-width: 300px;
+  --nn-nav-height: 60px;
+  --nn-container-max: 1200px;
+  --nn-gutter: clamp(1rem, 4vw, 2rem);
+
+  /* ============================================
+     BREAKPOINTS (for reference in JS)
+     ============================================ */
+
+  --nn-bp-sm: 640px;
+  --nn-bp-md: 768px;
+  --nn-bp-lg: 1024px;
+  --nn-bp-xl: 1280px;
+
+  /* ============================================
+     EFFECTS
+     ============================================ */
+
+  /* Shadows */
+  --nn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --nn-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --nn-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --nn-shadow-glow-crimson: 0 0 20px var(--nn-accent-crimson-glow);
+  --nn-shadow-glow-amber: 0 0 20px var(--nn-accent-amber-glow);
+
+  /* Transitions */
+  --nn-transition-fast: 150ms ease;
+  --nn-transition-base: 250ms ease;
+  --nn-transition-slow: 400ms ease;
+
+  /* Border radius */
+  --nn-radius-sm: 2px;
+  --nn-radius-md: 4px;
+  --nn-radius-lg: 8px;
+
+  /* Z-index scale */
+  --nn-z-base: 1;
+  --nn-z-dropdown: 100;
+  --nn-z-sticky: 200;
+  --nn-z-nav: 300;
+  --nn-z-modal: 400;
+  --nn-z-overlay: 500;
+  --nn-z-grain: 1000;
+}
+
+/* Dark mode is default, but we can add light mode later */
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Could override for light mode if needed */
+  }
+}
+
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMWN885FWB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZMWN885FWB');
+  </script>
+</head>
+<body>
+  <div class="nn-progress" aria-hidden="true">
+    <div class="nn-progress__bar"></div>
+  </div>
+
+  <nav class="nn-nav" role="navigation" aria-label="Main navigation">
+    <span class="nn-nav__brand">Nova<span>News</span></span>
+  
+    <button class="nn-nav__toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span class="nn-nav__toggle-icon"></span>
+    </button>
+  
+    <ul class="nn-nav__links">
+      <li><span class="nn-nav__link nn-nav__link--active">Investigations</span></li>
+      <li><span class="nn-nav__link">About</span></li>
+      <li><span class="nn-nav__link">Subscribe</span></li>
+    </ul>
+  </nav>
+
+  <div class="nn-container">
+
+    <article class="nn-article" role="main">
+
+      <header class="nn-article__header">
+        <div class="nn-article__kicker">NovaNews Investigates</div>
+      
+        <h1 class="nn-article__headline">The VC and the Ex-Wife. The Story Behind the Story of Marcus Blackwood&#x27;s Death.</h1>
+      
+        <p class="nn-article__deck">Seven of the nine people in Marcus Blackwood&#x27;s warehouse voted to hand over his investor, Vic Kingsley, to the police. By evening, the woman Vic accused, Sarah Blackwood, is rumored to be in line to run NeurAI, and control the technology that took their memories last night.</p>
+      
+        <div class="nn-article__meta">
+          <span class="nn-article__byline">
+            Cassandra Nova | NovaNews | Senior Investigative Correspondent
+          </span>
+          <span class="nn-article__guest-reporter">
+            || Ashe Motoko | Contributing Reporter
+          </span>
+          <span class="nn-article__divider">·</span>
+      
+          <time class="nn-article__date" datetime="2027-02-22">
+            February 22, 2027
+          </time>
+      
+          <span class="nn-article__divider">·</span>
+      
+          <span class="nn-article__id">Article NNA-112926-26</span>
+        </div>
+      </header>
+
+      <figure class="article-photo article-photo--hero">
+        <img
+          src="sessionphotos/112926/aln1129 (5 of 9).jpg"
+          alt="Sam Thorne, Morgan Reed, Vic Kingsley and Sarah Blackwood huddle over documents. By the end of the morning, three of them had voted to name the fourth to the police."
+          class="article-photo__image"
+        >
+        <figcaption class="article-photo__caption">Sam Thorne, Morgan Reed, Vic Kingsley and Sarah Blackwood huddle over documents. By the end of the morning, three of them had voted to name the fourth to the police.</figcaption>
+      </figure>
+
+      <section class="nn-section nn-section--narrative" id="lede">
+
+        <p>In the moments before the police arrived at that warehouse someone said: “I think it&#x27;s Vic.” Blake Manley, NeurAI&#x27;s operations manager, who needed a story for the police before they arrived, took it up: “I&#x27;m hearing Vic.”</p>
+
+        <p>Vic Kingsley, whose fund had seeded NeurAI, tried to shift the blame. First he named Marcus&#x27;s wife, Sarah Blackwood: “She got cheated on and she&#x27;s broke.” Asked to defend himself, he said: “I don&#x27;t know. I didn&#x27;t even think you guys were thinking of me, that&#x27;s fucked up.” After the first vote, he turned on Remi Whitman. None of it moved anyone. In both rounds, only two votes went to anyone but Vic, his own and Alex Reeves&#x27;s: to Sarah the first time, to Remi the second. The other seven stayed where they were. “We go back to the power broker, Vic,” Blake said. “That is seven votes for Vic still.” The statement the nine gave the police names Vic Kingsley and no one else.</p>
+
+        <p>The question remains: Why did that room want to accuse Vic Kingsley? Marcus Blackwood left behind a company built to capture and store human memories, and the company now needed new leadership. The question is: what what were the negotiations the resulted in Vic&#x27;s accusation? And who&#x27;s controls NeurAI now that Vic and Marcus are out of the picture?</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (9 of 9).jpg"
+    alt="Mel Nilsson, Remi Whitman, Vic Kingsley and Ashe Motoko during the final deliberations, which ended seven votes to two."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Mel Nilsson, Remi Whitman, Vic Kingsley and Ashe Motoko during the final deliberations, which ended seven votes to two.</figcaption>
+</figure>
+
+      </section>
+      <section class="nn-section nn-section--narrative" id="theStory">
+        <h2 class="nn-section__title">Vic&#x27;s Plan for NeurAI</h2>
+
+        <p>The case against Vic started with his own memory, made public at 6:37:</p>
+
+        <aside class="evidence-card evidence-card--critical" data-token="vic002">
+  <div class="evidence-card__label">Vic&#x27;s memory: Alex in, Marcus out</div>
+  <div class="evidence-card__content">
+    You steel yourself before you head to the bar for your meeting. This is not going to be a fun party. But you are going to rip off the band-aid, spill the beans, AND kill two birds with one stone. ALEX is in, MARCUS is out. No more C &amp; D. No more potential criminal conspiracy charges. You’ve just got to do this, quiet like and ASAP, so that NeurAI remains a viable investment.
+  </div>
+  <div class="evidence-card__meta">
+    <span class="evidence-card__owner">Vic Kingsley</span>
+  </div>
+</aside>
+
+        <p>Ashe Motoko, who shares this byline, brought in a second piece of the plan at 7:15. It is the bartender Jamie ‘Volt’ Woods&#x27;s memory of “the dude who punched MARCUS”, Alex, panicking outside the party with “that VC”, and of the one sentence the wind carried: “He’s out. You’re in. Trust me. It’s done.” A third memory, Alex&#x27;s, made public at 7:27, shows what Vic learned about the NeurAI tech he was investing in later that night. Alex showed him NeurAI&#x27;s specs: “Their $30 million dollar investment? It bought them a sham.”</p>
+
+        <p>Midway through the morning, Blake gathered everyone and put it to Vic directly: “It seems you were planning to replace Marcus.” Vic didn&#x27;t argue: “Yeah, yeah.” Blake also supplied a motive. It might be “somewhat convenient for him to go away from a legal perspective.”</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (6 of 9).jpg"
+    alt="Sarah Blackwood, Sam Thorne and Alex Reeves review the memories made public on the screen. Vic&#x27;s plan would have put Alex in Marcus&#x27;s place."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Sarah Blackwood, Sam Thorne and Alex Reeves review the memories made public on the screen. Vic&#x27;s plan would have put Alex in Marcus&#x27;s place.</figcaption>
+</figure>
+
+        <p>Remi Whitman turned the plan into a charge. She had her own reasons to want Marcus gone. Before the party she wrote to Alex: “Maybe we can do some digging together and take that asshole down…” At 6:29 this morning, I&#x27;m told, she called out for Alex and the two had an intense discussion. After the first vote went against Vic, she said it to his face:</p>
+
+        <blockquote class="inline-quote">
+  <p><em>"You wanted Marcus gone because you knew about fraudulent stuff. And you wanted Alex to replace him."</em></p>
+  <cite>Remi Whitman</cite>
+</blockquote>
+
+        <p>“I just wanted to replace him,” Vic said.  Then Vic turned on his accuser: “I was in emails with Remi the entire time as well.” Remi answered simply: “Wasn&#x27;t me.”</p>
+
+        <p>Vic wasn&#x27;t making up the contact. Remi&#x27;s memory of last night, made public at 7:15, has her texting him from across the room: “Have NeurAI IP theft proof. Oracle Ledger code. Shall we chat?” Vic read it, found her in the crowd and nodded. Last night she courted both men against Marcus. This morning she turned Vic&#x27;s plan for Alex into the case against Vic. When Blake asked, “Should we take a vote on Remi?”, Alex answered: “I think Sarah&#x27;s cool. I like Remi for votes.” In the final count, Remi drew exactly two hands, Alex&#x27;s and Vic&#x27;s.</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (8 of 9).jpg"
+    alt="Remi Whitman documents the search as Vic Kingsley and Sarah Blackwood investigate the mysterious golden lines on the walls. In the final deliberation, Vic pointed at both women."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Remi Whitman documents the search as Vic Kingsley and Sarah Blackwood investigate the mysterious golden lines on the walls. In the final deliberation, Vic pointed at both women.</figcaption>
+</figure>
+
+      </section>
+      <section class="nn-section nn-section--narrative" id="thePlayers">
+        <h2 class="nn-section__title">Remi, Morgan and Sarah&#x27;s Friends</h2>
+
+        <p>What Remi wanted from Vic was his money. His fund had backed her company, AI Bio Comp, alongside NeurAI, and in January she wrote to him about her next round: “I know you&#x27;ve promised $20 Million to Marcus at NeurAI, but I&#x27;m pretty sure his codebase is at least a year outdated and ours is far superior.” Her memory from last night, made public at 7:05, gives the hope behind it: “Maybe now Vic will stop prioritizing NeurAI and give you the time of day.”</p>
+
+        <p>Near the end of the morning, at 7:10, four memories were sold in a single minute into an account named Remi: $75,000, $30,000, $150,000 and $375,000, or $630,000 in all. I don&#x27;t know who sold them or what they held, and the name on the account doesn&#x27;t tell me. But I do wonder who wanted $630,000 sitting under Remi&#x27;s name, in full view, just before the room voted. Almost as if the point was to turn the room against her. And while it did not move the room to vote for Remi, it did move the suspicion off of Sarah and onto Remi by the time the room took a final vote.</p>
+
+        <p>Vic had counted on Morgan Reed. Vic&#x27;s memory, made public at 6:59, begins: “A chat with MORGAN. You both have deep concerns about MARCUS.” Morgan had also gone after Marcus on his own. His memory, up at 6:33, has him on a hammock demanding that Marcus go public about the insider trading or watch the evidence go to a senator. Marcus answered with “a generous bribe.” When Blake raised the threat this morning, Morgan offered the bribe as his defense: “But he paid me off.” Blake: “But he paid you off, so you couldn&#x27;t have killed him. I see.”</p>
+
+        <p>Another of Morgan&#x27;s memories, made public at 6:48, shows how long he stayed bought. A little over an hour later, “TAYLOR turns on their recorder and you begin to spill the worst things you have on MARCUS.” Nobody put Morgan&#x27;s name to a vote. In the first round, Blake noted where his hand went: “Vic thought Morgan was on his side.” When all was said and done, Morgan was one of the seven voting to accuse Vic for Marcus&#x27;s death.</p>
+
+        <p>Morgan has traded to keep his name out of trouble before. His memory, made public at 6:44, records a deal with Riley Torres: “You tell RILEY how to trace the money, in exchange for keeping your name out of their accusations.” Riley&#x27;s memory of the same deal says whom the money trail was for: “help you track the money down for SARAH.” At 7:17 this morning, I&#x27;m told, Morgan was talking to Sarah: “Expose it. He&#x27;s right there.” Nobody has told me what he wanted exposed, who “he” was, or what else passed between them.</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (4 of 9).jpg"
+    alt="Sarah Blackwood and Morgan Reed investigate Jamie&#x27;s bar safe."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Sarah Blackwood and Morgan Reed investigate Jamie&#x27;s bar safe.</figcaption>
+</figure>
+
+        <p>Sarah&#x27;s surest support came from her old circle of friends. She, Mel Nilsson and Sam Thorne were seen working together and talking privately all morning. When Blake asked the room for theories, Sam answered with more memories: “Make it known.&quot; Sam said. Blake read each new one aloud as it went up. At 6:45, the room heard this one of Sarah&#x27;s:</p>
+
+        <aside class="evidence-card evidence-card--supporting" data-token="sar004">
+  <div class="evidence-card__label">Sarah&#x27;s memory: finding Jess in the bathroom</div>
+  <div class="evidence-card__content">
+    You find JESS in the bathroom, crying, and suddenly put it together. You squeak out between unexpected tears: “MARCUS’s baby is yours?” She’s sobbing so hard now that she can’t even speak, so she nods. You thought you’d be outraged, but seeing her here in front of you, you just feel resigned. You say: “You can have him. But that baby deserves better. We both do.”
+  </div>
+  <div class="evidence-card__meta">
+    <span class="evidence-card__owner">Sarah Blackwood</span>
+  </div>
+</aside>
+
+        <p>Jess Kane, I&#x27;m told, was surprised to find out about her own affair with Marcus when it surfaced during that gathering. By the final deliberation, Sarah was calling her a friend. When Vic pointed at Sarah, she answered him with names:</p>
+
+        <blockquote class="inline-quote">
+  <p><em>"But I do have a support system, because me and Jess are good friends now. And then Sam and Mel."</em></p>
+  <cite>Sarah Blackwood</cite>
+</blockquote>
+
+        <p>Blake asked, “So are you saying your support system helped you kill Marcus?” Sarah: “They&#x27;re helping me prove that I&#x27;m not a part of this.” Blake summed up where that left her: “Mel and Sam got your back. They&#x27;re clearly not going to vote for you if this comes down to a vote.” They didn&#x27;t. Sarah drew two votes in the first round, Vic&#x27;s and Alex&#x27;s, and none in the last.</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (2 of 9).jpg"
+    alt="Sam Thorne investigates the mystery of his old party posters while Sarah Blackwood and Mel Nilsson have a private conversation."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Sam Thorne investigates the mystery of his old party posters while Sarah Blackwood and Mel Nilsson have a private conversation.</figcaption>
+</figure>
+
+      </section>
+      <section class="nn-section nn-section--evidence" id="followTheMoney">
+        <h2 class="nn-section__title">Who Controls NeurAI Now</h2>
+
+        <p>Blake had asked for theories “since in about 45 minutes I&#x27;m going to need a story to tell the cops.” What came back was memories: “Instead of theories, I&#x27;m just getting exposures of more and more stuff.” Nearly everything on the Evidence Board pointed at Marcus. Taylor Chase&#x27;s memory of Morgan&#x27;s confession, made public at 6:59, reads like a charge sheet: “Hiding business income in shell companies, soliciting insider trading tips, performing dangerous experiments on unwitting test subjects, lying under oath…” Remi put up Quinn Sterling&#x27;s memory while the room was gathered: “This drug is dangerous.”</p>
+
+        <p>A dead man can&#x27;t answer for any of it. The statement gives the police a living one. Blake did ask Vic for “any other theories to suggest instead of yourself,” and did offer the room a vote on Remi. But before the final count, Blake gave the room a read of Vic&#x27;s answers: “Vic is just deflecting any direction he can.”</p>
+
+        <p>Some of last night will never reach the police at all. This morning, $5,850,000 was paid out to have memories erased. I suspect the money came from NeurAI&#x27;s board. If I&#x27;m right, it is possible the company was paying to decide part of what the police never hear while the room built its story. </p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (1 of 9).jpg"
+    alt="Ashe Motoko, who shares this byline, reviews evidence she found early in the investigation."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Ashe Motoko, who shares this byline, reviews evidence she found early in the investigation.</figcaption>
+</figure>
+
+        <p>With Marcus dead and Vic a prime suspect for his murder, NeurAI needs someone new to lead the company. Sarah stood to benefit from filling that gap. Mel&#x27;s memory, made public at 6:44, has Sarah describing “a nearly empty shared bank account and no job or independent income to speak of.” “Oh, so he took your money, Sarah,” Blake said. Mel had already written to her partners at Patchwork Law that she was taking Sarah&#x27;s divorce case, noting that “their assets are considerable.”</p>
+
+        <p>At the time of writing this article, NovaNews has been tipped off that Sarah Blackwood will be named the company’s interim CEO. Our sources suggest that they expect her to transition into the role permanently after Marcus’ murder investigation ‘blows over’.</p>
+
+        <p>Someone had already written the job description. Alex&#x27;s cease-and-desist to NeurAI&#x27;s board, sent by the Patchwork Law firm, demanded Marcus&#x27;s removal and set out what should follow: “A. Reeves is willing to assume the role of Chief Technology Officer immediately upon his ouster. The board of directors shall then select and instill a neutral party as the interim Chief Executive Officer.” I take that letter to be the “C &amp; D” Vic meant to make go away by putting Alex in. Mel works at the same firm. If the tip is right, the neutral party is her client: the woman who was divorcing Marcus. Yet it is unclear whether Alex will get what he wanted now that the woman he accused of murdering her own husband is in line for the top position in the company. </p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (7 of 9).jpg"
+    alt="Jess Kane investigates the mysterious hidden symbols. She led the effort to work them out."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Jess Kane investigates the mysterious hidden symbols. She led the effort to work them out.</figcaption>
+</figure>
+
+      </section>
+      <section class="nn-section nn-section--notes" id="whatsMissing">
+        <h2 class="nn-section__title">Last Night&#x27;s Experiment</h2>
+
+        <p>What Sarah would take charge of is more than a company. The first memory made public this morning, at 5:59, was Marcus&#x27;s:</p>
+
+        <aside class="evidence-card evidence-card--critical" data-token="mar004">
+  <div class="evidence-card__label">Marcus&#x27;s memory: the extractions worked</div>
+  <div class="evidence-card__content">
+    The extractions worked. The instructions were clear: &quot;Your memories are now in the tokens. Secure them. Combinations only you know. Protect them however you can.&quot; Simple. Now you just need these drugged zombies to LOCK them. &quot;SAM—take this token. Lock the—.&quot; They wander off mid-command. SARAH&#x27;s staring at a wall, tears streaming. This is chaos. You don’t think ANYONE has the right combinations anymore. Drugged people make terrible assistants.
+  </div>
+  <div class="evidence-card__meta">
+    <span class="evidence-card__owner">Marcus Blackwood</span>
+  </div>
+</aside>
+
+        <p>Nothing in it says whose instructions those were. It does say the extractions worked, and this morning bore that out: not one of the nine in that warehouse could remember the party. NeurAI&#x27;s AI model may well be the sham Alex took it for. He reckoned it “needs manual fixes for 90% of the inputs.” The memory extraction tech is a different matter.</p>
+
+        <p>The drug behind it was Sam&#x27;s work. The baggies of Psychotrophin in the warehouse hold formulations “that Sam created based on the compound synthesized by Quinn,” and Psychotrophin3B is the one used on Marcus&#x27;s guests last night. Sam&#x27;s diary admits he never asked what it was for: “I should have asked more questions. But when you pay someone an ungodly amount of money off the books, you buy yourself a certain degree of acquiesence.”</p>
+
+        <p>Jess had been a test subject before. Her memory, made public at 6:35, has her telling Nat Francisco about Marcus&#x27;s experiment: “You know about it because he tried it on you once.” Told about it this morning, Jess said, “I don&#x27;t remember that.” The man who makes the drug and a woman it was tried on before last night are two of the friends Sarah named. Nobody has said what becomes of the drug, the method, or the memories it took.</p>
+
+        <figure class="article-photo article-photo--inline">
+  <img
+    src="sessionphotos/112926/aln1129 (3 of 9).jpg"
+    alt="Sam Thorne and Sarah Blackwood review a recently unlocked memory token. Sam&#x27;s formulations include the drug used in last night&#x27;s extraction."
+    loading="lazy"
+    class="article-photo__image"
+  >
+  <figcaption class="article-photo__caption">Sam Thorne and Sarah Blackwood review a recently unlocked memory token. Sam&#x27;s formulations include the drug used in last night&#x27;s extraction.</figcaption>
+</figure>
+
+      </section>
+      <section class="nn-section nn-section--conclusion" id="closing">
+
+        <p>Here is what I believe the vote did. It ended Vic&#x27;s plans for NeurAI and moved control of the company to Sarah&#x27;s side of the room. Remi helped turned Vic&#x27;s plans to replace Marcus into the charge against him. Morgan, once his partner against Marcus, voted with the seven and was heard urging Sarah on. Sarah&#x27;s friends conferred all morning and held firm when Vic accused her of murder.</p>
+
+        <p>Now, the public gets a neatly wrapped story about a corrupt CEO and the investor accused of his death, and I believe the questions about NeurAI&#x27;s own practices will end there. NeurAI is still in control of Marcus&#x27;s technology, and that technology has now been tested on his guests. If the tip is right, Sarah will hold an extraction that works, with Sam, who makes its drug, beside her. Jess&#x27;s memory of that bathroom ends: “You&#x27;re not enemies. You&#x27;re both his victims.” One of them may soon run what he built.</p>
+
+        <p>And this journalist believes that whatever happened in that warehouse last night was put into motion well in advance. NeurAI&#x27;s one-pager invites investors to “Join us to transform the landscape of Memory Capture.” For those who stand to benefit, last night was a breakthrough for their experimental new technology. And after this morning&#x27;s events, NeurAI gets to wash their image clean under new leadership, having removed the corrupt CEO and investor from their ranks and replaced them with one of Marcus&#x27;s victims. Yet I think there&#x27;s more to this story than meets the eye. NovaNews will keep investigating what really happened in that warehouse last night, and what it all means for the privacy of our most intimate personal data, our own memories, going forward from here. </p>
+
+      </section>
+
+      <div class="sidebar-box financial-tracker financial-tracker--inline">
+        <div class="sidebar-box__title">Blake's Ledger</div>
+      
+        <div class="financial-tracker__accounts">
+          <div class="account-row">
+            <span class="account-row__name">One</span>
+            <span class="account-row__amount">$1,910,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Fx</span>
+            <span class="account-row__amount">$1,600,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 84%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Remi</span>
+            <span class="account-row__amount">$630,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 33%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Lean</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Bazooka joe</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Snorlax</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Tractor</span>
+            <span class="account-row__amount">$360,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 19%"></div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="financial-tracker__divider"></div>
+        <div class="financial-tracker__total">
+          <span class="financial-tracker__total-label">Total Buried</span>
+          <span class="financial-tracker__total-amount">$5,850,000</span>
+        </div>
+      </div>
+
+    </article>
+
+    <aside class="nn-sidebar" role="complementary">
+
+      <div class="sidebar-box financial-tracker">
+        <div class="sidebar-box__title">Blake's Ledger</div>
+      
+        <div class="financial-tracker__accounts">
+          <div class="account-row">
+            <span class="account-row__name">One</span>
+            <span class="account-row__amount">$1,910,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Fx</span>
+            <span class="account-row__amount">$1,600,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 84%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Remi</span>
+            <span class="account-row__amount">$630,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 33%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Lean</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Bazooka joe</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Snorlax</span>
+            <span class="account-row__amount">$450,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 24%"></div>
+            </div>
+          </div>
+          <div class="account-row">
+            <span class="account-row__name">Tractor</span>
+            <span class="account-row__amount">$360,000</span>
+            <div class="account-row__bar-container">
+              <div class="account-row__bar" style="width: 19%"></div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="financial-tracker__divider"></div>
+        <div class="financial-tracker__total">
+          <span class="financial-tracker__total-label">Total Buried</span>
+          <span class="financial-tracker__total-amount">$5,850,000</span>
+        </div>
+      </div>
+
+      <section class="sidebar-box evidence-summary">
+        <div class="sidebar-box__title">Key Evidence</div>
+        <div class="evidence-card-mini evidence-card--critical" data-token-id="vic002">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">critical</span>
+          </div>
+          <div class="evidence-card-mini__headline">Vic&#x27;s memory: Alex in, Marcus out</div>
+          <div class="evidence-card-mini__summary">Vic heads to a meeting: Alex in, Marcus out, “No more C &amp; D.”</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="jam003">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Jamie&#x27;s memory: “He’s out. You’re in.”</div>
+          <div class="evidence-card-mini__summary">Jamie overhears the man who punched Marcus and “that VC” panicking outside.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="mor002">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Morgan&#x27;s memory: a deal with Riley</div>
+          <div class="evidence-card-mini__summary">Morgan tells Riley how to trace the money to keep his own name out.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="sar004">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Sarah&#x27;s memory: finding Jess in the bathroom</div>
+          <div class="evidence-card-mini__summary">Sarah learns Jess is carrying Marcus&#x27;s baby and offers her solidarity.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="1dc2f33d-583f-8055-a920-d0587a4f0b3b">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Mel&#x27;s email: Sarah as a divorce client</div>
+          <div class="evidence-card-mini__summary">Mel tells her Patchwork Law partners she has taken on Sarah&#x27;s divorce case.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="18c2f33d-583f-8062-ae0f-e86eb60ea75f">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Alex&#x27;s cease-and-desist to NeurAI&#x27;s board</div>
+          <div class="evidence-card-mini__summary">Demands Marcus&#x27;s removal, Alex as CTO and a neutral interim CEO.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--critical" data-token-id="mar004">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">critical</span>
+          </div>
+          <div class="evidence-card-mini__headline">Marcus&#x27;s memory: the extractions worked</div>
+          <div class="evidence-card-mini__summary">Marcus tries to get drugged guests to lock away their extracted memories.</div>
+        </div>
+        <div class="evidence-card-mini evidence-card--supporting" data-token-id="18f2f33d-583f-8045-bc37-cab1f32cf97b">
+          <div class="evidence-card-mini__header">
+            <span class="evidence-card-mini__badge">supporting</span>
+          </div>
+          <div class="evidence-card-mini__headline">Baggies of Psychotrophin</div>
+          <div class="evidence-card-mini__summary">Sam&#x27;s formulations; Psychotrophin3B was used to extract the guests&#x27; memories.</div>
+        </div>
+      </section>
+
+      <nav class="sidebar-box section-nav" aria-label="Article sections">
+        <div class="sidebar-box__title">Sections</div>
+        <ul class="section-nav__list">
+          <li><a href="#theStory" class="section-nav__link">Vic&#x27;s Plan for NeurAI</a></li>
+          <li><a href="#thePlayers" class="section-nav__link">Remi, Morgan and Sarah&#x27;s Friends</a></li>
+          <li><a href="#followTheMoney" class="section-nav__link">Who Controls NeurAI Now</a></li>
+          <li><a href="#whatsMissing" class="section-nav__link">Last Night&#x27;s Experiment</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-box reading-progress">
+        <div class="sidebar-box__title">Reading Progress</div>
+        <div class="reading-progress__bar-container">
+          <div class="reading-progress__bar"></div>
+        </div>
+        <div class="reading-progress__text">0% complete</div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <footer class="nn-footer">
+    <div class="nn-footer__inner">
+      <div class="nn-footer__brand">Nova<span>News</span></div>
+      <ul class="nn-footer__links">
+        <li><span class="nn-footer__link">About</span></li>
+        <li><span class="nn-footer__link">Contact</span></li>
+        <li><span class="nn-footer__link">Privacy</span></li>
+        <li><span class="nn-footer__link">Subscribe</span></li>
+      </ul>
+      <p class="nn-footer__copyright">&copy; 2027 NovaNews. Independent tech accountability journalism.</p>
+    </div>
+  </footer>
+
+  <script>
+/**
+ * NovaNews Article Interactions
+ *
+ * Scroll-triggered animations, sticky sidebar management,
+ * reading progress tracking, and section navigation.
+ */
+
+(function() {
+  'use strict';
+
+  // ============================================
+  // CONFIGURATION
+  // ============================================
+
+  const CONFIG = {
+    // Scroll animation trigger threshold (0 = bottom of viewport, 1 = top)
+    animationThreshold: 0.15,
+    // Debounce delay for scroll events (ms)
+    scrollDebounce: 16,
+    // Progress bar update frequency (ms)
+    progressUpdateInterval: 50
+  };
+
+  // ============================================
+  // UTILITY FUNCTIONS
+  // ============================================
+
+  /**
+   * Debounce function calls
+   */
+  function debounce(fn, delay) {
+    let timeoutId;
+    return function(...args) {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
+
+  /**
+   * Check if element is in viewport
+   */
+  function isInViewport(element, threshold = 0) {
+    const rect = element.getBoundingClientRect();
+    const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+    const triggerPoint = windowHeight * (1 - threshold);
+    return rect.top <= triggerPoint && rect.bottom >= 0;
+  }
+
+  /**
+   * Get scroll percentage through article
+   */
+  function getScrollProgress() {
+    const article = document.querySelector('.nn-article');
+    if (!article) return 0;
+
+    const articleRect = article.getBoundingClientRect();
+    const articleTop = window.scrollY + articleRect.top;
+    const articleHeight = article.offsetHeight;
+    const windowHeight = window.innerHeight;
+    const scrollY = window.scrollY;
+
+    // Calculate progress from article start to article end
+    const scrollableDistance = articleHeight - windowHeight;
+    const scrolledDistance = scrollY - articleTop;
+    const progress = Math.max(0, Math.min(1, scrolledDistance / scrollableDistance));
+
+    return progress;
+  }
+
+  // ============================================
+  // SCROLL ANIMATIONS
+  // ============================================
+
+  const ScrollAnimations = {
+    elements: [],
+
+    init() {
+      // Find all animatable elements
+      this.elements = [
+        ...document.querySelectorAll('.evidence-card')
+      ];
+
+      // Initial check
+      this.checkVisibility();
+
+      // Listen for scroll
+      window.addEventListener('scroll', debounce(() => {
+        this.checkVisibility();
+      }, CONFIG.scrollDebounce), { passive: true });
+    },
+
+    checkVisibility() {
+      this.elements.forEach(el => {
+        if (isInViewport(el, CONFIG.animationThreshold)) {
+          el.classList.add('evidence-card--visible');
+        }
+      });
+    }
+  };
+
+  // ============================================
+  // READING PROGRESS
+  // ============================================
+
+  const ReadingProgress = {
+    progressBars: [],
+    lastProgress: 0,
+
+    init() {
+      // Find all progress bar elements
+      this.progressBars = [
+        document.querySelector('.nn-progress__bar'),
+        document.querySelector('.reading-progress__bar')
+      ].filter(Boolean);
+
+      this.progressText = document.querySelector('.reading-progress__text');
+
+      if (this.progressBars.length === 0) return;
+
+      // Update on scroll
+      window.addEventListener('scroll', debounce(() => {
+        this.update();
+      }, CONFIG.progressUpdateInterval), { passive: true });
+
+      // Initial update
+      this.update();
+    },
+
+    update() {
+      const progress = getScrollProgress();
+
+      // Only update if changed significantly
+      if (Math.abs(progress - this.lastProgress) < 0.005) return;
+      this.lastProgress = progress;
+
+      const percentage = Math.round(progress * 100);
+
+      this.progressBars.forEach(bar => {
+        bar.style.width = `${percentage}%`;
+      });
+
+      if (this.progressText) {
+        this.progressText.textContent = `${percentage}% complete`;
+      }
+    }
+  };
+
+  // ============================================
+  // SECTION NAVIGATION
+  // ============================================
+
+  const SectionNav = {
+    sections: [],
+    navLinks: [],
+    currentSection: null,
+
+    init() {
+      // Find sections with IDs
+      this.sections = [...document.querySelectorAll('.nn-section[id]')];
+      this.navLinks = [...document.querySelectorAll('.section-nav__link')];
+
+      if (this.sections.length === 0 || this.navLinks.length === 0) return;
+
+      // Listen for scroll
+      window.addEventListener('scroll', debounce(() => {
+        this.updateActiveSection();
+      }, CONFIG.scrollDebounce), { passive: true });
+
+      // Click handlers for smooth scrolling
+      this.navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').slice(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            const navHeight = document.querySelector('.nn-nav')?.offsetHeight || 60;
+            const targetPosition = target.offsetTop - navHeight - 20;
+            window.scrollTo({
+              top: targetPosition,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+
+      // Initial update
+      this.updateActiveSection();
+    },
+
+    updateActiveSection() {
+      const navHeight = document.querySelector('.nn-nav')?.offsetHeight || 60;
+      const scrollY = window.scrollY + navHeight + 100;
+
+      let newActiveSection = null;
+
+      // Find current section (last section that starts before current scroll)
+      for (const section of this.sections) {
+        if (section.offsetTop <= scrollY) {
+          newActiveSection = section.id;
+        }
+      }
+
+      if (newActiveSection !== this.currentSection) {
+        this.currentSection = newActiveSection;
+        this.updateNavLinks();
+      }
+    },
+
+    updateNavLinks() {
+      this.navLinks.forEach(link => {
+        const targetId = link.getAttribute('href').slice(1);
+        if (targetId === this.currentSection) {
+          link.classList.add('section-nav__link--active');
+        } else {
+          link.classList.remove('section-nav__link--active');
+        }
+      });
+    }
+  };
+
+  // ============================================
+  // MOBILE NAV TOGGLE
+  // ============================================
+
+  const MobileNav = {
+    init() {
+      const toggle = document.querySelector('.nn-nav__toggle');
+      const links = document.querySelector('.nn-nav__links');
+
+      if (!toggle || !links) return;
+
+      toggle.addEventListener('click', () => {
+        links.classList.toggle('nn-nav__links--open');
+        toggle.setAttribute(
+          'aria-expanded',
+          links.classList.contains('nn-nav__links--open')
+        );
+      });
+
+      // Close on click outside
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !links.contains(e.target)) {
+          links.classList.remove('nn-nav__links--open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Close on escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          links.classList.remove('nn-nav__links--open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  };
+
+  // ============================================
+  // SIDEBAR STICKY BEHAVIOR
+  // ============================================
+
+  const StickySidebar = {
+    sidebar: null,
+    footer: null,
+    isReleased: false,
+
+    init() {
+      this.sidebar = document.querySelector('.nn-sidebar');
+      this.footer = document.querySelector('.nn-footer');
+
+      if (!this.sidebar || !this.footer) return;
+
+      window.addEventListener('scroll', debounce(() => {
+        this.checkRelease();
+      }, CONFIG.scrollDebounce), { passive: true });
+    },
+
+    checkRelease() {
+      const footerRect = this.footer.getBoundingClientRect();
+      const sidebarRect = this.sidebar.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // If footer is about to overlap sidebar, release the sticky
+      if (footerRect.top < sidebarRect.bottom + 40) {
+        if (!this.isReleased) {
+          this.sidebar.style.position = 'absolute';
+          this.sidebar.style.top = `${window.scrollY + sidebarRect.top - this.sidebar.offsetParent.offsetTop}px`;
+          this.isReleased = true;
+        }
+      } else {
+        if (this.isReleased) {
+          this.sidebar.style.position = '';
+          this.sidebar.style.top = '';
+          this.isReleased = false;
+        }
+      }
+    }
+  };
+
+  // ============================================
+  // FINANCIAL TRACKER ANIMATION
+  // ============================================
+
+  const FinancialTracker = {
+    animated: false,
+
+    init() {
+      const tracker = document.querySelector('.financial-tracker');
+      if (!tracker) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !this.animated) {
+            this.animateBars();
+            this.animated = true;
+          }
+        });
+      }, { threshold: 0.3 });
+
+      observer.observe(tracker);
+    },
+
+    animateBars() {
+      const bars = document.querySelectorAll('.account-row__bar');
+      bars.forEach((bar, index) => {
+        const targetWidth = bar.dataset.width || bar.style.width;
+        bar.style.width = '0%';
+
+        setTimeout(() => {
+          bar.style.width = targetWidth;
+        }, index * 100);
+      });
+    }
+  };
+
+  // ============================================
+  // INITIALIZE ALL MODULES
+  // ============================================
+
+  function init() {
+    ScrollAnimations.init();
+    ReadingProgress.init();
+    SectionNav.init();
+    MobileNav.init();
+    StickySidebar.init();
+    FinancialTracker.init();
+  }
+
+  // Run on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+
+  </script>
+</body>
+</html>
