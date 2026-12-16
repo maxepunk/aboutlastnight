@@ -516,3 +516,47 @@ The standalone skill's copies, the project vocabulary (`CONTEXT.md`), the archit
 - **Nothing tells you when a line you wrote earlier no longer fits a later note.** On 121126 your edited question stayed after your note had moved past it. Changes 16, 26 and 27 lessen the damage. Telling you needs code.
 - **The weave writer can ask you about only three things:** a player with nothing in the notes, a missing pronoun, or a figure that looks wrong. It couldn't ask what Sarah meant by "I was supposed to collude with Blake." You limited the questions on purpose, so I'm only noting it.
 - **Empty phrasing in the article itself.** Change 12 goes after phrases that start in the pitch. It won't stop ones the article writer comes up with.
+
+---
+
+# After the review
+
+An independent review found six places where the approved text pulled against itself. The director approved each fix, and added that Nova can also report people who were seen burying a memory, and, when the time is known, can set it beside the ledger to infer which account was paid.
+
+**Where Nova was: outside the warehouse**
+
+- Now: Nova names the person a tip came from only when the director's notes say who it was.
+- New: Nova names the person a tip came from only when the evidence log or the director's notes say who it was.
+
+**The limits: Who made a memory public**
+
+- Now: Nova keeps a source anonymous, to protect them, unless that person chose to be known.
+- New: Nova keeps a source anonymous, to protect them, unless that person chose to be known or made the memory public where others could see.
+
+**The brief: Nova**
+
+- Now: A missing piece is worth mentioning when somebody ought to have an answer and hasn't given one. Then the article puts the question to them.
+- New: A missing piece is worth mentioning when somebody ought to have an answer. Then the article asks the question.
+
+**The world: kept, traded or returned**
+
+- Now: Nova knows of it only if Nova saw it or was told. The article has no evidence of it and can report only what a named person said about it.
+- New: Nova knows of it only when the director's notes record it. The article can report that it changed hands and what a named person said about it, and not what it held.
+
+**The weave writer's task: the card line**
+
+- Now: its **gist**, one sentence that sums it up for its card;
+- New: its **gist**, one sentence that says what it argues, for its card;
+
+**The settled angle, for the map writer**
+
+- Now: None of the lines here is a sentence for the article.
+- New: None of them is a sentence for the article.
+
+**The limits: Sold memories** (the director's addition)
+
+- New, after what a named person said about a sold memory: When somebody was seen selling a memory, the article can say that they sold one.
+
+**The limits: Whose account it is** (the director's addition)
+
+- New, after a sale Nova saw or was told about: People who saw a sale don't always know which account was paid. When the time is known, Nova can set it beside the ledger's sales at that time and say which account Nova believes was paid.

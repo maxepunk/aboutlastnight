@@ -34,7 +34,7 @@ Nova knows everything above, and so do the players, because they played it. The 
 
 - **Made public.** Everyone saw its summary on the Evidence Board. Nova has the whole memory. The evidence log has the time, and the source when that person chose to be known. The article may print the memory whole, say whose memory it is, and say when it went up.
 - **Sold.** Everyone saw an account's balance change. Nova has the sale's line in the ledger: its time, its amount and the account. Nova has never seen the memory.
-- **Kept, traded or returned.** Nobody saw anything unless the people involved talked about it. Nova knows of it only if Nova saw it or was told. The article has no evidence of it and can report only what a named person said about it.
+- **Kept, traded or returned.** Nobody saw anything unless the people involved talked about it. Nova knows of it only when the director's notes record it. The article can report that it changed hands and what a named person said about it, and not what it held.
 - **Never found.** Nobody saw it and Nova has nothing. When none of a person's memories are on the Evidence Board, that says nothing about whether any were sold.
 
 The ledger also holds money that is not for any memory: the first-burial bonus, and transfers between accounts.

@@ -626,17 +626,17 @@ const REPO = path.join(__dirname, '..', '..');
  *   stands (+178); the timeline's intro gives a memory's source when that person chose to be known
  *   (-14), and a turn-in with no name prints as "anonymous tip" where it printed "no name given"
  *   (0). The map and article writers: the settled weave says WHERE IT ENDS UP is what the article
- *   argues (+33) and the other lines are how the story gets there (+20 and +26). The weave writer:
+ *   argues (+33) and the other lines are how the story gets there (+10 and +26). The weave writer:
  *   the card line, the story, the question, where it ends up and the director's read in the OUTPUT
- *   FORMAT (+117), the task's two bullets that name the argument and the whole read (+25), and its
- *   role, which opens on working out what was going on (+87). outline-journalist 25585 -> 25802
- *   (+217), article-journalist 27245 -> 27468 (+223), arcs-journalist 13177 -> 13570 (+393). The
+ *   FORMAT (+117), the task's two bullets that name the card line's argument, the ending's and the whole read (+35), and its
+ *   role, which opens on working out what was going on (+87). outline-journalist 25585 -> 25792
+ *   (+207), article-journalist 27245 -> 27468 (+223), arcs-journalist 13177 -> 13580 (+403). The
  *   rule files are stubs here, so their copy moves no pin.
  */
 const PINNED = {
-  'outline-journalist': ['502c8d704a92b8eff016cac5e12d85bb4ab7005b577ab9df081f80a15342ec5b', 25802],
+  'outline-journalist': ['0e31197ab25c684f5c77c11e7c64be5022f4315f06be065d41048b0d3f02f24b', 25792],
   'article-journalist': ['b6168450a0628e298e33e18dda1ae36da27d3b3e1ff1f5e5bc78f9bfe3df3224', 27468],
-  'arcs-journalist': ['b56dc9239078d6e5e6c018ba8de6df079d7634eac8c898408c73a95de457d12c', 13570]
+  'arcs-journalist': ['0ae22d910e7e72571c7ce83e224db0e93bb8fd9d231bc221015df57c4cedb8ba', 13580]
 };
 
 describe('the writers send exactly what they sent before the reworkers were built from them', () => {

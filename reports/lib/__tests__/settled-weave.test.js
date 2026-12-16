@@ -387,7 +387,7 @@ describe("Run 2h: the settled angle, by who reads it (R46, R52)", () => {
   const LEFT_OUT = 'The threads the angle leaves out come after them, by name.';
   const CONNECTIONS = 'Under each connection is the evidence that shows it.';
   const SHARED = "WHERE IT ENDS UP is Nova's answer to the QUESTION, and it is what the article argues. FROM THE DIRECTOR'S NOTES, when it is there, is the director's own read of the session, which this angle argues.";
-  const FOR_THE_MAP = "The headline is printed as it stands. The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.";
+  const FOR_THE_MAP = "The headline is printed as it stands. The other lines here, the director's own among them, are how the story gets to that answer. None of them is a sentence for the article.";
   const FOR_THE_ARTICLE = "The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.";
   const FOR_THE_JUDGE = "Apart from the director's answers and the lines marked as the director's, the lines here are the writer's notes. They are not the record and not the director's words.";
 

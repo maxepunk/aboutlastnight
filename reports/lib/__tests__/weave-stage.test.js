@@ -140,6 +140,7 @@ describe('the arc writer writes one weave in one call', () => {
     expect(format).toContain('"gist": "One sentence that says what the article argues, for its card"');
     expect(format).toContain('"question": "The question the article asks near its top and answers at its end, one whose answer has to be worked out"');
     expect(format).toContain('"fromYourNotes": "The director\'s own read of the session, the whole of it, copied exactly"');
+    expect(task).toContain('its **gist**, one sentence that says what it argues, for its card;');
     expect(task).toContain('where it **ends** up, which is the argument;');
     // "Why it lands" as the endings pass left it (2026-12-03); "where it ends up" is the argument again (2026-12-15).
     expect(format).toContain('"lands": "Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say"');

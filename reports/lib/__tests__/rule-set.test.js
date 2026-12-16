@@ -208,15 +208,15 @@ describe('the default root, which a test can point at the stubs', () => {
  * The hash is sha256 of the file's bytes, and the length is in characters.
  */
 const RULE_FILE_PINS = {
-  world: ['f82cc332cbe1b9e6387e52b6456934f8b22f8e04f67060a345c6ff3cfe64060c', 6084,
+  world: ['d463f8e6ce5027734cc1708047bc6e6ceed4ab0fffae566e71c2121821124bc7', 6110,
     "the argument pass: what each person has read, the guest reporter, an anonymous source and what the director's notes are in the story, as the director approved it on 2026-12-15"],
-  limits: ['1871a8bce8ed0a0b071b5c6d276a9d5fee8ca36803cf8b4285401d2afa8ba9ff', 10181,
-    'the argument pass: who the limits are for, what a person had read, and every memory made public as an anonymous tip unless its source chose to be known, as the director approved it on 2026-12-15'],
+  limits: ['89fe2798febb5d9c694018ce985746750188fe58772426c582d3b96ef371476f', 10500,
+    'the argument pass: who the limits are for, what a person had read, every memory made public as an anonymous tip unless its source chose to be known, and what others saw somebody make public or sell, as the director approved it on 2026-12-15'],
   'mode-on-site': ['7e2a1b756555fcf0298bf2e295c99ae6cb1b844cc3230881b7085b52522df4e5', 1112,
     "the argument pass: the director's notes are what Nova observed, told as what happened, as the director approved it on 2026-12-15"],
-  'mode-remote': ['c8a260f7dbee0dfc250581a37b273698549e80744abb9fd6cbcc8cf47d852553', 915,
+  'mode-remote': ['b1321d0063aa6e684326685b189423e3f5d8816679306ccac545fdfd5213d0fe', 935,
     "the argument pass: the director's notes are anonymous tips, told as what happened, with no account of how Nova knows, as the director approved it on 2026-12-15"],
-  brief: ['16577101bd1f43f9b20e13dac8e3c8b5e3d1c93014ce73f28adb0bf8e4cc7f22', 11511,
+  brief: ['ab5e3e36854d7e30876aeaf7e790564c45751e8004dcbf368c2946b0c13d2aa4', 11482,
     'the argument pass: the argument as what was going on behind the statement, what people had read as the reason for what they did, and a gap worked as a lead, as the director approved it on 2026-12-15'],
   'job-weave': ['c3842aecaedbae4f8fe4298c17e36b9f7989d0e5fa84b40a1ad984a5ae995f1c', 8812,
     "the argument pass: the director's read as the first angle's argument, a question whose answer has to be worked out, and the ending as that argument, as the director approved it on 2026-12-15"],

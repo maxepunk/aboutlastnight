@@ -255,7 +255,7 @@ const CONNECTIONS_SENTENCE = 'Under each connection is the evidence that shows i
  */
 const LINES_SENTENCES = Object.freeze({
   shared: "WHERE IT ENDS UP is Nova's answer to the QUESTION, and it is what the article argues. FROM THE DIRECTOR'S NOTES, when it is there, is the director's own read of the session, which this angle argues.",
-  map: "The headline is printed as it stands. The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.",
+  map: "The headline is printed as it stands. The other lines here, the director's own among them, are how the story gets to that answer. None of them is a sentence for the article.",
   article: "The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.",
   judge: "Apart from the director's answers and the lines marked as the director's, the lines here are the writer's notes. They are not the record and not the director's words."
 });
