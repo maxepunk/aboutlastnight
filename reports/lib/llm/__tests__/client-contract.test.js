@@ -828,6 +828,17 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       expect(err.refusalFallback).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: null });
     });
 
+    test('a frame that supersedes an unreadable tool call, on the same model with no refusal, is the answer: the call returns it (SDK 0.3.323)', async () => {
+      const { thrown, value, events } = await runStream(() => makeAsyncIterable([
+        { type: 'assistant', uuid: 'u-unreadable', parent_tool_use_id: null, message: { model: 'claude-opus-5-5', content: [], stop_reason: 'tool_use' } },
+        { type: 'assistant', parent_tool_use_id: null, supersedes: ['u-unreadable'], message: { model: 'claude-opus-5-5', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
+        { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok' }
+      ]));
+      expect(thrown).toBeUndefined();
+      expect(value).toBe('ok');
+      expect(events.some((e) => e.type === 'llm_error')).toBe(false);
+    });
+
     test('a local fallback (a subagent\'s) is recorded, and the call returns', async () => {
       const { thrown, value, events } = await runStream(() => makeAsyncIterable([
         notice({ scope: 'local', api_refusal_category: 'cyber', fallback_model: 'claude-opus-4-8' }),

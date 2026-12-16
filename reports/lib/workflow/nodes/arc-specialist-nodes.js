@@ -42,7 +42,7 @@ const { isSdkTimeoutError } = require('../../llm');
 const { isRefusalError } = require('../../llm/refusal');
 const { isTransientError } = require('../../llm/retry');
 // Which model writes the weave and reworks it (Fable, or Opus by the director's switch).
-const { weaveModel, isFableLimit, unservedReason, FABLE_LIMIT_ADVICE } = require('../../weave-model');
+const { weaveModel, isFableLimit, roundStoppedBy, FABLE_LIMIT_ADVICE } = require('../../weave-model');
 const {
   getSdkClient,
   getNonRosterPCs,
@@ -572,8 +572,15 @@ async function analyzeArcsPlayerFocusGuided(state, config) {
     console.error(`[analyzeArcs] ${isTimeout ? 'Timeout' : 'Error'}:`, error.message);
     // The original stays the cause, so a declined request is still named and still
     // permanent after the re-wrap (retry.js reads the cause chain).
-    const advice = isFableLimit(error) ? ` ${FABLE_LIMIT_ADVICE}` : '';
-    throw new Error(`Arc analysis failed${isTimeout ? ' (timeout)' : ''}: ${error.message}${advice}`, { cause: error });
+    if (isFableLimit(error)) throw new Error(`Arc analysis failed: ${error.message} ${FABLE_LIMIT_ADVICE}`, { cause: error });
+    const wrapped = new Error(`Arc analysis failed${isTimeout ? ' (timeout)' : ''}: ${error.message}`, { cause: error });
+    // What retry.js reads an outage by, which the re-wrap would lose, so the retry policy runs the
+    // pitch again. The Fable limit above goes without it: calling again meets the same limit.
+    if (isTransientError(error)) {
+      if (error.sdkSubtype !== undefined) wrapped.sdkSubtype = error.sdkSubtype;
+      if (error.apiErrorStatus !== undefined) wrapped.apiErrorStatus = error.apiErrorStatus;
+    }
+    throw wrapped;
   }
 }
 
@@ -779,16 +786,16 @@ function arcReworkCall(state) {
  * also keeps the version the director left (`_weaveMarks`), from which the meeting reads
  * what the round changed.
  *
- * A rework the model did not serve keeps the weave it started from and gives back only the
- * count its pass raised (ruling 5): a timeout, and since 2026-12-15 a usage limit or an outage
- * too (lib/llm/retry.js isTransientError, lib/weave-model.js isFableLimit), since Fable has a
- * limit of its own. An automatic pass is then retried free by the routing. The director's
- * round does not run (ruling 6): the meeting reopens with the director's version, and
+ * A rework that fails keeps the weave it started from. The director's round does not run
+ * (ruling 6), whatever stopped it, as at the map and the desk (since 2026-12-15; before, only a
+ * timeout): the round's count goes back, the meeting reopens with the director's version, and
  * `_arcReworkTimeout` names the round and its note, which the stop says did not run, with the
- * reason when it was no timeout (unservedReason). The third failure in a row ends the run in an
- * error, as any other failure does, which the routing takes to the end; a director's round
- * stopped by a limit or an outage always reopens the meeting, since only the director's next
- * action runs it again, and ending the run would file their note as applied.
+ * reason when it was no timeout (lib/weave-model.js roundStoppedBy). Ending the run there would
+ * file their note as applied. An automatic pass that times out or meets an outage
+ * (lib/llm/retry.js isTransientError) gives back only the count its pass raised (ruling 5) and
+ * is retried free by the routing; the third in a row, the Fable limit, and any other failure
+ * end the run in an error, which the routing takes to the end, and Resume goes on from the
+ * weave it kept.
  *
  * @param {Object} state - Current state: the weave, the findings, the round mark and its
  *   note, the director's standing edits
@@ -869,22 +876,24 @@ async function reviseArcs(state, config) {
     // A declined request is never the free timeout retry below, whatever words its
     // explanation carries: it would be declined again.
     const isTimeout = !isRefusalError(error) && error.message?.includes('timeout') && error.message?.includes('limit');
-    const unserved = isTimeout || isTransientError(error) || isFableLimit(error);
-    const why = unserved && !isTimeout ? unservedReason(error) : null;
+    const transient = isTimeout || isTransientError(error);
     const consecutive = ((state._arcReworkTimeout && state._arcReworkTimeout.consecutive) || 0) + 1;
-    if (unserved && (consecutive < 3 || (directorRound && !isTimeout))) {
-      const at = new Date().toISOString();
-      if (directorRound) {
-        console.warn(`[reviseArcs] ${why ? error.message : `Timeout ${consecutive}/2`}: the director's ${meetingRound} did not run; the meeting reopens with the director's version`);
-        return {
-          _meetingRound: null,
-          _arcFeedback: null,
-          _arcReworkTimeout: { consecutive, attempt: revisionCount, round: meetingRound, note, at, ...why },
-          humanArcRevisionCount: Math.max(0, (state.humanArcRevisionCount || 1) - 1),
-          currentPhase: PHASES.ARC_SYNTHESIS
-        };
-      }
-      console.warn(`[reviseArcs] ${why ? error.message : 'Timeout'} ${consecutive}/2: keeping the weave as a free retry`);
+    const at = new Date().toISOString();
+    if (directorRound) {
+      console.error(`[reviseArcs] The director's ${meetingRound} did not run; the meeting reopens with the director's version:`, error.message);
+      return {
+        _meetingRound: null,
+        _arcFeedback: null,
+        _arcReworkTimeout: {
+          consecutive: 1, attempt: revisionCount, round: meetingRound, note, at,
+          ...roundStoppedBy(error, { refused: isRefusalError(error), transient })
+        },
+        humanArcRevisionCount: Math.max(0, (state.humanArcRevisionCount || 1) - 1),
+        currentPhase: PHASES.ARC_SYNTHESIS
+      };
+    }
+    if (transient && !isFableLimit(error) && consecutive < 3) {
+      console.warn(`[reviseArcs] ${isTimeout ? 'Timeout' : error.message} ${consecutive}/2: keeping the weave as a free retry`);
       return {
         _arcReworkTimeout: { consecutive, attempt: revisionCount, at },
         arcRevisionCount: Math.max(0, (state.arcRevisionCount || 1) - 1),

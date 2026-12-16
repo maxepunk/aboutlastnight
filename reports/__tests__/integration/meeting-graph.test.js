@@ -319,7 +319,7 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
     const { graph, thread, snapshot } = await toMeeting(recorded);
     const left = leftBy(snapshot.values.weave);
     try {
-      // Three in a row: a timeout would end the run here, filing the note as applied.
+      // As often as the director tries: the run never ends on their round, filing the note as applied.
       for (let i = 0; i < 3; i += 1) {
         await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });
         const reopened = await stopOf(graph, thread);
@@ -330,6 +330,8 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
         expect(reopened.data.humanRevisionCount).toBe(0);
       }
       process.env.WEAVE_MODEL = 'opus';
+      // Once they have switched, the line stops telling them to.
+      expect((await stopOf(graph, thread)).data.roundDidNotRun).not.toHaveProperty('advice');
       await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });
     } finally {
       process.env.WEAVE_MODEL = '';

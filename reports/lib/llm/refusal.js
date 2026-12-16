@@ -37,7 +37,10 @@
  *     types say to read as 'session') this is a declined request: `declinedFallback()`
  *     names the category and the fallback model, and the wrapper throws at once. A
  *     main-thread frame carrying `supersedes` is the same fallback leg and is declined
- *     the same way. A 'local' fallback (a subagent or side question; pipeline calls run
+ *     the same way when a refusal signal came before it or its model is not the one the call
+ *     asked for. Since SDK 0.3.323 the CLI also sends `supersedes` when it retries a response
+ *     whose tool call it could not parse (every schema call answers through one), on the same
+ *     model and with no refusal: that frame is the call's own answer. A 'local' fallback (a subagent or side question; pipeline calls run
  *     none) does not decline the call and is carried as `refusalFallback`. It is not
  *     only recorded: if the fallback model shows in the result's modelUsage, the call
  *     fails as a model substitution (lib/llm/model-substitution.js), as any call served
@@ -54,6 +57,8 @@
  * @module llm/refusal
  */
 'use strict';
+
+const { servedModelMatches } = require('./sdk-fields');
 
 const REFUSAL_SUBTYPE = 'refusal';
 
@@ -176,10 +181,14 @@ function createRefusalTracker({ model = null } = {}) {
       }
 
       if (msg.type === 'assistant') {
-        // A main-thread frame that replaces earlier frames is the fallback leg: another
-        // model is answering the declined request.
+        // A main-thread frame that replaces earlier frames is the fallback leg, another model
+        // answering the declined request, when a refusal came before it or another model wrote
+        // it. Otherwise the CLI is retrying a tool call it could not parse (0.3.323), and the
+        // frame is the call's own answer.
         if (Array.isArray(msg.supersedes) && msg.supersedes.length > 0) {
-          declineOnFallback({ fallbackModel: msg.message?.model ?? null }, null);
+          const frameModel = msg.message?.model ?? null;
+          const anotherModel = Boolean(frameModel && model) && !servedModelMatches(frameModel, model);
+          if (refusal || anotherModel) declineOnFallback({ fallbackModel: frameModel }, null);
         }
         if (msg.message?.stop_reason === 'refusal') {
           const d = details(msg.message.stop_details);

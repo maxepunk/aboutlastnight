@@ -18,6 +18,7 @@ const { routeArcValidation, routeArcEvaluation, incrementArcRevision } = graphTe
 const { buildRevisionContext, STRUCTURAL_PASS_SCORE } = require('../workflow/nodes/node-helpers');
 const { WEAVE_SCHEMA, WEAVE_SYSTEM_PROMPT } = require('../sdk-client/subagents');
 const subagents = require('../sdk-client/subagents');
+const { isTransientError } = require('../llm/retry');
 const ruleSet = require('../rule-set');
 const { RULE_SET_CALLS } = ruleSet;
 // Brief 4.13 (R14): a call names the theme whose rules folder it reads; these read the journalist's.
@@ -91,6 +92,16 @@ describe('the arc writer writes one weave in one call', () => {
     const update = await analyzeArcsPlayerFocusGuided(weaveState(), { configurable: { sdkClient: sdk } });
     expect(sdk.calls).toHaveLength(0);
     expect(update).not.toHaveProperty('weave');
+  });
+
+  it('an outage keeps what the retry policy reads it by, and the Fable limit ends the pitch saying how to go on', async () => {
+    const thrownBy = (error) => analyzeArcsPlayerFocusGuided(weaveState({ weave: null }), { configurable: { sdkClient: async () => { throw error; } } }).catch((e) => e);
+    const outage = await thrownBy(Object.assign(new Error('SDK result error (overloaded, HTTP 529) - The weave'), { sdkSubtype: 'overloaded', apiErrorStatus: 529 }));
+    expect(outage.message).toMatch(/^Arc analysis failed: SDK result error/);
+    expect(isTransientError(outage)).toBe(true);
+    const limit = await thrownBy(Object.assign(new Error("SDK result error (rate_limit, HTTP 429) - The weave: You've hit your Fable limit"), { sdkSubtype: 'rate_limit', apiErrorStatus: 429 }));
+    expect(limit.message).toMatch(/Fable limit.*WEAVE_MODEL=opus/);
+    expect(isTransientError(limit)).toBe(false);
   });
 
   it('throws when the writer returns no threads, so the graph retries or the director sees the failure', async () => {

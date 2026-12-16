@@ -43,6 +43,7 @@ const {
   weaveIdOf, repeatedIds, pickedAngleOf, settledAngleOf, ID_ELEMENTS, idlessChanges
 } = require('./weave');
 const { WEAVE_ANSWER_KEY, weaveQuestionsOf } = require('./writer-questions');
+const { weaveModel } = require('./weave-model');
 const { stopRoundOf, isNoteOf } = require('./workflow/state');
 const {
   standingAtMeeting, carriedEdits, concernEditIds, editWhere, weaveMarks, handEditReportOf, weaveEditsBetween, weaveDirectorsShare
@@ -359,7 +360,7 @@ function withUnsentAnglesAsShown(left, shown) {
  *   rework would be told to keep every line, and a second fact check would follow, with
  *   nothing to show.
  *
- * Every action writes the director's version as the weave (so a rework that times out
+ * Every action writes the director's version as the weave (so a rework that fails
  * keeps it) and the standing edits against the writer's last weave (`_weaveBaseline`, or
  * the weave the meeting showed when the thread holds none). Code-owned keys the console
  * sends are dropped, and the weave keeps the fact check's mark of the weave the meeting
@@ -549,10 +550,10 @@ function meetingMarksOf(state) {
 }
 
 /**
- * A director's round that did not run (ruling 6): its rework timed out, or a usage limit or an
- * outage stopped it, the weave stayed as the director left it, and the meeting reopened. The
- * round's note comes with it, so the director can send it again, and, when it was no timeout,
- * the reason and what they can do about it (lib/weave-model.js unservedReason).
+ * A director's round that did not run (ruling 6): its rework failed, the weave stayed as the
+ * director left it, and the meeting reopened. The round's note comes with it, so the director
+ * can send it again, and, when it was no timeout, the reason and what they can do about it
+ * (lib/weave-model.js roundStoppedBy). The advice is to move to Opus, so it goes once they have.
  *
  * @param {Object} state
  * @returns {{round: string, at: string|null, note: string|null, reason?: string, advice?: string}|null}
@@ -565,7 +566,7 @@ function roundDidNotRunOf(state) {
     at: timeout.at || null,
     note: typeof timeout.note === 'string' ? timeout.note : null,
     ...(timeout.reason && { reason: timeout.reason }),
-    ...(timeout.advice && { advice: timeout.advice })
+    ...(timeout.advice && weaveModel() !== 'opus' && { advice: timeout.advice })
   };
 }
 
@@ -664,7 +665,7 @@ const MEETING_GATE = 'arc-selection';
  * again (server.js withdrawUnrunRoundNote). Until then the stop lists it in the note box, not
  * among the standing notes (meetingCheckpointData). It is the rejection note at the meeting
  * with the round's text, filed in the stop's round (`stopRound`: one more than the director's
- * rounds that ran, a count reviseArcs gives back when the round's rework times out). A note
+ * rounds that ran, a count reviseArcs gives back when the round's rework fails). A note
  * stored before notes recorded their round is never it.
  *
  * @param {Object} state

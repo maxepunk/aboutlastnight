@@ -54,21 +54,23 @@ function isFableLimit(error) {
 }
 
 /**
- * Why the model did not serve a weave call, in the director's words, or null for a timeout,
- * which the page already words. Read for an error that is transient (lib/llm/retry.js) or the
- * Fable limit; only the Fable limit has a way round it.
+ * Why the director's round did not run, in their words, or null for a timeout, which the page
+ * already words. Only the Fable limit has a way round it, so only it brings advice.
  *
  * @param {Error} error
+ * @param {{refused?: boolean, transient?: boolean}} [read] - how lib/llm/refusal.js and
+ *   lib/llm/retry.js read the error
  * @returns {{reason: string, advice?: string}|null}
  */
-function unservedReason(error) {
+function roundStoppedBy(error, { refused = false, transient = false } = {}) {
   const message = (error && error.message) || '';
+  if (refused) return { reason: 'Claude declined the request' };
   if (/SDK timeout/i.test(message)) return null;
   if (isFableLimit(error)) return { reason: "your plan's Fable limit is used up", advice: FABLE_LIMIT_ADVICE };
   if ((error && (error.apiErrorStatus === 429 || error.sdkSubtype === 'rate_limit')) || /rate_limit/.test(message)) {
     return { reason: 'Claude turned the call away for a usage limit' };
   }
-  return { reason: 'Claude could not be reached' };
+  return { reason: transient ? 'Claude could not be reached' : 'the writer failed' };
 }
 
-module.exports = { WEAVE_MODELS, FABLE_LIMIT_ADVICE, weaveModel, isFableLimit, unservedReason };
+module.exports = { WEAVE_MODELS, FABLE_LIMIT_ADVICE, weaveModel, isFableLimit, roundStoppedBy };

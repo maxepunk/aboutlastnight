@@ -128,6 +128,18 @@ describe('createRefusalTracker', () => {
     expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
   });
 
+  test('a frame that supersedes with no refusal before it: the same model is the CLI retrying an unreadable tool call (0.3.323), another model is a fallback', () => {
+    const same = createRefusalTracker({ model: 'claude-fable-5-2' });
+    same.observe({ type: 'assistant', supersedes: ['u1'], message: { model: 'claude-fable-5-2', stop_reason: null } });
+    expect(same.declinedFallback()).toBeNull();
+    expect(same.pending()).toBeNull();
+    expect(same.terminalRefusal({ subtype: 'success', is_error: false, stop_reason: 'end_turn' })).toBeNull();
+
+    const other = createRefusalTracker({ model: 'claude-fable-5-2' });
+    other.observe({ type: 'assistant', supersedes: ['u1'], message: { model: 'claude-opus-5', stop_reason: null } });
+    expect(other.declinedFallback()).toEqual({ category: null, explanation: null, fallbackModel: 'claude-opus-5' });
+  });
+
   test('a subagent frame that supersedes (parent_tool_use_id set) does not decline the call', () => {
     const t = createRefusalTracker();
     t.observe({ type: 'assistant', parent_tool_use_id: 'toolu_1', supersedes: ['u1'], message: { model: 'x', stop_reason: null } });

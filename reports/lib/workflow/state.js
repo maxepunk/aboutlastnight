@@ -512,12 +512,11 @@ const ReportStateAnnotation = Annotation.Root({
   }),
 
   /**
-   * The arc rework's bookkeeping: `{consecutive, attempt, at}` after a rework that timed out
-   * or that a usage limit or an outage stopped (a director's round then also holds `round`,
-   * `note` and, when it was no timeout, `reason` and `advice`), which kept the weave it started
-   * from as a free retry; null after a
-   * rework that completed. reviseArcs reads `consecutive` to stop retrying at the third
-   * timeout in a row. Cleared with the weave.
+   * The arc rework's bookkeeping: `{consecutive, attempt, at}` after an automatic pass that
+   * timed out or met an outage, or after a director's round that failed (which also holds
+   * `round`, `note` and, when it was no timeout, `reason` and `advice`), which kept the weave it
+   * started from; null after a rework that completed. reviseArcs reads `consecutive` to stop
+   * retrying an automatic pass at the third failure in a row. Cleared with the weave.
    */
   _arcReworkTimeout: Annotation({
     reducer: replaceReducer,
