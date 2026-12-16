@@ -190,9 +190,9 @@ describe('scripts/probe-sdk-isolation.js through the wrapper', () => {
   });
 
   test('--model selects aliases and rejects unknown ones', () => {
-    expect(parseModels([])).toEqual(['opus', 'sonnet', 'haiku']);
+    expect(parseModels([])).toEqual(['fable', 'opus', 'sonnet', 'haiku']);
     expect(parseModels(['--model', 'opus,haiku'])).toEqual(['opus', 'haiku']);
-    expect(() => parseModels(['--model', 'fable'])).toThrow(/comma list/);
+    expect(() => parseModels(['--model', 'mythos'])).toThrow(/comma list/);
     expect(() => parseModels(['--model'])).toThrow(/comma list/);
   });
 });

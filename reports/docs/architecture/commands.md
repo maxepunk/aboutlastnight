@@ -21,7 +21,7 @@ npx jest lib/__tests__/theme-loader.test.js
 
 # SDK probes (LIVE model calls; the phase 2 slice 2.0 gate, see "Agent SDK version" below)
 node scripts/probe-sdk-isolation.js                      # one call per alias; exit 1 on init tools other than the declared ones (+ StructuredOutput with a schema), memory, no thinking text, wrong served model
-node scripts/probe-sdk-isolation.js --model opus         # one alias or a comma list
+node scripts/probe-sdk-isolation.js --model fable        # one alias (fable, opus, sonnet, haiku) or a comma list
 PROBE_SESSION_ID=092026 node scripts/probe-content-bundle-channel.js   # exit 1 on text_fallback (PROBE_DATA_ROOT=<dir> for a worktree)
 node scripts/check-model-freshness.js                    # every MODEL_IDS entry resolves and serves as pinned
 

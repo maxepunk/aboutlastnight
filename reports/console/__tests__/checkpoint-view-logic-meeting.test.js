@@ -18,6 +18,7 @@ const { WEAVE } = require('../../lib/__tests__/fixtures/rework-state');
 const {
   meetingCheckpointData, meetingResume, directorWeaveProblems, DIRECTOR_WEAVE_SCHEMA, MEETING_ACTIONS
 } = require('../../lib/meeting');
+const { FABLE_LIMIT_ADVICE } = require('../../lib/weave-model');
 const weaveLib = require('../../lib/weave');
 const { WEAVE_ANSWER_KEY, WEAVE_QUESTION_KINDS } = require('../../lib/writer-questions');
 const {
@@ -655,6 +656,17 @@ describe('4.8 fix round 1: a round that did not run says how to retry, and the b
     expect(meetingButtons(data, draft, '', false).reweave.disabled).toBe(true);
     expect(meetingPayload('reweave', data, draft, '')).toBeNull();
     expect(meetingButtons(data, draft, 'Make the sale the main thread.', false).reweave.disabled).toBe(false);
+  });
+
+  test('a round a usage limit stopped: the line says what stopped it and how to go on, then gives the note back (2026-12-15)', () => {
+    const first = payloadOf(stateAt());
+    const reopened = reopenedAfter(meetingPayload('reweave', first, meetingDraftOf(first, undefined), 'Make the sale the main thread.'));
+    Object.assign(reopened._arcReworkTimeout, { reason: "your plan's Fable limit is used up", advice: FABLE_LIMIT_ADVICE });
+    const data = payloadOf(reopened);
+    expect(meetingView(data, meetingDraftOf(data, undefined)).didNotRun).toBe(
+      "Your reweave did not run: your plan's Fable limit is used up, and the weave is as you left it. " +
+      'To go on with Opus, put WEAVE_MODEL=opus in reports/.env, restart the console and open this session again. ' +
+      'To retry, write your note in the box again and reweave. Your note was: "Make the sale the main thread."');
   });
 
   test('a send-back: the line gives the note back to write again, and Send back comes on once it is written', () => {

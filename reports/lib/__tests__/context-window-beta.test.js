@@ -2,7 +2,7 @@
  * 1M Context Window Beta Test
  *
  * Verifies that the 1M context window beta header is passed for
- * opus and sonnet calls but NOT for haiku calls.
+ * opus and sonnet calls but NOT for fable and haiku calls, whose window is 1M without it.
  */
 
 // Mock the Agent SDK query function to capture options
@@ -49,6 +49,16 @@ describe('1M context window beta', () => {
     expect(capturedOptions.betas).toEqual(['context-1m-2025-08-07']);
   });
 
+  test('fable resolves to claude-fable-5-2 without 1M beta', async () => {
+    await sdkQuery({
+      prompt: 'test',
+      model: 'fable',
+      disableTools: true
+    });
+    expect(capturedOptions.model).toBe('claude-fable-5-2');
+    expect(capturedOptions.betas).toBeUndefined();
+  });
+
   test('haiku resolves to claude-haiku-5-5 without 1M beta', async () => {
     await sdkQuery({
       prompt: 'test',
@@ -88,6 +98,7 @@ describe('effort and thinking per model', () => {
   });
 
   test.each([
+    ['fable', 'high'],
     ['opus', 'xhigh'],
     ['sonnet', 'high'],
     ['haiku', 'medium']

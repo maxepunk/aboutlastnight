@@ -186,7 +186,7 @@ What the article can do with each layer is the rule set's, stated once: `world.m
             │
             ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│              PHASE 2: THE WEAVE AND THE STORY MEETING (Opus)                │
+│   PHASE 2: THE WEAVE AND THE STORY MEETING (Fable writes, Opus checks)      │
 │  One call pitches the weave: two or three angles over one set of threads,   │
 │  the connections where the threads touch and the questions, each line in    │
 │  plain words with the evidence that tells it underneath                     │
@@ -673,7 +673,7 @@ So no fact check is paid for on a weave the code has already found at fault and 
 const result = await sdkClient({
   prompt,
   systemPrompt: weaveSystemPrompt(state.sessionConfig, state.theme),
-  model: 'opus',
+  model: weaveModel(),  // Fable, or Opus by WEAVE_MODEL (lib/weave-model.js)
   jsonSchema: WEAVE_SCHEMA,
   disableTools: true,  // H21: pure structured output
   label: 'The weave'

@@ -12,9 +12,9 @@
 
 const { hasMemoryPaths, servedModelMatches } = require('../../lib/llm/sdk-fields');
 
-// Aliases the wrapper sends adaptive thinking with display 'summarized' (client.js): all three
+// Aliases the wrapper sends adaptive thinking with display 'summarized' (client.js): every one
 // since the move to Haiku 5.5 (2026-10-11), which thinks by default with its text omitted.
-const THINKING_ALIASES = new Set(['opus', 'sonnet', 'haiku']);
+const THINKING_ALIASES = new Set(['fable', 'opus', 'sonnet', 'haiku']);
 
 // The CLI's own structured-output tool. CLI 2.1.282 lists it at init whenever the call
 // has a schema: at the live gate on 2026-09-25 an Opus call with disableTools and a
@@ -74,7 +74,7 @@ function expectedInitTools(declaredTools, hasSchema) {
  * served model is not the pinned id.
  *
  * @param {Object} obs
- * @param {string} obs.alias - 'opus' | 'sonnet' | 'haiku'
+ * @param {string} obs.alias - 'fable' | 'opus' | 'sonnet' | 'haiku'
  * @param {string} obs.pinnedId - MODEL_IDS[alias]
  * @param {string[]|null} obs.declaredTools - declaredToolsOf(the call's options)
  * @param {boolean} [obs.hasSchema] - the call passed a jsonSchema

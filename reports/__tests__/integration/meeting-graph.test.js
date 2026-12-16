@@ -307,6 +307,40 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
     expect(reopened.data.marks).toBeNull();
   });
 
+  it("a reweave the plan's Fable limit stops does not run: the meeting reopens as the director left it, with the note, the reason and the way on; on Opus the same round runs (2026-12-15)", async () => {
+    const LIMIT = () => Object.assign(
+      new Error("SDK result error (rate_limit, HTTP 429) - Arc revision 0: You've hit your Fable limit"),
+      { sdkSubtype: 'rate_limit', apiErrorStatus: 429 }
+    );
+    const NOTE = 'Join the ledger thread to the vote.';
+    const models = [];
+    const sdk = scriptedSdk({ reworks: [LIMIT, LIMIT, LIMIT, writersWeave()], verdicts: [CLEAN] });
+    const recorded = (options) => { if (/^Arc revision/.test(options.label || '')) models.push(options.model); return sdk(options); };
+    const { graph, thread, snapshot } = await toMeeting(recorded);
+    const left = leftBy(snapshot.values.weave);
+    try {
+      // Three in a row: a timeout would end the run here, filing the note as applied.
+      for (let i = 0; i < 3; i += 1) {
+        await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });
+        const reopened = await stopOf(graph, thread);
+        expect(reopened.type).toBe(CHECKPOINT_TYPES.ARC_SELECTION);
+        expect(weaveForPrompt(reopened.values.weave)).toEqual(left);
+        expect(reopened.data.roundDidNotRun).toMatchObject({ round: 'reweave', note: NOTE, reason: "your plan's Fable limit is used up" });
+        expect(reopened.data.roundDidNotRun.advice).toContain('WEAVE_MODEL=opus');
+        expect(reopened.data.humanRevisionCount).toBe(0);
+      }
+      process.env.WEAVE_MODEL = 'opus';
+      await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });
+    } finally {
+      process.env.WEAVE_MODEL = '';
+    }
+    const after = await stopOf(graph, thread);
+    expect(models).toEqual(['fable', 'fable', 'fable', 'opus']);
+    expect(after.data.roundDidNotRun).toBeNull();
+    expect(after.data.humanRevisionCount).toBe(1);
+    expect(after.values.directorGateNotes.filter((n) => n.text === NOTE)).toHaveLength(1);
+  });
+
   // Fix round 1, finding 2: the fact check's fix adds a thread under a taken id; no check
   // rework follows a fix, so the meeting opens with the check failing. Every action still
   // works: a send-back that carries only a note goes through, and its rework fixes it.

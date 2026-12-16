@@ -53,6 +53,24 @@ describe('reviseArcs timeout recovery', () => {
   });
   afterAll(() => jest.restoreAllMocks());
 
+  // 2026-12-15: a usage limit or an outage keeps the weave as a timeout does.
+  const limit = () => Object.assign(new Error("SDK result error (rate_limit, HTTP 429) - Arc revision 1: You've hit your Fable limit"), { sdkSubtype: 'rate_limit', apiErrorStatus: 429 });
+
+  test('an automatic pass a limit stops is retried free, and the third in a row ends the run saying how to go on', async () => {
+    const state = makeState({ _arcFeedback: null });
+    const first = await reviseArcs(state, { configurable: { sdkClient: jest.fn().mockRejectedValueOnce(limit()) } });
+    expect(first).toMatchObject({ arcRevisionCount: 0, _arcReworkTimeout: { consecutive: 1 } });
+    const third = await reviseArcs({ ...state, _arcReworkTimeout: { consecutive: 2 } }, { configurable: { sdkClient: jest.fn().mockRejectedValueOnce(limit()) } });
+    expect(third.currentPhase).toBe('error');
+    expect(third.errors[0].message).toMatch(/Fable limit.*WEAVE_MODEL=opus/);
+    expect(third).not.toHaveProperty('weave');
+  });
+
+  test('a failure the model did serve still ends the run: a schema mismatch is not retried', async () => {
+    const result = await reviseArcs(makeState({ _arcFeedback: null }), { configurable: { sdkClient: jest.fn().mockRejectedValueOnce(new Error('Structured output failed schema validation')) } });
+    expect(result.currentPhase).toBe('error');
+  });
+
   test('keeps the previous weave on timeout instead of losing it: an automatic pass gives back its own count', async () => {
     const mockSdk = jest.fn().mockRejectedValueOnce(
       new Error('SDK timeout after 300.0s (limit: 300s) - Arc revision 1')

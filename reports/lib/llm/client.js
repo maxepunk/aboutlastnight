@@ -40,6 +40,7 @@ process.setMaxListeners(20);
  */
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 const MODEL_TIMEOUTS = {
+  fable: IDLE_TIMEOUT_MS,
   opus: IDLE_TIMEOUT_MS,
   sonnet: IDLE_TIMEOUT_MS,
   haiku: IDLE_TIMEOUT_MS
@@ -59,8 +60,11 @@ const MODEL_TIMEOUTS = {
  * (Task P3.1) re-runs a failed node up to `maxAttempts` times, each a FRESH SDK call
  * with its own budget — so N retries can cost up to N× this ceiling. The TRC-2
  * de-layering (one retry layer, ≤3 attempts) keeps that bound predictable.
+ *
+ * Fable's figure is twice Opus's because its list price is: the same token volume.
  */
 const MODEL_BUDGETS = {
+  fable: 200.0,
   opus: 100.0,
   sonnet: 50.0,
   haiku: 10.0
@@ -73,6 +77,7 @@ const MODEL_BUDGETS = {
  * guarantees we run on the intended model version.
  */
 const MODEL_IDS = {
+  fable: 'claude-fable-5-2',
   opus: 'claude-opus-5-5',
   sonnet: 'claude-sonnet-5-5',
   haiku: 'claude-haiku-5-5'
@@ -84,6 +89,9 @@ const MODEL_IDS = {
  * where its job calls for another level, with the reason beside it.
  *
  * Per Anthropic's effort docs (https://platform.claude.com/docs/en/build-with-claude/effort):
+ *   - Fable 5.2 (since 2026-12-15, the weave writer and its rework): 'high', the API's default
+ *     and the docs' starting point, where most of its gain already is; they keep 'xhigh' for
+ *     work where a gain was measured. Opus's 'xhigh' does not carry over.
  *   - Opus 5.5: 'xhigh' kept from the Opus 4.8 runs. Opus 5.5 defaults to 'medium' when no
  *     effort is sent. Its levels are decided in roadmap phase 16, not here.
  *   - Sonnet 5.5 (since 2026-10-11): 'high', the API's default and the docs' starting point
@@ -94,10 +102,14 @@ const MODEL_IDS = {
  *     thinking budget).
  */
 const EFFORT_LEVELS = {
+  fable: 'high',
   opus: 'xhigh',
   sonnet: 'high',
   haiku: 'medium'
 };
+
+/** The models whose context window is 1M without the beta, so their calls send none. */
+const NATIVE_1M_MODELS = new Set(['fable', 'haiku']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SDK schema sanitizer (anthropics/claude-agent-sdk-typescript#277)
@@ -174,7 +186,7 @@ function resultDiagnostics(msg) {
  * @param {Object} options - Query options
  * @param {string} options.prompt - User prompt
  * @param {string} [options.systemPrompt] - System prompt
- * @param {string} [options.model='sonnet'] - Model: 'haiku', 'sonnet', 'opus'
+ * @param {string} [options.model='sonnet'] - Model: 'haiku', 'sonnet', 'opus', 'fable'
  * @param {Object} [options.jsonSchema] - JSON schema for structured output
  * @param {string[]} [options.allowedTools=[]] - Permission AUTO-ALLOW list, NOT a restriction.
  *   In this SDK it only pre-approves permission prompts (installed sdk.d.ts: "to restrict which
@@ -294,8 +306,6 @@ async function sdkQueryImpl({
     options.settingSources = ['project'];
   }
 
-  // The 1M context window beta for Opus and Sonnet. Haiku 5.5's window is 1M without it,
-  // so Haiku calls send no beta.
   // Control 3: MCP isolation. settingSources: [] scopes filesystem SETTINGS only;
   // the SDK still loads every MCP server from the user's ~/.claude.json (the
   // claude.ai connectors: Gmail, Google Drive, Calendar, Notion, Claude Docs). A
@@ -336,7 +346,8 @@ async function sdkQueryImpl({
     CLAUDE_CODE_NO_MODEL_FALLBACK: '1'
   };
 
-  if (model !== 'haiku') {
+  // The 1M context window beta, for Opus and Sonnet (NATIVE_1M_MODELS has the others).
+  if (!NATIVE_1M_MODELS.has(model)) {
     options.betas = ['context-1m-2025-08-07'];
   }
 
@@ -348,7 +359,7 @@ async function sdkQueryImpl({
   // re-armed our idle timer. "summarized" streams readable thinking text as it
   // happens (1.3K chars in the first 20s on the same prompt), which keeps the
   // stream alive and gives the console's THINKING stage real content. Every pinned
-  // model thinks adaptively with display "omitted" by default: Opus 5.5, Sonnet 5.5 and,
+  // model thinks adaptively with display "omitted" by default: Fable 5.2, Opus 5.5, Sonnet 5.5 and,
   // since 2026-10-11, Haiku 5.5, where Haiku 4.5 returned summarized thinking (the Haiku
   // 5.5 migration guide). So every call asks for summarized thinking, and the streamed text
   // keeps the idle timer fed during a long think.

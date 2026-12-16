@@ -50,3 +50,7 @@ if (!process.env.CHECKPOINT_DB_PATH) {
 }
 
 module.exports = { assertNotProduction, PRODUCTION_DB_PATH };
+
+// The suite reads the default weave model whatever the director's .env says: dotenv (server.js)
+// never overrides a variable that is already set, an empty one included (lib/weave-model.js).
+process.env.WEAVE_MODEL = '';

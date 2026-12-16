@@ -29,7 +29,7 @@ const { sdkQuery } = require('../llm');
 describe('SDK thinking display', () => {
   beforeEach(() => { capturedOptions = null; });
 
-  test.each(['opus', 'sonnet', 'haiku'])('%s streams summarized adaptive thinking', async (model) => {
+  test.each(['fable', 'opus', 'sonnet', 'haiku'])('%s streams summarized adaptive thinking', async (model) => {
     await sdkQuery({ prompt: 'test', model, disableTools: true });
     expect(capturedOptions.thinking).toEqual({ type: 'adaptive', display: 'summarized' });
   });

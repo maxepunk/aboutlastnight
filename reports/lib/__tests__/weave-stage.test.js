@@ -74,7 +74,7 @@ describe('the arc writer writes one weave in one call', () => {
     const update = await analyzeArcsPlayerFocusGuided(state, { configurable: { sdkClient: sdk, theme: 'journalist' } });
     expect(sdk.calls).toHaveLength(1);
     expect(sdk.calls[0].jsonSchema).toBe(WEAVE_SCHEMA);
-    expect(sdk.calls[0].model).toBe('opus');
+    expect(sdk.calls[0].model).toBe('fable');
     expect(sdk.calls[0].disableTools).toBe(true);
     expect(update.weave.threads.map((t) => t.id)).toEqual(reworkFixtureState('journalist').weave.threads.map((t) => t.id));
     ['narrativeArcs', '_arcAnalysisCache', 'specialistAnalyses'].forEach((channel) => expect(update).not.toHaveProperty(channel));

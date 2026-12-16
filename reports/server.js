@@ -31,6 +31,7 @@ const {
   buildInterruptResponse
 } = require('./lib/workflow/checkpoint-helpers');
 const { sanitizePath } = require('./lib/workflow/nodes/input-nodes');
+const { weaveModel } = require('./lib/weave-model');
 const { progressEmitter } = require('./lib/observability');
 const { createPromptBuilder } = require('./lib/prompt-builder');
 const { buildRollbackState, rollbackSeedClears, buildFreshStartState, createGraphAndConfig, sendErrorResponse, confineToBase, rollbackNotesUpdate } = require('./lib/api-helpers');
@@ -1206,6 +1207,7 @@ async function buildCompleteCheckpointData(interruptData, state) {
 const { isClaudeAvailable } = require('./lib/llm');
 
 const app = express();
+const WEAVE_MODEL = weaveModel();   // a mistyped switch stops the server here, not a session at the story meeting
 const PORT = resolvePort();   // throwaway gate servers must not collide with the director's 3001
 
 // Server timeout: workflow steps can take several minutes
@@ -2297,6 +2299,7 @@ if (require.main === module) {
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
         `);
+        console.log(`The story meeting's pitch and its reworks run on ${WEAVE_MODEL === 'fable' ? 'Fable' : 'Opus'} (WEAVE_MODEL in .env).`);
         console.log('Press Ctrl+C to stop\n');
     });
 

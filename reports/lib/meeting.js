@@ -549,17 +549,24 @@ function meetingMarksOf(state) {
 }
 
 /**
- * A director's round that did not run (ruling 6): its rework timed out, the weave stayed
- * as the director left it, and the meeting reopened. The round's note comes with it, so
- * the director can send it again.
+ * A director's round that did not run (ruling 6): its rework timed out, or a usage limit or an
+ * outage stopped it, the weave stayed as the director left it, and the meeting reopened. The
+ * round's note comes with it, so the director can send it again, and, when it was no timeout,
+ * the reason and what they can do about it (lib/weave-model.js unservedReason).
  *
  * @param {Object} state
- * @returns {{round: string, at: string|null, note: string|null}|null}
+ * @returns {{round: string, at: string|null, note: string|null, reason?: string, advice?: string}|null}
  */
 function roundDidNotRunOf(state) {
   const timeout = state && state._arcReworkTimeout;
   if (!timeout || !MEETING_ROUNDS.includes(timeout.round)) return null;
-  return { round: timeout.round, at: timeout.at || null, note: typeof timeout.note === 'string' ? timeout.note : null };
+  return {
+    round: timeout.round,
+    at: timeout.at || null,
+    note: typeof timeout.note === 'string' ? timeout.note : null,
+    ...(timeout.reason && { reason: timeout.reason }),
+    ...(timeout.advice && { advice: timeout.advice })
+  };
 }
 
 /**

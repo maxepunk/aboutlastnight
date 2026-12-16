@@ -2892,8 +2892,9 @@
   }
 
   /**
-   * The one line for a round whose rework timed out (lib/meeting.js roundDidNotRunOf), which
-   * says how to retry with what the buttons and the note box offer: a reweave with no note
+   * The one line for a round whose rework did not run (lib/meeting.js roundDidNotRunOf): it
+   * timed out, or the payload's `reason` says what stopped it and its `advice` what the director
+   * can do first. Then it says how to retry with what the buttons and the note box offer: a reweave with no note
    * left its changes in the weave, so Reweave retries it as it stands (isUnfittedReweave); a
    * round whose note the box holds is sent again as it is, with the action it was typed for
    * (task 4.5c); a round whose note the box does not hold takes it again from the box, so
@@ -2905,7 +2906,8 @@
   function didNotRunLine(round, note) {
     if (!isPlainObject(round)) return '';
     var kind = round.round === 'send-back' ? 'send-back' : 'reweave';
-    var line = 'Your ' + kind + ' did not run: the writer timed out, and the weave is as you left it.';
+    var line = 'Your ' + kind + ' did not run: ' + (asString(round.reason) || 'the writer timed out') + ', and the weave is as you left it.';
+    if (asString(round.advice)) line += ' ' + asString(round.advice);
     if (isUnfittedReweave(round)) return line + ' Reweave again to retry.';
     var action = kind === 'reweave' ? 'reweave' : 'send the weave back';
     var written = asString(round.note).trim();

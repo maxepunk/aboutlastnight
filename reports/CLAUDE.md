@@ -24,7 +24,7 @@ npm test               # Run all Jest tests
 npx jest lib/__tests__/theme-loader.test.js   # One test file
 
 # SDK probes: LIVE model calls (see docs/architecture/sdk.md)
-node scripts/probe-sdk-isolation.js            # one call per alias; --model opus for one alias or a comma list
+node scripts/probe-sdk-isolation.js            # one call per alias; --model fable for one alias or a comma list
 node scripts/check-model-freshness.js          # every MODEL_IDS entry resolves and serves as pinned
 PROBE_SESSION_ID=092026 node scripts/probe-content-bundle-channel.js   # exit 1 on text_fallback
 
@@ -117,6 +117,7 @@ cp .env.example .env
 #   CHECKPOINT_DB_PATH   # default data/checkpoints.sqlite; any live gate runs on a COPY through this
 #   LLM_CALL_LOG_DIR     # default data/; root of the per-session llm-log/ folders
 #   PORT                 # default 3001; throwaway servers use another port
+#   WEAVE_MODEL          # fable (the default) or opus: which model writes the story meeting's pitch and its reworks
 ```
 
 `PORT` is validated at startup by `resolvePort` in `server.js`: unset or empty → 3001; a positive integer → that port; anything else (`abc`, `0`, `+3011`) throws, so a mistyped value can never fall back onto the director's 3001.

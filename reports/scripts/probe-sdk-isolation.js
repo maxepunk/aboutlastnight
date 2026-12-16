@@ -19,7 +19,7 @@
  * Every init line prints the tool names, pass or fail.
  *
  * Usage:
- *   node scripts/probe-sdk-isolation.js                  # opus, sonnet, haiku
+ *   node scripts/probe-sdk-isolation.js                  # fable, opus, sonnet, haiku
  *   node scripts/probe-sdk-isolation.js --model opus     # one or a comma list
  *
  * Requiring this file makes no call (require.main guard).
@@ -29,9 +29,10 @@
 const { isolationVerdict, declaredToolsOf, expectedInitTools, formatToolNames } = require('./lib/probe-verdicts');
 
 // The call shapes the pipeline uses (pinned at the call sites by lib/__tests__/sdk-tool-gating.test.js):
-// every Opus call and the Sonnet text calls run with no tools; the image calls (Haiku photo
+// every Fable and Opus call and the Sonnet text calls run with no tools; the image calls (Haiku photo
 // analysis, the Sonnet whiteboard) run with Read only. Haiku carries the one-tool shape here.
 const PROBE_CALLS = {
+  fable: { model: 'fable', disableTools: true },
   opus: { model: 'opus', disableTools: true },
   sonnet: { model: 'sonnet', disableTools: true },
   haiku: { model: 'haiku', tools: ['Read'], allowedTools: ['Read'] }
