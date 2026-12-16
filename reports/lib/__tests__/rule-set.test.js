@@ -210,7 +210,7 @@ describe('the default root, which a test can point at the stubs', () => {
 const RULE_FILE_PINS = {
   world: ['d463f8e6ce5027734cc1708047bc6e6ceed4ab0fffae566e71c2121821124bc7', 6110,
     "the argument pass: what each person has read, the guest reporter, an anonymous source and what the director's notes are in the story, as the director approved it on 2026-12-15"],
-  limits: ['89fe2798febb5d9c694018ce985746750188fe58772426c582d3b96ef371476f', 10500,
+  limits: ['6c1488beaa68619e3052c4150bb45ce128921ca2b01167e93b642d5e55a7ddf4', 10501,
     'the argument pass: who the limits are for, what a person had read, every memory made public as an anonymous tip unless its source chose to be known, and what others saw somebody make public or sell, as the director approved it on 2026-12-15'],
   'mode-on-site': ['7e2a1b756555fcf0298bf2e295c99ae6cb1b844cc3230881b7085b52522df4e5', 1112,
     "the argument pass: the director's notes are what Nova observed, told as what happened, as the director approved it on 2026-12-15"],

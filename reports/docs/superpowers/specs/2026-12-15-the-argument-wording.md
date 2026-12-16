@@ -559,4 +559,4 @@ An independent review found six places where the approved text pulled against it
 
 **The limits: Whose account it is** (the director's addition)
 
-- New, after a sale Nova saw or was told about: People who saw a sale don't always know which account was paid. When the time is known, Nova can set it beside the ledger's sales at that time and say which account Nova believes was paid.
+- New, after a sale Nova saw or was told about: People who saw a sale usually don't know which account was paid. When the time is known, Nova can set it beside the ledger's sales at that time and say which account Nova believes was paid.
