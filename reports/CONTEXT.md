@@ -49,7 +49,7 @@ The character whose memory it is: the point of view the memory records. The arti
 _Avoid_: author, source
 
 **Exposer**:
-The player who turned a memory in to Nova. The code's word; the rule files and the writers say "the person who turned it in". Anonymous unless the evidence log carries a name or the director's own words (the notes, a correction at the input review, the accusation as written, an answer at the story meeting, or a note sent at a stop) record who turned it in. Nova keeps a source anonymous, to protect them, unless that person chose to be known. For a guest reporter the memory is their reporting for the article. Anyone else who chose to be known, which is rare, had an in-world reason, and the article tells it when the reason bears on the thesis. Never assumed to be the owner.
+The player who turned a memory in to Nova. The code's word; the rule files and the writers say "the source" or "the person who turned it in". Anonymous unless the evidence log carries a name or the director's own words (the notes, a correction at the input review, the accusation as written, an answer at the story meeting, or a note sent at a stop) record who turned it in. Nova keeps a source anonymous, to protect them, unless that person chose to be known. For a guest reporter the memory is their reporting for the article. Anyone else who chose to be known, which is rare, had an in-world reason, and the article tells it when the reason bears on the thesis. Never assumed to be the owner.
 _Avoid_: source, submitter
 
 **Ledger**:

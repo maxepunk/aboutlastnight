@@ -17,8 +17,8 @@
  *   (ANGLE_FIELDS are the printed ones): a story the article could tell, its card's one sentence,
  *   the story, the question it carries, why it lands with the players, where it ends up, and the
  *   ids of the threads it tells, in the order it tells them;
- * - `fromYourNotes`: the director's own words angle 1 rests on, present only when the notes end
- *   with the director's read;
+ * - `fromYourNotes`: the director's own read of the session, the whole of it, which angle 1 argues,
+ *   present only when the notes end with the director's read;
  * - `threads`: `{id, name, line, verdict?, evidence}`, the one set every angle draws on, each a
  *   name and one line in story terms, `verdict: true` on the thread that carries the room's
  *   verdict, and its evidence: the pieces of the record that tell it (lib/evidence.js);

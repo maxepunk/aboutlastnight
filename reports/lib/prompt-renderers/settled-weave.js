@@ -6,9 +6,9 @@
  *
  * It prints the angle the director picked, as they left it, read through lib/weave.js
  * settledAngleOf (the pick, else the first angle):
- * - its headline, story, question, why it lands and where it ends up, and the director's words
- *   it rests on ("from your notes") only when the picked angle is the first, the one that rests
- *   on the director's read (R11);
+ * - its headline, story, question, why it lands and where it ends up, and the director's read it
+ *   argues ("from your notes") only when the picked angle is the first, the one that argues the
+ *   director's read (R11);
  * - the threads it tells, in its order, a thread the director added after the angle's own, each
  *   by its id, its name and its line; and, for the map writer, under each its evidence, one piece
  *   a line: its stance, its sources and what it shows (phase 4b, brief 1B; R7), to give each beat
@@ -247,8 +247,8 @@ const CONNECTIONS_SENTENCE = 'Under each connection is the evidence that shows i
  * - `shared`, for every reader: which line is the answer to the question, and what "from the
  *   director's notes" is;
  * - then each reader's own ending (READERS): for the map writer, that the headline prints as it
- *   stands and the other lines, the director's own among them, say what the article argues and are
- *   no sentence for the article (the three sentences the article writer read until run 2h); for
+ *   stands and the other lines, the director's own among them, are how the story gets to that
+ *   answer and are no sentence for the article; for
  *   the article writer, the same without the headline's sentence, since its form prints no
  *   headline; for the judge, that apart from the director's answers and the lines marked as
  *   theirs, the lines are the writer's notes, neither the record nor the director's words.

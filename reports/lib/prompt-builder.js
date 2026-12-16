@@ -414,9 +414,9 @@ function buildDirectorGuidanceSection(gateNotes = [], ...retired) {
  * `references/rules/mode-on-site.md` or `mode-remote.md`, read through lib/rule-set.js:
  * T8's mode part, Nova's position as the uninterested third party and what Nova could
  * witness. "Never votes" moved to the limits (limits.md), and the party to the limit on the
- * three stretches of time. Since phase 18 the mode files are the approved text: the remote one
- * says the memories were turned in to Nova and the players sent "tips and messages" besides,
- * the director's words (R6).
+ * three stretches of time. Since phase 18 the mode files are the approved text. Since 2026-12-15
+ * the remote one says what the director's notes hold reached Nova as anonymous tips, which the
+ * article reports as what happened, with no account of how Nova knows.
  *
  * Phase 4 (R14; brief 4.13): every theme's block is its own mode file, from the rules
  * folder its config names. The detective's one-line blocks, which served its writers of

@@ -1098,6 +1098,8 @@ describe("4.5: the story meeting's rounds in the revision context", () => {
     // Piece 3 (brief 3C, R3): the scope names the angle the director has open, and keeps the rest.
     expect(text).toContain(`The director asked for a reweave at the story meeting of the angle they have open, a1 ("The Room Voted Overdose. The Ledger Kept Talking."). This rework fits the director's changes on that angle and on its threads into it: E1 and E2 in <HAND_EDITS>.`);
     expect(text).toMatch(/keeps every other line word for word/);
+    // The director, 2026-12-15: on 121126 a note naming the central argument changed no line that states it.
+    expect(text).toContain('When the note says what the article argues, that reaches every line of the angle the director did not write: its card line, its story, its threads\' lines and its connections are rewritten wherever they make some other point.');
     expect(text).not.toContain('This rework fixes the must-fix items');
     expect(text).not.toContain("THE DIRECTOR'S NOTE:");
     expect(text).not.toContain('EVALUATION SUMMARY');
