@@ -371,8 +371,8 @@ SECTION 4: THE BRIEF AND YOUR PART (<brief>, then <job-weave>)
     // headline: the article's own printed line; gist: one sentence for the angle's card
     // story: two or three sentences; question: the question it carries
     // lands: what the players find of themselves in it, and what it says about the real world when the session gives it something to say
-    // ends: what Nova concludes, who is better off and what they can do now; threads: the ids of the threads it tells, in its order
-  fromYourNotes,                 // the director's own words angle 1 rests on, only when angle 1 is their read
+    // ends: Nova's answer to the question, which is what the article argues; threads: the ids of the threads it tells, in its order
+  fromYourNotes,                 // the director's own read of the session, the whole of it, only when angle 1 argues it
   threads: [{ id, name, line, verdict?, evidence }],
     // a name that says what happened, with its people, and one line in plain words
     // verdict: true on the thread that carries the verdict, which every angle tells

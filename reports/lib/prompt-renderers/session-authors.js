@@ -234,7 +234,7 @@ function guestReporterLine(sessionConfig, theme) {
   const turnIns = reporters.map((reporter) => {
     const names = reporter.firstName === reporter.name || !firstNameIsTheirs(reporter, reporters)
       ? reporter.name : `${reporter.name} or ${reporter.firstName}`;
-    return `Each memory turned in under the name ${names} is reporting ${reporter.name} filed to ${entry.name} for this article.`;
+    return `Each memory whose source is given as ${names} is reporting ${reporter.name} filed to ${entry.name} for this article.`;
   });
   return [byline, ...turnIns].join(' ');
 }

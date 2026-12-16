@@ -290,7 +290,7 @@ ${content.trim()}
  * and what each kind asks of the writer. A note sent with a send-back was acted on at its stop and
  * is not undone; a note sent with an approval has reached no writer yet.
  */
-const GATE_NOTES_PREAMBLE = "The director's notes from the stops so far, in order, in the director's own words. A note sent with a send-back was acted on at that stop: do not undo what it asked for. A note sent with an approval has not been acted on yet: act on it where it bears on your work.";
+const GATE_NOTES_PREAMBLE = "The director's notes from the stops so far, in order, in the director's own words. What a note says about what the article argues, or about what something in the session meant, holds for all the work after it. A note sent with a send-back was also acted on at that stop: do not undo what it asked for. A note sent with an approval has not been acted on yet: act on it where it bears on your work. Where two notes differ, the later one stands.";
 
 /**
  * The director's standing notes as a prompt paragraph (spec 2026-09-19 §5.3).

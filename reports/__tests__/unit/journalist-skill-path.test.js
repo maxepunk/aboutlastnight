@@ -707,11 +707,11 @@ describe('the skill reads what the pipeline reads (phase 18, run 3)', () => {
     });
   });
 
-  it("the record names a turn-in's name as the writers' record does: name given, or no name given", () => {
+  it("the record gives a turn-in's source as the writers' record does: the person who chose to be known, or an anonymous tip (the director, 2026-12-15)", () => {
     const doc = FILES['schemas.md'];
     const block = doc.slice(doc.indexOf('### analysis/evidence-bundle.json')).match(/```\n([\s\S]*?)\n```/)[1];
-    expect(block).toContain('"turnedIn": "no name given | name given: <name>"');
-    expect(block).not.toMatch(/anonymous/i);
+    expect(block).toContain('"turnedIn": "anonymous tip | source who chose to be known: <name>"');
+    expect(block).not.toMatch(/name given/i);
   });
 });
 

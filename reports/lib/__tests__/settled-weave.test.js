@@ -201,7 +201,7 @@ describe('renderSettledWeave: the angle the director settled (briefs 4.5 and 3B)
       threads: [{ id: 't1', name: 'n', line: 'l', verdict: true, evidence: [piece(['ledger'], 'x')] }], connections: [], questions: []
     }, []);
     expect(own).not.toMatch(/[–—]/);
-    expect(own.replace("WHERE IT ENDS UP is Nova's answer to the QUESTION.", '')).not.toMatch(/Nova|NovaNews|detective/i);
+    expect(own.replace("WHERE IT ENDS UP is Nova's answer to the QUESTION, and it is what the article argues.", '')).not.toMatch(/Nova|NovaNews|detective/i);
   });
 });
 
@@ -386,9 +386,9 @@ describe("Run 2h: the settled angle, by who reads it (R46, R52)", () => {
   const THREADS = 'The threads in the story come in the order the angle tells them.';
   const LEFT_OUT = 'The threads the angle leaves out come after them, by name.';
   const CONNECTIONS = 'Under each connection is the evidence that shows it.';
-  const SHARED = "WHERE IT ENDS UP is Nova's answer to the QUESTION. FROM THE DIRECTOR'S NOTES, when it is there, is the director's own read of the session, which this angle rests on.";
-  const FOR_THE_MAP = "The headline is printed as it stands. The other lines here, the director's own among them, say what the article argues. None of them is a sentence for the article.";
-  const FOR_THE_ARTICLE = "The lines here, the director's own among them, say what the article argues. None of them is a sentence for the article.";
+  const SHARED = "WHERE IT ENDS UP is Nova's answer to the QUESTION, and it is what the article argues. FROM THE DIRECTOR'S NOTES, when it is there, is the director's own read of the session, which this angle argues.";
+  const FOR_THE_MAP = "The headline is printed as it stands. The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.";
+  const FOR_THE_ARTICLE = "The other lines here, the director's own among them, are how the story gets to that answer. None of the lines here is a sentence for the article.";
   const FOR_THE_JUDGE = "Apart from the director's answers and the lines marked as the director's, the lines here are the writer's notes. They are not the record and not the director's words.";
 
   describe("'map': the map writer and the map's rework", () => {

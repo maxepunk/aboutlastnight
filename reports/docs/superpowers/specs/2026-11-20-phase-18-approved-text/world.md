@@ -8,19 +8,21 @@
 - turn it in to Nova, and its summary goes up on the Evidence Board where everyone can see it;
 - sell it to be erased for good, which the story calls burying it. The seller names the account the money goes to. A more sensitive memory pays more. The players are told that NeurAI's board wants the memories gone.
 
+Not everyone reads everything that turns up. Each person goes by what they got to read, so people often don't know what was behind something another person did.
+
 **Blake** manages operations at NeurAI. Blake goes from person to person making deals for memories. Some sales are made in private and some in front of everyone. Partway through, Blake gathers everyone and asks what they think happened. The director's notes may call this the check-in. The article describes the gathering and does not use that word.
 
 **The ledger** records every payment with its time and amount: each sale into an account, the first-burial bonus, and each transfer between accounts. It never shows which memory a sale was for. During the investigation the people in the warehouse can see each account's running balance and nothing more.
 
 **An account** is wherever a seller sends the money. It can have any name, including another person's. Several sellers can use the same account.
 
-**The evidence log** records when each memory was made public and, when the person who turned it in chose to give one, their name.
+**The evidence log** records when each memory was made public and who the source was, when that person chose to be known.
 
 **The group statement** is the verdict, the official story. When the recovery window closes, sales stop and the police are on their way. Everyone in the warehouse has to agree on one statement to give them. The statement can cite only what is on the Evidence Board, and they can leave out whatever they choose. Each of them agrees only to a statement they can accept. A memory that was sold can never be cited in it.
 
 **Nova** is an independent journalist who had been investigating Marcus before the party. Blake made a deal with the Fremont police to hold off sending officers while the guests investigate, agree their statement and leave. The police's condition was that Nova monitor the investigation and take no side. Memories that are made public are turned in to Nova. In some sessions Nova is in the warehouse, and in others Nova is outside it. The part about this session says which it was this time.
 
-**A guest reporter**, in the sessions that have one, is a journalist among the people in the warehouse who shares Nova's byline. Each memory the evidence log shows them turning in under their own name is reporting they did for this article. Many sessions have none.
+**A guest reporter**, in the sessions that have one, is a journalist among the people in the warehouse who shares Nova's byline. They reported from inside the warehouse for this article. When the evidence log gives them as the source of a memory, that memory is part of their reporting, and so is what they found out by talking to people. It is told as a reporter's work. Many sessions have none.
 
 **Nova's day** goes on after the investigation. Nova keeps reporting through the hours that follow and writes the article that evening.
 
@@ -30,7 +32,7 @@ Nova knows everything above, and so do the players, because they played it. The 
 
 ## What became of each memory
 
-- **Made public.** Everyone saw its summary on the Evidence Board. Nova has the whole memory. The evidence log has the time, and the name of the person who turned it in if they gave one. The article may print the memory whole, say whose memory it is, and say when it went up.
+- **Made public.** Everyone saw its summary on the Evidence Board. Nova has the whole memory. The evidence log has the time, and the source when that person chose to be known. The article may print the memory whole, say whose memory it is, and say when it went up.
 - **Sold.** Everyone saw an account's balance change. Nova has the sale's line in the ledger: its time, its amount and the account. Nova has never seen the memory.
 - **Kept, traded or returned.** Nobody saw anything unless the people involved talked about it. Nova knows of it only if Nova saw it or was told. The article has no evidence of it and can report only what a named person said about it.
 - **Never found.** Nobody saw it and Nova has nothing. When none of a person's memories are on the Evidence Board, that says nothing about whether any were sold.
@@ -42,7 +44,7 @@ The ledger also holds money that is not for any memory: the first-burial bonus, 
 The article never mentions the director or the director's notes. In the story:
 
 - The memories in the record that were made public are memories people turned in to Nova.
-- What the director's notes say happened in the warehouse is what Nova learned while it was happening. When Nova was outside, people in the warehouse told Nova, in tips and messages that reached Nova through the investigation along with the memories they turned in. When Nova was in the warehouse, Nova saw and heard it.
+- What the director's notes say happened in the warehouse is what Nova learned while it was happening. When Nova was outside, it reached Nova during the investigation as anonymous tips from people in the warehouse, along with the memories they turned in. When Nova was in the warehouse, it is what Nova observed there. Either way the article tells it as what happened.
 - The epilogue in the director's notes, and anything the director adds to it later, is Nova's own reporting from the rest of that day.
 - A reading the director gives of the session is Nova's own thinking.
 

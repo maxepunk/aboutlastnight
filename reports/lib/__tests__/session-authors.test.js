@@ -48,10 +48,10 @@ const EXPOSURES = [
 ];
 // The read's section 14, word for word, for one reporter and for two
 const GUEST_LINE = "The guest reporter: Dana Okafor (Contributing Reporter) shares this article's byline. " +
-  'Each memory turned in under the name Dana Okafor or Dana is reporting Dana Okafor filed to Nova for this article.';
+  'Each memory whose source is given as Dana Okafor or Dana is reporting Dana Okafor filed to Nova for this article.';
 const TWO_LINE = "The guest reporters: Dana Okafor (Contributing Reporter) and Remi Vale (Field Reporter) share this article's byline. " +
-  'Each memory turned in under the name Dana Okafor or Dana is reporting Dana Okafor filed to Nova for this article. ' +
-  'Each memory turned in under the name Remi Vale or Remi is reporting Remi Vale filed to Nova for this article.';
+  'Each memory whose source is given as Dana Okafor or Dana is reporting Dana Okafor filed to Nova for this article. ' +
+  'Each memory whose source is given as Remi Vale or Remi is reporting Remi Vale filed to Nova for this article.';
 
 describe("on site, the character-IDs parse and the photo enrichment know Nova's names (R4)", () => {
   const ANALYSES = {
@@ -278,19 +278,19 @@ describe('each guest reporter, when the session has any (R5)', () => {
       const line = guestReporterLine({ guestReporters: [GUEST, SECOND, { name: 'Kit Arden', role: '' }] }, 'journalist');
       expect(line.startsWith("The guest reporters: Dana Okafor (Contributing Reporter), Remi Vale (Field Reporter) and Kit Arden share this article's byline. "))
         .toBe(true);
-      expect(line.endsWith('Each memory turned in under the name Kit Arden or Kit is reporting Kit Arden filed to Nova for this article.')).toBe(true);
+      expect(line.endsWith('Each memory whose source is given as Kit Arden or Kit is reporting Kit Arden filed to Nova for this article.')).toBe(true);
     });
 
     it('prints a one-word name once, and no parentheses with no role', () => {
       expect(guestReporterLine({ guestReporters: [{ name: 'Dana', role: '' }] }, 'journalist'))
-        .toBe("The guest reporter: Dana shares this article's byline. Each memory turned in under the name Dana is reporting Dana filed to Nova for this article.");
+        .toBe("The guest reporter: Dana shares this article's byline. Each memory whose source is given as Dana is reporting Dana filed to Nova for this article.");
     });
 
     it('names no first name two reporters share, as the mark marks neither', () => {
       expect(guestReporterLine({ guestReporters: [GUEST, { name: 'Dana Vale', role: '' }] }, 'journalist')).toBe(
         "The guest reporters: Dana Okafor (Contributing Reporter) and Dana Vale share this article's byline. " +
-        'Each memory turned in under the name Dana Okafor is reporting Dana Okafor filed to Nova for this article. ' +
-        'Each memory turned in under the name Dana Vale is reporting Dana Vale filed to Nova for this article.'
+        'Each memory whose source is given as Dana Okafor is reporting Dana Okafor filed to Nova for this article. ' +
+        'Each memory whose source is given as Dana Vale is reporting Dana Vale filed to Nova for this article.'
       );
     });
 
@@ -368,7 +368,7 @@ describe('each guest reporter, when the session has any (R5)', () => {
     it('marks a guest who plays a roster character: the normal case', () => {
       const config = { roster: ['Vic', 'Dana'], guestReporters: [GUEST], exposures: [{ tokenId: 'ale003', exposer: 'Dana', time: '07:37 PM' }] };
       expect(guestTurnInName('Dana', config)).toBe('Dana (the guest reporter, Dana Okafor)');
-      expect(renderMorningTimeline(BUNDLE, config)).toContain('document: ale003 | name given: Dana (the guest reporter, Dana Okafor)');
+      expect(renderMorningTimeline(BUNDLE, config)).toContain('document: ale003 | source who chose to be known: Dana (the guest reporter, Dana Okafor)');
     });
 
     it('leaves a first name two reporters share unmarked, while each full name marks', () => {
@@ -381,12 +381,12 @@ describe('each guest reporter, when the session has any (R5)', () => {
 
     it("marks each reporter's turn-ins on the timeline", () => {
       const timeline = renderMorningTimeline(BUNDLE, withGuests([GUEST, SECOND]).sessionConfig);
-      expect(timeline).toContain('document: ale003 | name given: Dana (the guest reporter, Dana Okafor)');
-      expect(timeline).toContain('document: mor001 | name given: dana okafor (the guest reporter)');
-      expect(timeline).toContain('document: sar002 | name given: Remi (the guest reporter, Remi Vale)');
+      expect(timeline).toContain('document: ale003 | source who chose to be known: Dana (the guest reporter, Dana Okafor)');
+      expect(timeline).toContain('document: mor001 | source who chose to be known: dana okafor (the guest reporter)');
+      expect(timeline).toContain('document: sar002 | source who chose to be known: Remi (the guest reporter, Remi Vale)');
       for (const none of [withGuests([]), withOlderGuest(null)]) {
         const plain = renderMorningTimeline(BUNDLE, none.sessionConfig);
-        expect(plain).toContain('document: ale003 | name given: Dana\n');
+        expect(plain).toContain('document: ale003 | source who chose to be known: Dana\n');
         expect(plain).not.toContain('guest reporter');
       }
     });

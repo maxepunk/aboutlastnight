@@ -227,7 +227,8 @@ const TABLE_ORDER = { sale: 0, bonus: 1, transfer: 1, exposure: 2 };
  *
  * Phase 18, run 2b (the ledger's ruling after run 2): two of three recent sessions log most
  * turn-ins as "Nova (anon tip)". Nova made no memory public and a name is one the person gave,
- * so such a name is no name given. No game character's name holds the letters "anon".
+ * so such a turn-in prints as an anonymous tip, and a name prints as the source who chose to be
+ * known (the director, 2026-12-15). No game character's name holds the letters "anon".
  *
  * Phases 14 and 15 (R5): a name that is the guest reporter's, by their full name or their
  * first name in any case, is marked as theirs (session-authors.js guestTurnInName):
@@ -335,7 +336,7 @@ function timelineEventText(event) {
     case 'sale':
       return `sale | ${accountAmountFields(event.account, event.amount)}`;
     case 'exposure':
-      return `memory turned in | document: ${event.documentId} | ${event.exposer ? `name given: ${event.exposer}` : 'no name given'}`;
+      return `memory turned in | document: ${event.documentId} | ${event.exposer ? `source who chose to be known: ${event.exposer}` : 'anonymous tip'}`;
     case 'bonus':
       return `first-burial bonus | paid to: ${fieldText(event.toAccount)} | amount: ${fieldText(event.amount, formatAmount)}`;
     case 'transfer':
@@ -359,7 +360,7 @@ function timelineEventLine(event) {
 // the time-of-day line says which (session-clock.js timeOfDayLine), so no label here names it.
 const TIMELINE_INTRO = 'The investigation in time order: the ledger and the evidence log merged, each logged time at the hour the investigation ran. ' +
   'A sale is a sold memory\'s ledger line: the account paid, the amount and the time. ' +
-  'A memory turned in gives the memory\'s document id, and the name the person who turned it in gave, if they gave one. ' +
+  'A memory turned in gives the memory\'s document id, and its source when that person chose to be known. ' +
   'Events logged in the same minute sit under that minute, in no known order.';
 
 /**

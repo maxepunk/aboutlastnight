@@ -208,22 +208,22 @@ describe('the default root, which a test can point at the stubs', () => {
  * The hash is sha256 of the file's bytes, and the length is in characters.
  */
 const RULE_FILE_PINS = {
-  world: ['191569ff5475068322fd4d392132ef5101dc832e72de91bcac1b5018e15e3e3a', 5763,
-    'phase 18, run 2c: the group statement\'s line as the director approved it on 2026-11-24'],
-  limits: ['c46d70bc7eccabcf18bba1d43eebd1a59851d73f93077431124a2668740db5c2', 9692,
-    'phase 18, run 2h: the sentence on "we" for a session where Nova was in the warehouse, as the director approved it on 2026-11-24'],
-  'mode-on-site': ['8fbacd078d0c52df7185128d1408c090cc6f769fca1d44997545eed7bbc559bd', 1012,
-    'phase 18: the text the director settled on 2026-11-20'],
-  'mode-remote': ['e0c7db4180d5595bc8f7048347c443e311c264b690347e933638642af72e2e5a', 749,
-    'phase 18: the text the director settled on 2026-11-20'],
-  brief: ['4a092808793901714d8e2b02a5548a0c8b1223b9d0b2450275246ade4aff6351', 9715,
-    'phase 18, run 2h: the evidence the argument needs, in "Nova", as the director approved it on 2026-11-24'],
-  'job-weave': ['76cfb96817da8edd7bfa90e8ebbe0b5e0593c0325b359ff2bc47b0221ba27837', 8253,
-    'the endings pass: how an angle\'s question is chosen, where it ends up and why it lands, as the director approved it on 2026-12-03'],
-  'job-map': ['0b689f706af16dea27253433a59a202e3516141e6bdf9ffe142b6730bff12f1c', 5417,
-    "phase 18, run 2h: a section's heading says what the section is about and does not give away what it finds, as the director approved it on 2026-11-24"],
-  'job-article': ['6dbb8d529b0ada6b065c6a27242069e30192bd3defb4cc2675671fd7b786cfd5', 3068,
-    "phase 18, run 2h: what a card's headline and a sidebar entry's lines say, as the director approved it on 2026-11-24"]
+  world: ['f82cc332cbe1b9e6387e52b6456934f8b22f8e04f67060a345c6ff3cfe64060c', 6084,
+    "the argument pass: what each person has read, the guest reporter, an anonymous source and what the director's notes are in the story, as the director approved it on 2026-12-15"],
+  limits: ['1871a8bce8ed0a0b071b5c6d276a9d5fee8ca36803cf8b4285401d2afa8ba9ff', 10181,
+    'the argument pass: who the limits are for, what a person had read, and every memory made public as an anonymous tip unless its source chose to be known, as the director approved it on 2026-12-15'],
+  'mode-on-site': ['7e2a1b756555fcf0298bf2e295c99ae6cb1b844cc3230881b7085b52522df4e5', 1112,
+    "the argument pass: the director's notes are what Nova observed, told as what happened, as the director approved it on 2026-12-15"],
+  'mode-remote': ['c8a260f7dbee0dfc250581a37b273698549e80744abb9fd6cbcc8cf47d852553', 915,
+    "the argument pass: the director's notes are anonymous tips, told as what happened, with no account of how Nova knows, as the director approved it on 2026-12-15"],
+  brief: ['16577101bd1f43f9b20e13dac8e3c8b5e3d1c93014ce73f28adb0bf8e4cc7f22', 11511,
+    'the argument pass: the argument as what was going on behind the statement, what people had read as the reason for what they did, and a gap worked as a lead, as the director approved it on 2026-12-15'],
+  'job-weave': ['c3842aecaedbae4f8fe4298c17e36b9f7989d0e5fa84b40a1ad984a5ae995f1c', 8812,
+    "the argument pass: the director's read as the first angle's argument, a question whose answer has to be worked out, and the ending as that argument, as the director approved it on 2026-12-15"],
+  'job-map': ['2fdadb75e801012742e4671f6bf5e096517179e4e9c8947328b3835068fab65e', 5823,
+    "the argument pass: a step as what something shows about Nova's answer, and the evidence that could have led somebody to a choice, as the director approved it on 2026-12-15"],
+  'job-article': ['4b59d00a6916200c2608a393e2fbe7e7880b599f4183e80a39dc50286789449b', 3198,
+    'the argument pass: the map followed where it differs from the angle, and the guest reporter, as the director approved it on 2026-12-15']
 };
 
 describe('the rule files', () => {

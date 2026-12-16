@@ -49,7 +49,7 @@ The character whose memory it is: the point of view the memory records. The arti
 _Avoid_: author, source
 
 **Exposer**:
-The player who turned a memory in to Nova. The code's word; the rule files and the writers say "the person who turned it in". Anonymous unless the evidence log carries a name or the director's own words (the notes, a correction at the input review, the accusation as written, an answer at the story meeting, or a note sent at a stop) record who turned it in. A name on a turn-in is the player taking public credit: an honest attribution, which the article may print. Never assumed to be the owner.
+The player who turned a memory in to Nova. The code's word; the rule files and the writers say "the person who turned it in". Anonymous unless the evidence log carries a name or the director's own words (the notes, a correction at the input review, the accusation as written, an answer at the story meeting, or a note sent at a stop) record who turned it in. Nova keeps a source anonymous, to protect them, unless that person chose to be known. For a guest reporter the memory is their reporting for the article. Anyone else who chose to be known, which is rare, had an in-world reason, and the article tells it when the reason bears on the thesis. Never assumed to be the owner.
 _Avoid_: source, submitter
 
 **Ledger**:
@@ -93,7 +93,7 @@ The NovaNews reporter who writes the article, in the first person. An independen
 _Avoid_: the writer (the model pass), the narrator
 
 **Guest reporter**:
-A journalist working the room who shares Nova's byline for what they contributed, named when the session starts. Each memory they turned in under their name is reporting they filed to Nova for the article. A session may have more than one, each held apart; many have none.
+A journalist working the room who shares Nova's byline for what they contributed, named when the session starts. Each memory the evidence log gives them as the source of is reporting they filed to Nova for the article, and so is what they found out by talking to people. A session may have more than one, each held apart; many have none.
 _Avoid_: co-author, second reporter
 
 **Writer**:
@@ -137,7 +137,7 @@ What the arc writer brings to the story meeting: the angles, the threads they dr
 _Avoid_: interweaving plan, structure
 
 **Connection**:
-A point where two threads touch, said in plain words: a shared person, a moment, a document or a line, with the evidence that shows it underneath. A cause counts as a connection only when the record shows it.
+A point where two threads touch, said in plain words: a shared person, a moment, a document or a line, with the evidence that shows it underneath. A cause is stated as fact only when the record shows it. When the evidence points to one, it is said as what Nova believes.
 _Avoid_: bridge, link, callback
 
 **Verdict**:
@@ -149,11 +149,11 @@ The answer Nova argues by the end. When the director gives one, in the notes or 
 _Avoid_: key tension, hook, primary arc
 
 **Throughline**:
-The question that carries the thesis. It opens early and runs through every section, each section carrying it forward from its own angle and leaving it sharper, until the thesis lands at the convergence.
+The question that carries the thesis. Its answer has to be worked out: one thing everyone saw, or one piece of the epilogue, never answers it. It opens early and runs through every section, each section carrying it forward from its own angle and leaving it sharper, until the thesis lands at the convergence.
 _Avoid_: thread (an arc), theme
 
 **Convergence**:
-The point near the end where the threads meet and the thesis lands. Each angle says where it ends up in a sentence or two of plain words: what Nova concludes, who is better off and what they can do now. The article says it once and sharply, in this session's names and sums.
+The point near the end where the threads meet and the thesis lands. Each angle says where it ends up in a sentence or two of plain words: Nova's answer to the question, which is what the article argues. Who is better off belongs in it when that shows why things went as they did. The article says it once and sharply, in this session's names and sums.
 _Avoid_: climax, resolution, payoff (a detail planted early coming back)
 
 **Whiteboard**:

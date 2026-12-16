@@ -349,24 +349,25 @@ describe('record view: the limits\' words (phase 18)', () => {
     expect(out.split('\n')[1]).toBe(
       'The investigation in time order: the ledger and the evidence log merged, each logged time at the hour the investigation ran. ' +
       'A sale is a sold memory\'s ledger line: the account paid, the amount and the time. ' +
-      'A memory turned in gives the memory\'s document id, and the name the person who turned it in gave, if they gave one. ' +
+      'A memory turned in gives the memory\'s document id, and its source when that person chose to be known. ' +
       'Events logged in the same minute sit under that minute, in no known order.'
     );
   });
 
   // Review focus 5: a guest reporter's memory on the timeline.
-  it('prints a memory turned in with the name given, the guest reporter\'s mark after it, and with no name given', () => {
+  it('prints a memory turned in with its source when that person chose to be known, the guest reporter\'s mark after it, and as an anonymous tip otherwise', () => {
     const lines = renderMorningTimeline(timelineBundle(), config).split('\n').filter((l) => l.startsWith('- '));
-    expect(lines).toContain('- 07:30 AM | memory turned in | document: ale003 | name given: Ashe');
-    expect(lines).toContain('- 07:35 AM | memory turned in | document: ash003 | no name given');
-    expect(lines).toContain('- 07:40 AM | memory turned in | document: tay001 | name given: Taylor (the guest reporter, Taylor Chase)');
+    expect(lines).toContain('- 07:30 AM | memory turned in | document: ale003 | source who chose to be known: Ashe');
+    expect(lines).toContain('- 07:35 AM | memory turned in | document: ash003 | anonymous tip');
+    expect(lines).toContain('- 07:40 AM | memory turned in | document: tay001 | source who chose to be known: Taylor (the guest reporter, Taylor Chase)');
   });
 
   // Phase 18, run 2b (brief I; the ledger's ruling after run 2): two of three recent sessions log
   // most turn-ins as "Nova (anon tip)". Nova made no memory public and a name is one the person
-  // gave, so a logged name that says "anon", in any case, is no name given. No game character's
+  // gave, so a logged name that says "anon", in any case, is an anonymous tip (the director, 2026-12-15:
+  // every tip is anonymous unless its source chose to be known). No game character's
   // name holds those letters.
-  it('prints a logged name that says "anon", in any case, as no name given', () => {
+  it('prints a logged name that says "anon", in any case, as an anonymous tip', () => {
     const anonConfig = {
       exposures: [
         { tokenId: 'ale003', exposer: 'Nova (anon tip)', time: '07:30 PM' },
@@ -375,15 +376,18 @@ describe('record view: the limits\' words (phase 18)', () => {
       ]
     };
     const lines = renderMorningTimeline(timelineBundle(), anonConfig).split('\n').filter((l) => l.startsWith('- '));
-    expect(lines).toContain('- 07:30 AM | memory turned in | document: ale003 | no name given');
-    expect(lines).toContain('- 07:35 AM | memory turned in | document: ash003 | no name given');
-    expect(lines).toContain('- 07:40 AM | memory turned in | document: tay001 | no name given');
-    expect(lines.join('\n')).not.toMatch(/name given:|anon/i);
+    expect(lines).toContain('- 07:30 AM | memory turned in | document: ale003 | anonymous tip');
+    expect(lines).toContain('- 07:35 AM | memory turned in | document: ash003 | anonymous tip');
+    expect(lines).toContain('- 07:40 AM | memory turned in | document: tay001 | anonymous tip');
+    expect(lines.join('\n')).not.toMatch(/chose to be known|Nova \(anon|ANON\b|Anon\./);
   });
 
   it('keeps sale, first-burial bonus and transfer as they were, and prints none of the old words', () => {
     const out = renderRecordView(timelineBundle(), { sessionConfig: config });
     expect(out).toContain('| sale | account: Melanie | amount: $75,000');
-    expect(out).not.toMatch(/exposure|exposed|anonymous|buried|named:|layer=/i);
+    // The director, 2026-12-15: a memory turned in is an anonymous tip unless its source chose to be
+    // known, so the log says so. "Anonymous" is the one word the view takes back from the old ones.
+    expect(out).not.toMatch(/exposure|exposed|buried|named:|layer=/i);
+    expect(out.match(/anonymous/gi)).toEqual(['anonymous']);
   });
 });

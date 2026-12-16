@@ -25,16 +25,16 @@ const { EVIDENCE_PIECE_SCHEMA } = require('../evidence');
  * 4.13), so this text names no narrator, publication or form of output.
  */
 const WEAVE_SYSTEM_PROMPT = `YOUR ROLE:
-Read the record and the director's account of the session, find the threads of the session's story, and pitch the angles the article could take, each a story told through those threads. The director reads the angles at the story meeting, picks one, changes what they choose, and settles it; every later writer works from the angle the director settles.`;
+Read the record and the director's account of the session. Work out what was going on while these people arrived at the statement they gave the police, find the threads that show it, and pitch the angles the article could take, each an argument told through those threads. The director reads the angles at the story meeting, picks one, changes what they choose, and settles it; every later writer works from the angle the director settles.`;
 
 /** Each printed field of an angle (lib/weave.js ANGLE_FIELDS), with what it holds. */
 const ANGLE_FIELD_SCHEMAS = {
   headline: { type: 'string', description: 'The headline the article would print for this angle' },
-  gist: { type: 'string', description: 'One sentence that sums the angle up, for its card' },
-  story: { type: 'string', description: 'The story, in two or three sentences' },
-  question: { type: 'string', description: 'The question the article asks near its top and answers at its end' },
+  gist: { type: 'string', description: 'One sentence that says what the article argues, for its card' },
+  story: { type: 'string', description: 'The story that takes a reader from the question to the answer, in two or three sentences' },
+  question: { type: 'string', description: 'The question the article asks near its top and answers at its end, one whose answer has to be worked out' },
   lands: { type: 'string', description: 'Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say' },
-  ends: { type: 'string', description: 'Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two' }
+  ends: { type: 'string', description: "Where it ends up: Nova's answer to the question, which is what the article argues, in a sentence or two" }
 };
 
 /**
@@ -65,7 +65,7 @@ const WEAVE_SCHEMA = {
     },
     fromYourNotes: {
       type: 'string',
-      description: "The director's own words angle 1 rests on: one unbroken passage, copied exactly from the director's notes or corrections. Present only when angle 1 starts from the director's read"
+      description: "The director's own read of the session, which angle 1 argues: the whole of it, as one unbroken passage, copied exactly from the director's notes or corrections. Present only when angle 1 starts from the director's read"
     },
     threads: {
       type: 'array',

@@ -132,14 +132,18 @@ describe('the arc writer writes one weave in one call', () => {
     // Phase 18 (B; the read, part 2): the task points at <job-weave> by name, and cites no rule by number.
     expect(task).toContain('<job-weave> below says what an angle, a thread and a connection are, and how each line is said.');
     expect(task).toContain('**questions**: the questions <job-weave> allows, each with what its answer changes in print as "changes"');
-    expect(task).toContain("when angle 1 is the director's read, the words it rests on");
+    expect(task).toContain("when angle 1 is the director's read, that read, the whole of it: one unbroken passage");
     expect(task).toContain('The thread that carries the verdict has "verdict": true.');
     expect(task).not.toMatch(/\b[TC]\d{1,2}\b|<craft-|the room/);
-    // R17: the format echoes three field descriptions in the read's shorter words.
-    expect(format).toContain('"question": "The question the article asks near its top and answers at its end"');
-    // The endings pass (2026-12-03): the two lines of a pitch the ending rests on, in the words the director approved.
+    // The argument (the director, 2026-12-15): the card line says what the angle argues, the question
+    // is one whose answer has to be worked out, and the director's read is copied whole.
+    expect(format).toContain('"gist": "One sentence that says what the article argues, for its card"');
+    expect(format).toContain('"question": "The question the article asks near its top and answers at its end, one whose answer has to be worked out"');
+    expect(format).toContain('"fromYourNotes": "The director\'s own read of the session, the whole of it, copied exactly"');
+    expect(task).toContain('where it **ends** up, which is the argument;');
+    // "Why it lands" as the endings pass left it (2026-12-03); "where it ends up" is the argument again (2026-12-15).
     expect(format).toContain('"lands": "Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say"');
-    expect(format).toContain('"ends": "Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two"');
+    expect(format).toContain('"ends": "Where it ends up: Nova\'s answer to the question, which is what the article argues, in a sentence or two"');
     expect(format).toContain('"line": "Where the two threads connect, in one plain line"');
     expect(format).not.toMatch(/\b[TC]\d{1,2}\b/);
     // Run 2c (the wording doc, part 4): the task gives the writer's own share, and no longer the page's bound.

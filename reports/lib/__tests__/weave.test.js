@@ -189,13 +189,13 @@ describe("the weave's shape (WEAVE_SCHEMA), on a weave in 100226's shape", () =>
   it('every description in the schema is free of an em-dash and names no theme', () => {
     const text = JSON.stringify(WEAVE_SCHEMA);
     expect(text).not.toMatch(/[–—]/);
-    // Phase 18 (B, R17): "where it ends up" was Nova's answer to the question, in the read's words.
-    // The endings pass (2026-12-03): it is what Nova concludes, who is better off and what they can
-    // do now, and "why it lands" says what the article speaks to in the real world when the session
-    // gives it something to say. Nova is the one name the schema's descriptions carry, in the
-    // ending's line alone.
+    // "Where it ends up" is Nova's answer to the question, which is what the article argues (the
+    // director, 2026-12-15). The endings pass (2026-12-03) had made it what Nova concludes, who is
+    // better off and what they can do now, and the endings pitched after it listed where each person
+    // stood. "Why it lands" keeps that pass's words. Nova is the one name the schema's descriptions
+    // carry, in the ending's line alone.
     expect(text.match(/Nova/g)).toHaveLength(1);
-    expect(WEAVE_SCHEMA.properties.angles.items.properties.ends.description).toBe('Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two');
+    expect(WEAVE_SCHEMA.properties.angles.items.properties.ends.description).toBe("Where it ends up: Nova's answer to the question, which is what the article argues, in a sentence or two");
     expect(WEAVE_SCHEMA.properties.angles.items.properties.lands.description).toBe('Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say');
     expect(text).not.toMatch(/NovaNews|detective/i);
     expect(text).not.toMatch(/named exactly|receipt/i);

@@ -182,7 +182,7 @@ describe('<DIRECTOR_GUIDANCE> standing notes (spec 2026-09-19 §5.3)', () => {
     // Phase 1 brief 1.1: an approval note has NOT been applied by a rework, so the
     // old blanket "each was already applied at its own gate" was a lie about it. Phase 18,
     // run 2h (R48): the paragraph's approved words say what each kind asks of the writer.
-    expect(section).toContain('A note sent with a send-back was acted on at that stop: do not undo what it asked for.');
+    expect(section).toContain('A note sent with a send-back was also acted on at that stop: do not undo what it asked for.');
     expect(section).toContain('A note sent with an approval has not been acted on yet: act on it where it bears on your work.');
     expect(section).not.toContain('outranks');
     const a = section.indexOf('- [the story meeting, sent back, round 1] Drop the vote arc.');

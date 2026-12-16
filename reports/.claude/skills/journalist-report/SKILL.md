@@ -55,7 +55,7 @@ Write `inputs/session-config.json`, with each guest reporter apart in `guestRepo
 ### 2. Copy the session report
 
 Copy the session report's rows into `inputs/orchestrator-parsed.json`, figures and times as written:
-- each exposure, with the name given on its turn-in, or no name given;
+- each exposure, with its source when that person chose to be known, or as an anonymous tip;
 - each sale: its time, amount and account;
 - the first-burial bonus, as one adjustment paid to the account its payment row credits. The game master's setup row and the reversal row on the bonus's holding account are bookkeeping, so leave both out;
 - each transfer, which the report books as two rows, a credit on the receiving account and a debit on the sending account whose detail reads "To<account>". Copy the pair as one adjustment, from the sender to the receiver, at the credit row's time;

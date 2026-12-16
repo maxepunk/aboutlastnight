@@ -706,9 +706,9 @@ describe('the remote reporter-mode message follows the remote mode block (phase 
   // since round 7 (R13): Nova never claims to have seen or heard the room, and the event
   // is told as a scene, attributed where it matters. It no longer sends every room event
   // through an attribution.
-  // Phase 18 (the read's part 5d): the fix says what the limits say. Nova was outside, was told
-  // what happened, and names who told Nova only where the director's notes say.
-  it('keeps its prefix and tells the rework Nova was told, naming who told Nova only where the notes say', () => {
+  // The director, 2026-12-15: a journalist reports what happened, and never spells out how Nova
+  // knows it. The fix no longer sends the rework to say that Nova was told.
+  it('keeps its prefix and tells the rework to tell the moment as what happened, with no account of how Nova knows', () => {
     const result = factCheckContentBundle(baseArgs({
       reportingMode: 'remote',
       contentBundle: {
@@ -719,7 +719,7 @@ describe('the remote reporter-mode message follows the remote mode block (phase 
     expect(result.structuralIssues).toHaveLength(1);
     const [message] = result.structuralIssues;
     // The console groups this message under reporter-mode violations by this prefix.
-    expect(message).toBe('Reporter-mode violation (remote): "i was in the room". In this session Nova was outside the warehouse and saw and heard nothing inside it. Nova was told what happened and does not write as an eyewitness. Tell the moment as something Nova was told, and name the person who told Nova only when the director\'s notes say who it was.');
+    expect(message).toBe('Reporter-mode violation (remote): "i was in the room". In this session Nova was outside the warehouse and saw and heard nothing inside it. Tell the moment as what happened, without Nova seeing or hearing it and without saying that Nova was told.');
     expect(message).not.toContain("attributing the room's events to the people in it");
     expect(message).not.toContain("the room's events reached Nova from people in it");
     expect(message).not.toContain('at most once');
@@ -752,7 +752,7 @@ describe('repeated absence statements, remote only (phase 2, 2.6)', () => {
     expect(advisories[0]).toMatch(/^Absence stated 2 times \(remote\): "I was not there", "I was not in that room"\./);
     // Phase 18 (the read's part 5d): the players know where Nova was; it comes up only when
     // something Nova tells them depends on it. The count that triggers it stays more than one.
-    expect(advisories[0]).toBe('Absence stated 2 times (remote): "I was not there", "I was not in that room". The players know where Nova was. It comes up only when something Nova is telling them depends on it.');
+    expect(advisories[0]).toBe('Absence stated 2 times (remote): "I was not there", "I was not in that room". The players know where Nova was, so the article doesn\'t bring it up.');
     expect(advisories[0]).not.toContain("attributing the room's events to the people in it");
     expect(advisories[0]).not.toContain('at most once');
     expect(result.structuralIssues).toEqual([]);
@@ -1595,12 +1595,12 @@ describe('the fix lines follow the rules (phase 3, 3.4)', () => {
     expect(carried).toEqual([]);
   });
 
-  // Phase 18 (the read's part 5d): Nova was told what happened and does not write as an
-  // eyewitness, and the line cites no rule by number.
-  it('the remote fix line has Nova told what happened, never an eyewitness', () => {
+  // The director, 2026-12-15: the moment is told as what happened, with neither a witness nor an
+  // "I was told", and the line cites no rule by number.
+  it('the remote fix line tells the moment as what happened, never as a witness and never as hearsay', () => {
     const [message] = remote('I was in the room when the vote turned.').structuralIssues;
     expect(message.startsWith('Reporter-mode violation (remote): "i was in the room".')).toBe(true);
-    expect(message).toContain('Nova was told what happened and does not write as an eyewitness.');
+    expect(message).toContain('Tell the moment as what happened, without Nova seeing or hearing it and without saying that Nova was told.');
     expect(message).not.toMatch(/\b[TC]\d{1,2}\b/);
   });
 

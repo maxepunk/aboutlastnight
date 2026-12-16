@@ -1568,17 +1568,14 @@ function factCheckContentBundle({
   if (mode === 'remote') {
     for (const phrase of PRESENCE_CLAIMS) {
       if (wholePhrase(phrase).test(normProse)) {
-        // Phase 3 (3.4): exposed memories reach Nova by turn-in, never as tips (spec T6, T8).
-        // Phase 3 (3.9): the remote mode block of round 7 (R13): Nova never claims to have
-        // seen or heard the room, and the event is told as a scene, attributed where it
-        // matters, not sourced sentence by sentence. Phase 18 (the read's part 5d; R9): the
-        // limit's words. Nova was told and did not see, and names who told Nova only when the
-        // director's notes say.
+        // The limit's words (phase 18, R9), as the director set them on 2026-12-15: Nova never
+        // claims to have seen or heard the warehouse from outside it, and never explains how Nova
+        // knows what happened there. The message used to send the rework to tell the moment "as
+        // something Nova was told", and drafts printed "I'm told".
         reporterHit(phrase, journalist
           ? `Reporter-mode violation (remote): "${phrase}". In this session Nova was outside the warehouse ` +
-            `and saw and heard nothing inside it. Nova was told what happened and does not write as an ` +
-            `eyewitness. Tell the moment as something Nova was told, and name the person who told Nova only ` +
-            `when the director's notes say who it was.`
+            `and saw and heard nothing inside it. Tell the moment as what happened, without Nova seeing or hearing ` +
+            `it and without saying that Nova was told.`
           : `Reporter-mode violation (remote): "${phrase}". This session was covered remotely: every ` +
             `exposure, observation and the verdict arrived as a tip from someone who was there. Show ` +
             `where each fact came from by attributing it to the people who told you, and state your ` +
@@ -1591,15 +1588,15 @@ function factCheckContentBundle({
     // 'repeatedAbsence' — ADVISORY (FACT_CHECK_ADVISORY_ONLY): one statement of
     // the absence is allowed. Phase 3 (3.9): for the journalist, as the remote mode
     // block of round 7 says (R13): once, early, and the room's events told as scenes
-    // after it. The detective keeps its line. Phase 18 (the read's part 5d; R9): the players
-    // know where Nova was, so it comes up only when something Nova tells them depends on it.
+    // after it. The detective keeps its line. The director, 2026-12-15: the players know where
+    // Nova was, so the article does not bring it up.
     // The count that triggers the advisory stays more than one.
     const absences = findAbsenceStatements(narratorText(bundle));
     if (absences.length > 1) {
       const message =
         `Absence stated ${absences.length} times (remote): ${absences.map(a => `"${a.statement}"`).join(', ')}. ` +
         (journalist
-          ? `The players know where Nova was. It comes up only when something Nova is telling them depends on it.`
+          ? `The players know where Nova was, so the article doesn't bring it up.`
           : `Say that you were not in the room at most once in the whole article, or not at all; ` +
             `everywhere else, show where each fact came from by attributing it to the people who told you.`);
       advisoryWarnings.push(message);

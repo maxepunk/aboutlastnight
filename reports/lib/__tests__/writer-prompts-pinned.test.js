@@ -619,11 +619,24 @@ const REPO = path.join(__dirname, '..', '..');
  *   are stubs here, so the new paragraphs of the weave writer's own part move no pin
  *   (lib/__tests__/rule-set.test.js RULE_FILE_PINS holds that file). The outline and article pins
  *   do not move.
+ * - The argument pass, as the director approved it on 2026-12-15
+ *   (docs/superpowers/specs/2026-12-15-the-argument-wording.md). Every writer: the paragraph over
+ *   the notes from the stops says that what a note says about what the article argues, or about what
+ *   something in the session meant, holds for all the work after it, and that the later of two notes
+ *   stands (+178); the timeline's intro gives a memory's source when that person chose to be known
+ *   (-14), and a turn-in with no name prints as "anonymous tip" where it printed "no name given"
+ *   (0). The map and article writers: the settled weave says WHERE IT ENDS UP is what the article
+ *   argues (+33) and the other lines are how the story gets there (+20 and +26). The weave writer:
+ *   the card line, the story, the question, where it ends up and the director's read in the OUTPUT
+ *   FORMAT (+117), the task's two bullets that name the argument and the whole read (+25), and its
+ *   role, which opens on working out what was going on (+87). outline-journalist 25585 -> 25802
+ *   (+217), article-journalist 27245 -> 27468 (+223), arcs-journalist 13177 -> 13570 (+393). The
+ *   rule files are stubs here, so their copy moves no pin.
  */
 const PINNED = {
-  'outline-journalist': ['1c2c5d57f9d868f857a6e4fbe83e9349c8f8416626ab327b4f7899aa463bf3d8', 25585],
-  'article-journalist': ['a9cb7b2d5b00a57d7a108efe6df94c78b49db513e5042ea8c3f11eaed715f27d', 27245],
-  'arcs-journalist': ['36359c060cf15b27b5523801354c76846d0e14d71f710bfdb05604c7fc4cadfe', 13177]
+  'outline-journalist': ['502c8d704a92b8eff016cac5e12d85bb4ab7005b577ab9df081f80a15342ec5b', 25802],
+  'article-journalist': ['b6168450a0628e298e33e18dda1ae36da27d3b3e1ff1f5e5bc78f9bfe3df3224', 27468],
+  'arcs-journalist': ['b56dc9239078d6e5e6c018ba8de6df079d7634eac8c898408c73a95de457d12c', 13570]
 };
 
 describe('the writers send exactly what they sent before the reworkers were built from them', () => {

@@ -639,7 +639,7 @@ describe('phase 3 (3.3): the arc calls read the rule set', () => {
       const prompt = buildWeaveSections(journalistState());
       expect(prompt.match(/^<RECORD>$/gm)).toHaveLength(1);
       expect(prompt.match(/^<investigation-timeline>$/gm)).toHaveLength(1);
-      expect(prompt).toContain('- 07:37 AM | memory turned in | document: ale003 | no name given\n- 07:50 AM | sale | account: Melanie | amount: $75,000');
+      expect(prompt).toContain('- 07:37 AM | memory turned in | document: ale003 | anonymous tip\n- 07:50 AM | sale | account: Melanie | amount: $75,000');
       expect(prompt).not.toContain('### Buried Transactions');
       expect(prompt).not.toContain('"shellAccount"');
       // Run 2b (R25): the account's sale once on the timeline, and its total once in FINANCIAL_SUMMARY.

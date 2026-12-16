@@ -56,7 +56,7 @@ The session report's rows, figures and times as written.
 
 ```
 {
-  "exposures": [{"memoryId": "<id>", "time": "<as logged>", "turnedIn": "no name given | name given: <name>"}],
+  "exposures": [{"memoryId": "<id>", "time": "<as logged>", "turnedIn": "anonymous tip | source who chose to be known: <name>"}],
   "sales": [{"time": "<as logged>", "amount": <number>, "account": "<account>"}],
   "adjustments": [{"kind": "bonus | transfer", "time": "<as logged>", "amount": <number>, "from": "<account> | null", "to": "<account>"}],
   "finalStandings": [{"account": "<account>", "total": <number>}],
@@ -108,7 +108,7 @@ One per session photo, the image analyzer's reply; `analysis/image-analyses-comb
   },
   "timeline": [
     {"minute": "<hh:mm AM|PM>", "events": [
-      {"kind": "exposure", "memoryId": "<id>", "turnedIn": "no name given | name given: <name>"},
+      {"kind": "exposure", "memoryId": "<id>", "turnedIn": "anonymous tip | source who chose to be known: <name>"},
       {"kind": "sale", "amount": <number>, "account": "<account>"},
       {"kind": "bonus", "amount": <number>, "account": "<account>", "loggedTime": "<as logged, only when the shift moved it>"},
       {"kind": "transfer", "amount": <number>, "from": "<account>", "to": "<account>", "loggedTime": "<as logged, only when the shift moved it>"}
@@ -147,8 +147,8 @@ The arc analyzer writes the weave: two or three angles over one shared set of th
 
 ```
 {
-  "angles": [{"id": "<angle id>", "headline": "<the headline the article would print>", "gist": "<one sentence that sums the angle up, for its card>", "story": "<the story, in two or three sentences>", "question": "<the question the article asks near its top and answers at its end>", "lands": "<why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say>", "ends": "<where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two>", "threads": ["<thread id>", "<thread id>"]}],
-  "fromYourNotes": "<the director's own words angle 1 rests on, copied exactly>",
+  "angles": [{"id": "<angle id>", "headline": "<the headline the article would print>", "gist": "<one sentence that says what the article argues, for its card>", "story": "<the story that takes a reader from the question to the answer, in two or three sentences>", "question": "<the question the article asks near its top and answers at its end, one whose answer has to be worked out>", "lands": "<why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say>", "ends": "<where it ends up: Nova's answer to the question, which is what the article argues, in a sentence or two>", "threads": ["<thread id>", "<thread id>"]}],
+  "fromYourNotes": "<the director's own read of the session, the whole of it, copied exactly>",
   "threads": [{"id": "<thread id>", "name": "<what happened, with its people, in a few plain words>", "line": "<the thread in one plain line>", "verdict": true, "evidence": [{"sources": ["<document id> | ledger | evidence-log | notes"], "shows": "<what the piece shows, with the words or figures that matter>", "stance": "supports | cuts-against"}]}],
   "connections": [{"id": "<connection id>", "joins": ["<thread id>", "<thread id>"], "line": "<where the two threads connect, in one plain line>", "kind": "person | moment | document | line", "evidence": [{"sources": ["<document id> | ledger | evidence-log | notes"], "shows": "<what the piece shows>", "stance": "supports | cuts-against"}]}],
   "questions": [{"id": "<question id>", "kind": "player | pronoun | figure", "about": "<the player's name; for a figure, the ledger entry's time and amount or the words someone said>", "question": "<the question>", "changes": "<what its answer changes in print>", "thread": "<the id of the thread its answer changes>", "answer": "<the director's answer, word for word>"}],

@@ -217,15 +217,15 @@ Return one JSON object in this shape:
     {
       "id": "a1",
       "headline": "The headline the article would print for this angle",
-      "gist": "One sentence that sums the angle up, for its card",
-      "story": "The story in two or three plain sentences, in the third person",
-      "question": "The question the article asks near its top and answers at its end",
+      "gist": "One sentence that says what the article argues, for its card",
+      "story": "The story that takes a reader from the question to the answer, in two or three plain sentences, in the third person",
+      "question": "The question the article asks near its top and answers at its end, one whose answer has to be worked out",
       "lands": "Why it lands: what the players find of themselves in it, and what it says about the real world when this session gives it something to say",
-      "ends": "Where it ends up: what Nova concludes, who is better off and what they can do now, in a sentence or two",
+      "ends": "Where it ends up: Nova's answer to the question, which is what the article argues, in a sentence or two",
       "threads": ["t1", "t2"]
     }
   ],
-  "fromYourNotes": "The director's own words angle 1 rests on, copied exactly",
+  "fromYourNotes": "The director's own read of the session, the whole of it, copied exactly",
   "threads": [
     {
       "id": "t1",
@@ -286,8 +286,8 @@ function changedEditsFormat(property) {
  */
 const WEAVE_TASK = `Pitch two or three angles for the director to read in a few minutes at the story meeting and pick from. The director opens one angle at a time. With any one angle open, your lines on the page come to about 375 words: that angle's pitch, its threads and its connections, the questions, and the headline and one-line summary of each other angle. The evidence under a line is not counted. A check counts the words and says when a page runs over. Write each line in full, plain words. When the page is too long, leave out a thread or a connection before you clip a sentence. <job-weave> below says what an angle, a thread and a connection are, and how each line is said. The fields hold them:
 
-- **angles**: each angle's **headline**, the article's own printed line; its **gist**, one sentence that sums it up for its card; its **story**, its **question**, why it **lands** with the players and where it **ends** up; and its **threads**, the ids of the threads it tells, in the order it tells them.
-- **fromYourNotes**: when angle 1 is the director's read, the words it rests on: one unbroken passage, copied exactly from the notes or the corrections. When every angle is your own, the field stays out.
+- **angles**: each angle's **headline**, the article's own printed line; its **gist**, one sentence that sums it up for its card; its **story**; its **question**; where it **ends** up, which is the argument; why it **lands** with the players; and its **threads**, the ids of the threads it tells, in the order it tells them.
+- **fromYourNotes**: when angle 1 is the director's read, that read, the whole of it: one unbroken passage, copied exactly from the notes or the corrections. When every angle is your own, the field stays out.
 - **threads**: the one set of threads the angles draw on, each a **name** and one **line**. The thread that carries the verdict has "verdict": true.
 - **evidence**: under each thread, the pieces of the record that tell it, and under each connection, the pieces that show what the two threads share; each piece with its **sources** from the Sources list, what it **shows**, and its **stance**. Each thread has at least one piece that supports it, so the map writer can tell it from the record.
 - **connections**: each one **line**, with the ids of the two threads it **joins** and its **kind**.
