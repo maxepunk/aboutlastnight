@@ -307,7 +307,7 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
     expect(reopened.data.marks).toBeNull();
   });
 
-  it("a reweave the plan's Fable limit stops does not run: the meeting reopens as the director left it, with the note, the reason and the way on; on Opus the same round runs (2026-12-15)", async () => {
+  it("with the console switched to Fable, a reweave the plan's Fable limit stops does not run: the meeting reopens as the director left it, with the note, the reason and the way on; on Opus the same round runs (2026-12-15)", async () => {
     const LIMIT = () => Object.assign(
       new Error("SDK result error (rate_limit, HTTP 429) - Arc revision 0: You've hit your Fable limit"),
       { sdkSubtype: 'rate_limit', apiErrorStatus: 429 }
@@ -319,6 +319,7 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
     const { graph, thread, snapshot } = await toMeeting(recorded);
     const left = leftBy(snapshot.values.weave);
     try {
+      process.env.WEAVE_MODEL = 'fable';
       // As often as the director tries: the run never ends on their round, filing the note as applied.
       for (let i = 0; i < 3; i += 1) {
         await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });
@@ -326,10 +327,10 @@ describe('the story meeting through the real graph (phase 4, brief 4.5)', () => 
         expect(reopened.type).toBe(CHECKPOINT_TYPES.ARC_SELECTION);
         expect(weaveForPrompt(reopened.values.weave)).toEqual(left);
         expect(reopened.data.roundDidNotRun).toMatchObject({ round: 'reweave', note: NOTE, reason: "your plan's Fable limit is used up" });
-        expect(reopened.data.roundDidNotRun.advice).toContain('WEAVE_MODEL=opus');
+        expect(reopened.data.roundDidNotRun.advice).toContain('take WEAVE_MODEL=fable out');
         expect(reopened.data.humanRevisionCount).toBe(0);
       }
-      process.env.WEAVE_MODEL = 'opus';
+      process.env.WEAVE_MODEL = '';   // the switch taken out: back on the default
       // Once they have switched, the line stops telling them to.
       expect((await stopOf(graph, thread)).data.roundDidNotRun).not.toHaveProperty('advice');
       await act(graph, thread, { meeting: 'reweave', weave: left, note: NOTE });

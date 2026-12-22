@@ -119,7 +119,7 @@ cp .env.example .env
 #   CHECKPOINT_DB_PATH   # default data/checkpoints.sqlite; any live gate runs on a COPY through this
 #   LLM_CALL_LOG_DIR     # default data/; root of the per-session llm-log/ folders
 #   PORT                 # default 3001; throwaway servers use another port
-#   WEAVE_MODEL          # fable (the default) or opus: which model writes the story meeting's pitch and its reworks
+#   WEAVE_MODEL          # opus (the default) or fable: which model writes the story meeting's pitch and its reworks
 #   OPUS_MODEL           # claude-opus-5-6 (the default) or claude-opus-5-5: what every Opus call runs on
 #   SONNET_MODEL         # claude-sonnet-5-6 (the default) or claude-sonnet-5-5: what every Sonnet call runs on
 ```

@@ -6,11 +6,12 @@ const { weaveModel, isFableLimit, roundStoppedBy, WEAVE_MODELS, FABLE_LIMIT_ADVI
 const { MODEL_IDS } = require('../llm/client');
 
 describe('the switch', () => {
-  test.each([[undefined, 'fable'], ['', 'fable'], ['  ', 'fable'], ['fable', 'fable'], ['opus', 'opus'], [' Opus ', 'opus']])(
+  // Opus is the default since 2026-12-22; Fable is the director's switch.
+  test.each([[undefined, 'opus'], ['', 'opus'], ['  ', 'opus'], ['opus', 'opus'], ['fable', 'fable'], [' Fable ', 'fable']])(
     'WEAVE_MODEL %j runs %s', (value, model) => { expect(weaveModel({ WEAVE_MODEL: value })).toBe(model); });
 
   test.each(['sonnet', 'claude-opus-5-5', 'opsu'])('%s is refused, not read as the default', (value) => {
-    expect(() => weaveModel({ WEAVE_MODEL: value })).toThrow(/use fable or opus/);
+    expect(() => weaveModel({ WEAVE_MODEL: value })).toThrow(/use opus or fable, or leave it out for opus/);
   });
 
   test('both names are aliases the wrapper pins', () => {

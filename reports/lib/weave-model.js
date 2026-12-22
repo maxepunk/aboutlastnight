@@ -1,16 +1,18 @@
 /**
  * Which model writes the weave: the story meeting's first pitch and every rework of it.
  *
- * Fable since 2026-12-15 (the director's call): the pitch works out what the article argues
- * from everything the writer is handed, and on 112926 and 121126 Opus left out connections
- * that were in front of it. The rework runs on the same model, because fitting the
- * director's note to the whole story is the same work. The fact check and every later stage
- * stay on Opus.
+ * Opus since 2026-12-22 (the director's call), which is Opus 5.6 or the model OPUS_MODEL names.
+ * Fable 5.2 wrote it from 2026-12-15, after Opus 5.5 left out connections that were in front of
+ * it on 112926 and 121126, and wrote session 121326. When Opus 5.6 came out, 121326's saved
+ * first-pitch prompt was sent to it, and the director read its first answer beside Fable's,
+ * unlabelled, and chose Opus's. That was one pitch from each model on one session: no reweave
+ * and no harder session has been compared. The rework runs on the same model as the pitch,
+ * because fitting the director's note to the whole story is the same work.
  *
- * WEAVE_MODEL=opus in reports/.env puts both calls back on Opus (5.6 since 2026-12-22, or the
- * model OPUS_MODEL names), after a restart. It is the
- * director's switch, never a fallback: a call Fable cannot serve fails (docs/architecture/sdk.md,
- * "No model fallback"), and the failure says how to switch.
+ * WEAVE_MODEL=fable in reports/.env puts both calls on Fable 5.2, after a restart. It is the
+ * director's switch, never a fallback: a call its model cannot serve fails
+ * (docs/architecture/sdk.md, "No model fallback"). Fable has a limit of its own on the director's
+ * plan, and a failure that limit causes says how to go back to Opus.
  *
  * Pure: no SDK, no I/O.
  *
@@ -19,14 +21,14 @@
 'use strict';
 
 /** The aliases WEAVE_MODEL takes (lib/llm/client.js MODEL_IDS), the default first. */
-const WEAVE_MODELS = Object.freeze(['fable', 'opus']);
+const WEAVE_MODELS = Object.freeze(['opus', 'fable']);
 
 /**
  * The weave writer's and its rework's model. Unset or empty is the default; anything that is
  * not one of WEAVE_MODELS throws, so a mistyped switch never runs a session on the wrong model.
  *
  * @param {Object} [env=process.env]
- * @returns {string} 'fable' or 'opus'
+ * @returns {string} 'opus' or 'fable'
  */
 function weaveModel(env = process.env) {
   const raw = env.WEAVE_MODEL;
@@ -38,8 +40,8 @@ function weaveModel(env = process.env) {
   return name;
 }
 
-/** What the director can do when the plan's Fable allowance runs out. */
-const FABLE_LIMIT_ADVICE = 'To go on with Opus, put WEAVE_MODEL=opus in reports/.env, restart the console and open this session again.';
+/** What the director can do when the plan's Fable allowance runs out: only a console switched to Fable meets it. */
+const FABLE_LIMIT_ADVICE = 'To go on with Opus, take WEAVE_MODEL=fable out of reports/.env, restart the console and open this session again.';
 
 /**
  * Whether a call failed because the plan's Fable allowance ran out. The CLI names it in its

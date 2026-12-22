@@ -69,7 +69,7 @@ describe('reviseArcs timeout recovery', () => {
   test('an automatic pass the Fable limit stops ends the run at once, with the weave kept, saying how to go on', async () => {
     const result = await reviseArcs(makeState({ _arcFeedback: null }), failing(limit()));
     expect(result.currentPhase).toBe('error');
-    expect(result.errors[0].message).toMatch(/Fable limit.*WEAVE_MODEL=opus/);
+    expect(result.errors[0].message).toMatch(/Fable limit.*take WEAVE_MODEL=fable out/);
     expect(result).not.toHaveProperty('weave');
   });
 

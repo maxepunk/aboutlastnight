@@ -75,7 +75,7 @@ describe('the arc writer writes one weave in one call', () => {
     const update = await analyzeArcsPlayerFocusGuided(state, { configurable: { sdkClient: sdk, theme: 'journalist' } });
     expect(sdk.calls).toHaveLength(1);
     expect(sdk.calls[0].jsonSchema).toBe(WEAVE_SCHEMA);
-    expect(sdk.calls[0].model).toBe('fable');
+    expect(sdk.calls[0].model).toBe('opus');
     expect(sdk.calls[0].disableTools).toBe(true);
     expect(update.weave.threads.map((t) => t.id)).toEqual(reworkFixtureState('journalist').weave.threads.map((t) => t.id));
     ['narrativeArcs', '_arcAnalysisCache', 'specialistAnalyses'].forEach((channel) => expect(update).not.toHaveProperty(channel));
@@ -100,7 +100,7 @@ describe('the arc writer writes one weave in one call', () => {
     expect(outage.message).toMatch(/^Arc analysis failed: SDK result error/);
     expect(isTransientError(outage)).toBe(true);
     const limit = await thrownBy(Object.assign(new Error("SDK result error (rate_limit, HTTP 429) - The weave: You've hit your Fable limit"), { sdkSubtype: 'rate_limit', apiErrorStatus: 429 }));
-    expect(limit.message).toMatch(/Fable limit.*WEAVE_MODEL=opus/);
+    expect(limit.message).toMatch(/Fable limit.*take WEAVE_MODEL=fable out/);
     expect(isTransientError(limit)).toBe(false);
   });
 

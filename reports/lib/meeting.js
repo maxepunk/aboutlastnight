@@ -553,7 +553,7 @@ function meetingMarksOf(state) {
  * A director's round that did not run (ruling 6): its rework failed, the weave stayed as the
  * director left it, and the meeting reopened. The round's note comes with it, so the director
  * can send it again, and, when it was no timeout, the reason and what they can do about it
- * (lib/weave-model.js roundStoppedBy). The advice is to move to Opus, so it goes once they have.
+ * (lib/weave-model.js roundStoppedBy). The advice is to move back to Opus, so it goes once they have.
  *
  * @param {Object} state
  * @returns {{round: string, at: string|null, note: string|null, reason?: string, advice?: string}|null}

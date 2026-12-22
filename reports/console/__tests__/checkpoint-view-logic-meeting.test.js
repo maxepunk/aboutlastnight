@@ -658,14 +658,21 @@ describe('4.8 fix round 1: a round that did not run says how to retry, and the b
     expect(meetingButtons(data, draft, 'Make the sale the main thread.', false).reweave.disabled).toBe(false);
   });
 
-  test('a round a usage limit stopped: the line says what stopped it and how to go on, then gives the note back (2026-12-15)', () => {
+  // Fable has a limit of its own, so the advice is for a console switched to Fable (WEAVE_MODEL=fable).
+  test('a round the Fable limit stopped, on a console switched to Fable: the line says what stopped it and how to go on, then gives the note back', () => {
     const first = payloadOf(stateAt());
     const reopened = reopenedAfter(meetingPayload('reweave', first, meetingDraftOf(first, undefined), 'Make the sale the main thread.'));
     Object.assign(reopened._arcReworkTimeout, { reason: "your plan's Fable limit is used up", advice: FABLE_LIMIT_ADVICE });
-    const data = payloadOf(reopened);
+    process.env.WEAVE_MODEL = 'fable';
+    let data;
+    try { data = payloadOf(reopened); } finally { process.env.WEAVE_MODEL = ''; }
     expect(meetingView(data, meetingDraftOf(data, undefined)).didNotRun).toBe(
       "Your reweave did not run: your plan's Fable limit is used up, and the weave is as you left it. " +
-      'To go on with Opus, put WEAVE_MODEL=opus in reports/.env, restart the console and open this session again. ' +
+      'To go on with Opus, take WEAVE_MODEL=fable out of reports/.env, restart the console and open this session again. ' +
+      'To retry, write your note in the box again and reweave. Your note was: "Make the sale the main thread."');
+    // On the default, Opus, there is nothing to switch back from: the reason, no advice.
+    expect(meetingView(payloadOf(reopened), meetingDraftOf(payloadOf(reopened), undefined)).didNotRun).toBe(
+      "Your reweave did not run: your plan's Fable limit is used up, and the weave is as you left it. " +
       'To retry, write your note in the box again and reweave. Your note was: "Make the sale the main thread."');
   });
 

@@ -2300,7 +2300,7 @@ if (require.main === module) {
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
         `);
-        console.log(`The story meeting's pitch and its reworks run on ${WEAVE_MODEL === 'fable' ? 'Fable' : 'Opus'} (WEAVE_MODEL in .env).`);
+        console.log(`The story meeting's pitch and its reworks run on ${WEAVE_MODEL === 'fable' ? 'Fable' : 'Opus'} (WEAVE_MODEL=fable in .env puts them on Fable).`);
         console.log(`Opus calls run on ${MODEL_IDS.opus}, Sonnet calls on ${MODEL_IDS.sonnet} (OPUS_MODEL, SONNET_MODEL in .env).`);
         console.log('Press Ctrl+C to stop\n');
     });
