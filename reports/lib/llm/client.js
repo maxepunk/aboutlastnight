@@ -494,7 +494,17 @@ async function sdkQueryImpl({
   try {
     let messageCount = 0;
     let deltaCharCount = 0;   // running streamed-char total for the token-count cue
-    let thinkingTokenEstimate = 0;  // the CLI's running estimate of thinking not streamed as text (system/thinking_tokens)
+    let thinkingCharCount = 0;      // the part of deltaCharCount that was thinking text
+    let thinkingTokenEstimate = 0;  // the CLI's running estimate of thinking tokens (system/thinking_tokens)
+    // The console's token count: a liveness cue, not billing. Streamed characters over four,
+    // as it always was, until the CLI sends its own estimate of the thinking. Then the thinking
+    // counts once, by whichever is larger, its estimate or its streamed text: live on
+    // 2026-12-22 the CLI sent the estimate for every model, beside the text where a model
+    // streams it (Fable, Haiku) and alone where the text comes at the end (Opus 5.6, Sonnet
+    // 5.6), and adding the two read Haiku's 317 output tokens as 452.
+    const tokenCue = () => (thinkingTokenEstimate === 0
+      ? Math.ceil(deltaCharCount / 4)
+      : Math.max(thinkingTokenEstimate, Math.ceil(thinkingCharCount / 4)) + Math.ceil((deltaCharCount - thinkingCharCount) / 4));
     let ttftMs = null;        // time-to-first-token (first non-empty delta)
     let lastAssistantError = null;  // the latest assistant frame's error, e.g. 'authentication_failed' — names the reason on an is_error result
     const answerModels = [];        // every model named on the call's own assistant frames: the models that wrote the answer
@@ -566,6 +576,7 @@ async function sdkQueryImpl({
         }
         if (phase) {
           deltaCharCount += deltaText.length;
+          if (phase === 'thinking') thinkingCharCount += deltaText.length;
           // TTFT = first non-empty delta of ANY kind (thinking counts) — the live feed should
           // register activity the moment the model starts producing, not only at first text.
           if (deltaText.length > 0 && ttftMs === null) {
@@ -577,7 +588,7 @@ async function sdkQueryImpl({
             deltaText,
             // Rough char/4 token estimate — a liveness cue, not billing. The server
             // coalescer (P5) is the throttle; we emit one event per stream_event.
-            tokenCount: Math.ceil(deltaCharCount / 4) + thinkingTokenEstimate,
+            tokenCount: tokenCue(),
             ttftMs,
             elapsed: parseFloat(elapsed)
           });
@@ -597,7 +608,7 @@ async function sdkQueryImpl({
           type: 'llm_delta',
           phase: 'thinking',
           deltaText: '',
-          tokenCount: Math.ceil(deltaCharCount / 4) + thinkingTokenEstimate,
+          tokenCount: tokenCue(),
           ttftMs,
           elapsed: parseFloat(elapsed)
         });

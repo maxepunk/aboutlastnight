@@ -91,6 +91,14 @@ describe('client onProgress forward — init & status', () => {
 describe('client onProgress forward — thinking_tokens', () => {
   afterEach(() => clearMockQuery());
 
+  it('with no estimate from the CLI the count is the streamed characters over four, as before', async () => {
+    const events = await captureForward([
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'abcde' } } },
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: 'fgh' } } }
+    ]);
+    expect(events.filter((e) => e.type === 'llm_delta').map((d) => d.tokenCount)).toEqual([2, 2]);
+  });
+
   it('moves the token count as thinking deltas with no text, and is not forwarded as an event', async () => {
     const tokens = (total, step) => ({ type: 'system', subtype: 'thinking_tokens', estimated_tokens: total, estimated_tokens_delta: step });
     const events = await captureForward([
@@ -99,12 +107,16 @@ describe('client onProgress forward — thinking_tokens', () => {
       { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'Weighing it.' } } },
       // A new thinking block starts its own running total; the increments still add up.
       tokens(200, 200),
-      tokens(200, 'x')
+      tokens(200, 'x'),
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: '{"ok":true}!' } } }
     ]);
     expect(events.filter((e) => e.subtype === 'thinking_tokens')).toEqual([]);
     const deltas = events.filter((e) => e.type === 'llm_delta');
+    // The thinking counts once: the estimate, not the estimate plus its own text. The answer's
+    // text adds to it.
     expect(deltas.map((d) => [d.phase, d.deltaText, d.tokenCount])).toEqual([
-      ['thinking', '', 120], ['thinking', '', 480], ['thinking', 'Weighing it.', 483], ['thinking', '', 683], ['thinking', '', 683]
+      ['thinking', '', 120], ['thinking', '', 480], ['thinking', 'Weighing it.', 480], ['thinking', '', 680], ['thinking', '', 680],
+      ['writing', '{"ok":true}!', 683]
     ]);
     expect(deltas.every((d) => typeof d.callId === 'string')).toBe(true);
   });
