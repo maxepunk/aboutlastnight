@@ -167,6 +167,7 @@ async function main(argv = process.argv.slice(2)) {
     process.exitCode = 2;
     return;
   }
+  require('./lib/console-env').loadConsoleEnv();   // the models the console runs, its switches included
   const { sdkQueryImpl, MODEL_IDS } = require('../lib/llm/client');
   console.log(`SDK isolation probe: ${aliases.join(', ')} (one live call each, sequential)\n`);
   let failed = 0;

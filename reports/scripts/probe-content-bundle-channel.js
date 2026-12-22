@@ -222,6 +222,7 @@ async function buildProbePrompt(session) {
 
 async function main() {
   // Loaded here, not at the top: requiring the probe must not load the SDK.
+  require('./lib/console-env').loadConsoleEnv();   // the models the console runs, its switches included
   const { sdkQuery } = require('../lib/llm');
 
   // Verify session data exists before doing any work. The probe needs a real

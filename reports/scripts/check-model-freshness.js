@@ -62,6 +62,7 @@ async function checkModel(alias, expectedId, { sdkQuery }) {
 }
 
 async function main() {
+  require('./lib/console-env').loadConsoleEnv();   // the models the console runs, its switches included
   const { sdkQueryImpl, MODEL_IDS } = require('../lib/llm/client');
   console.log('Verifying MODEL_IDS against the live Agent SDK, through the pipeline wrapper...\n');
 

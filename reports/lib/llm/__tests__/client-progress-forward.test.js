@@ -86,6 +86,30 @@ describe('client onProgress forward — init & status', () => {
   });
 });
 
+// 2026-12-22: the CLI's running estimate of thinking the API has not streamed as text
+// (SDKThinkingTokensMessage). Opus 5.6 and Sonnet 5.6 think for minutes with nothing else.
+describe('client onProgress forward — thinking_tokens', () => {
+  afterEach(() => clearMockQuery());
+
+  it('moves the token count as thinking deltas with no text, and is not forwarded as an event', async () => {
+    const tokens = (total, step) => ({ type: 'system', subtype: 'thinking_tokens', estimated_tokens: total, estimated_tokens_delta: step });
+    const events = await captureForward([
+      tokens(120, 120),
+      tokens(480, 360),
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'Weighing it.' } } },
+      // A new thinking block starts its own running total; the increments still add up.
+      tokens(200, 200),
+      tokens(200, 'x')
+    ]);
+    expect(events.filter((e) => e.subtype === 'thinking_tokens')).toEqual([]);
+    const deltas = events.filter((e) => e.type === 'llm_delta');
+    expect(deltas.map((d) => [d.phase, d.deltaText, d.tokenCount])).toEqual([
+      ['thinking', '', 120], ['thinking', '', 480], ['thinking', 'Weighing it.', 483], ['thinking', '', 683], ['thinking', '', 683]
+    ]);
+    expect(deltas.every((d) => typeof d.callId === 'string')).toBe(true);
+  });
+});
+
 describe('client onProgress forward — hooks', () => {
   afterEach(() => clearMockQuery());
   it('forwards hook name/event/outcome/exitCode', async () => {

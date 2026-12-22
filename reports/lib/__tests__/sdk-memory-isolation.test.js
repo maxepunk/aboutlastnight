@@ -13,7 +13,7 @@
  * The same env carries one more switch (integrator ruling, 2026-09-25): a declined
  * request is never answered by another model. The bundled CLI 2.1.282 retries a
  * declined turn through refusal fallback routes of its own, keyed on the requested
- * model and independent of `fallbackModel` (for claude-opus-5-6: bio and frontier_llm
+ * model and independent of `fallbackModel` (for claude-opus-5-5, read in that CLI: bio and frontier_llm
  * to claude-opus-5, cyber to claude-opus-4-8). CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK
  * turns them off; the binary gates the fallback lane on that variable.
  *

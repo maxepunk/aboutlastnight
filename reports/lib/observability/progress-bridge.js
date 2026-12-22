@@ -40,7 +40,7 @@ function withoutChannel(diagnostics) {
 // the tests expect cumulative).
 const DELTA_FLUSH_MS = 250;
 const DELTA_FLUSH_TOKENS = 50;
-const deltaBuffers = new Map(); // key: `${sessionId}::${context}` -> { phase, text, tokenCount, flushedAtTokens, ttftMs, elapsed, timer }
+const deltaBuffers = new Map(); // key: `${sessionId}::${context}` -> { phase, sentPhase, text, tokenCount, flushedAtTokens, ttftMs, elapsed, timer }
 
 function deltaKey(sessionId, context) {
   return `${sessionId}::${context}`;
@@ -55,7 +55,14 @@ function flushDeltaBuffer(sessionId, context, { final = false } = {}) {
   const buf = deltaBuffers.get(key);
   if (!buf) return;
   if (buf.timer) { clearTimeout(buf.timer); buf.timer = null; }
-  if (buf.text.length === 0) {
+  // Opus 5.6 and Sonnet 5.6 think for minutes with no text: their summary arrives when the
+  // thinking ends. Until then the wrapper sends empty thinking deltas, some with a running token
+  // estimate. Dropping those left the console on "Preparing" with 0 tok for the whole think
+  // (2026-12-22, found in review). So a phase the console has not been told of is news, and so
+  // is a count that moved; 'preparing' is where the console starts and is never announced.
+  const phaseNews = buf.phase !== buf.sentPhase && buf.phase !== 'preparing';
+  const countNews = buf.tokenCount > buf.flushedAtTokens;
+  if (buf.text.length === 0 && !((phaseNews || countNews) && !final)) {
     // Nothing new since the last flush (empty 'preparing' message_start, or a terminal
     // flush right after a threshold flush). Drop on a terminal flush; otherwise leave the
     // already-reset buffer in place for continued accumulation under the same baseline.
@@ -76,6 +83,7 @@ function flushDeltaBuffer(sessionId, context, { final = false } = {}) {
     deltaBuffers.delete(key);
   } else {
     buf.text = '';
+    buf.sentPhase = buf.phase;
     buf.flushedAtTokens = buf.tokenCount; // baseline for the next since-last-flush window
   }
 }
@@ -93,7 +101,7 @@ function pushDelta(sessionId, context, msg) {
     if (buf) buf.phase = msg.phase;
   }
   if (!buf) {
-    buf = { phase: msg.phase, text: '', tokenCount: 0, flushedAtTokens: 0, ttftMs: msg.ttftMs ?? null, elapsed: null, timer: null };
+    buf = { phase: msg.phase, sentPhase: null, text: '', tokenCount: 0, flushedAtTokens: 0, ttftMs: msg.ttftMs ?? null, elapsed: null, timer: null };
     deltaBuffers.set(key, buf);
   }
   buf.text += msg.deltaText || '';

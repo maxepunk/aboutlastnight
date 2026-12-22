@@ -79,6 +79,49 @@ describe('progress-bridge llm_delta coalescing', () => {
     expect(d[0].deltaText).toBe('mm');
   });
 
+  // 2026-12-22, found in review: Opus 5.6 and Sonnet 5.6 think for minutes with empty deltas.
+  // Dropped, they left the console on Preparing, and the panel's note could never show.
+  describe('a think with no text reaches the console', () => {
+    const Console = require('../../../console/llm-stream-logic.js');
+    /** The console's llmActivity after the frames the bridge emitted, as app.js's reducer builds it. */
+    const consoleAfter = () => deltas().reduce(
+      (activity, d) => Console.applyLlmDelta(activity, d),
+      Console.applyLlmStart(null, { label: 'The map', model: 'opus', startTime: 0 })
+    );
+    const quiet = (tokenCount) => ({ type: 'llm_delta', phase: 'thinking', deltaText: '', tokenCount, ttftMs: null, elapsed: 1 });
+
+    test('the phase is sent once with empty text, and the note shows', () => {
+      const logger = createProgressFromTrace('generateOutline', SESSION);
+      logger({ type: 'llm_delta', phase: 'preparing', deltaText: '', tokenCount: 0, ttftMs: null, elapsed: 0 });
+      jest.advanceTimersByTime(250);
+      expect(deltas()).toHaveLength(0);             // the console starts on preparing: nothing to tell it
+      for (let i = 0; i < 30; i++) { logger(quiet(0)); jest.advanceTimersByTime(1000); }
+      expect(deltas()).toHaveLength(1);             // the phase, once: thirty keepalives are not thirty frames
+      expect(deltas()[0]).toMatchObject({ phase: 'thinking', deltaText: '', tokenCount: 0 });
+      const activity = consoleAfter();
+      expect(activity.phase).toBe('thinking');
+      expect(Console.quietThinkingNote(activity, 30000)).toMatch(/^No thinking text yet/);
+    });
+
+    test('a count that moves with no text moves the console\'s count, and the note stays until text arrives', () => {
+      const logger = createProgressFromTrace('generateOutline', SESSION);
+      [40, 900, 2100].forEach((n) => { logger(quiet(n)); jest.advanceTimersByTime(1000); });
+      expect(deltas().map((d) => d.tokenCount)).toEqual([40, 900, 2100]);
+      expect(consoleAfter().tokenCount).toBe(2100);
+      expect(Console.quietThinkingNote(consoleAfter(), 60000)).not.toBe('');
+      logger({ type: 'llm_delta', phase: 'thinking', deltaText: 'The vote was staged.', tokenCount: 2105, ttftMs: 61000, elapsed: 61 });
+      jest.advanceTimersByTime(250);
+      expect(Console.quietThinkingNote(consoleAfter(), 62000)).toBe('');
+    });
+
+    test('a terminal flush sends no empty frame', () => {
+      const logger = createProgressFromTrace('generateOutline', SESSION);
+      logger(quiet(0));
+      logger({ type: 'llm_complete', elapsed: 2, result: { ok: true } });
+      expect(deltas()).toHaveLength(0);
+    });
+  });
+
   test('llm_complete flushes any pending delta buffer before completing', () => {
     const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
     const logger = createProgressFromTrace('genOutline', SESSION);

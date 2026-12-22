@@ -494,6 +494,7 @@ async function sdkQueryImpl({
   try {
     let messageCount = 0;
     let deltaCharCount = 0;   // running streamed-char total for the token-count cue
+    let thinkingTokenEstimate = 0;  // the CLI's running estimate of thinking not streamed as text (system/thinking_tokens)
     let ttftMs = null;        // time-to-first-token (first non-empty delta)
     let lastAssistantError = null;  // the latest assistant frame's error, e.g. 'authentication_failed' — names the reason on an is_error result
     const answerModels = [];        // every model named on the call's own assistant frames: the models that wrote the answer
@@ -576,12 +577,31 @@ async function sdkQueryImpl({
             deltaText,
             // Rough char/4 token estimate — a liveness cue, not billing. The server
             // coalescer (P5) is the throttle; we emit one event per stream_event.
-            tokenCount: Math.ceil(deltaCharCount / 4),
+            tokenCount: Math.ceil(deltaCharCount / 4) + thinkingTokenEstimate,
             ttftMs,
             elapsed: parseFloat(elapsed)
           });
         }
         continue;  // partials are not assistant/result messages; skip the rest of the loop body
+      }
+
+      // The CLI's estimate of thinking the API has not streamed as text (SDKThinkingTokensMessage:
+      // a running total for the block, and its increment). Opus 5.6 and Sonnet 5.6 send their
+      // summary only when the thinking ends, so for minutes this is the only sign of work. It
+      // moves the console's token count and nothing else: forwarded as a system event it would
+      // add a line to the event log about once a second.
+      if (msg.type === 'system' && msg.subtype === 'thinking_tokens') {
+        const step = Number(msg.estimated_tokens_delta);
+        if (Number.isFinite(step) && step > 0) thinkingTokenEstimate += step;
+        emit({
+          type: 'llm_delta',
+          phase: 'thinking',
+          deltaText: '',
+          tokenCount: Math.ceil(deltaCharCount / 4) + thinkingTokenEstimate,
+          ttftMs,
+          elapsed: parseFloat(elapsed)
+        });
+        continue;
       }
 
       // The latest assistant frame's error (e.g. 'authentication_failed'), so an is_error
@@ -747,7 +767,10 @@ async function sdkQueryImpl({
       // A schema call that ended without output matching its schema (Opus 5.6 and Sonnet 5.6).
       // Whatever the result carries is not the answer, so nothing is extracted from it. Named
       // and transient: the same call sent again can succeed (retry.js isSchemaStop).
-      if (msg.type === 'result' && jsonSchema && msg.stop_reason === SCHEMA_STOP) {
+      // Only on a result that is otherwise a clean finish: a budget stop, the CLI's own retry
+      // limit or an API failure that carries a stale stop reason keeps its own name and stays
+      // permanent (the branches below).
+      if (msg.type === 'result' && msg.subtype === 'success' && !msg.is_error && jsonSchema && msg.stop_reason === SCHEMA_STOP) {
         clearTimeout(timeoutId);
         const stopErr = new Error(
           `${SCHEMA_STOP_MARKER} (${SCHEMA_STOP}): ${resolvedModel} ended without output that matches the schema - ${progressLabel}; the output is not used, and the same call can succeed when sent again`

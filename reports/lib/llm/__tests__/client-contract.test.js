@@ -552,6 +552,20 @@ describe('sdkQueryImpl schema stop (schema_enforcement_failed)', () => {
     expect(isTransientError(thrown)).toBe(false);
   });
 
+  // Found in review: read on any result, a stale stop reason turned a budget stop, the CLI's
+  // own retry limit and an expired login into transient schema stops.
+  test.each([
+    ['a budget stop', { subtype: 'error_max_budget_usd', total_cost_usd: 100.5, errors: ['budget exceeded'] }, 'error_max_budget_usd'],
+    ["the CLI's own retry limit", { subtype: 'error_max_structured_output_retries', errors: ['no valid output'] }, 'error_max_structured_output_retries'],
+    ['an expired login', { is_error: true, api_error_status: 401, result: 'API Error: 401' }, 'api_error_result']
+  ])('%s that carries the stop reason keeps its own name and stays permanent', async (_what, extra, subtype) => {
+    const { isTransientError, isSchemaStop } = require('../retry');
+    const { thrown } = await run([stopped(extra)]);
+    expect(thrown.sdkSubtype).toBe(subtype);
+    expect(isSchemaStop(thrown)).toBe(false);
+    expect(isTransientError(thrown)).toBe(false);
+  });
+
   test('a call with no schema is not read for it', async () => {
     const { thrown, value } = await run([stopped({ result: 'ok' })], { jsonSchema: undefined });
     expect(thrown).toBeUndefined();
@@ -1040,6 +1054,14 @@ describe('sdkQueryImpl model substitution (round 3 ruling, judged on the answer\
     } catch (e) { thrown = e; }
     return { events, thrown, value };
   }
+
+  // The likeliest substitute since 2026-12-22: the model before the pinned one.
+  test('Opus 5.5 answering a call pinned to Opus 5.6 is a substitution', async () => {
+    const { thrown } = await run([frame('claude-opus-5-5'), finish({ 'claude-opus-5-5': {} })], { jsonSchema: SIMPLE_SCHEMA });
+    expect(thrown).toBeInstanceOf(SdkModelSubstitutionError);
+    expect(thrown.message).toMatch(/requested claude-opus-5-6, served by claude-opus-5-5/);
+    expect(isTransientError(thrown)).toBe(false);
+  });
 
   // The live case, 2026-09-26 (session 092626, the session-report parse): every frame of the
   // answer was Sonnet's; the CLI's own Haiku helper showed only in modelUsage.

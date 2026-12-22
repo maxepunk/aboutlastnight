@@ -2,13 +2,15 @@
  * SDK startup check: no model call.
  *
  * Starts the bundled Claude Code on the options the pipeline sends (lib/llm/client.js
- * buildSdkOptions, one start per alias, in the isolation probe's call shapes) and sends it
- * nothing: the prompt is a stream that never speaks, so no turn runs. It then asks the running
+ * buildSdkOptions, one start per alias, in the isolation probe's call shapes) and sends it no
+ * prompt: the prompt is a stream that never speaks, so no turn runs and no model is called. The
+ * CLI itself still talks to Anthropic as it starts (its bootstrap data, the account's connector
+ * list, telemetry). It then asks the running
  * CLI what it loaded. Run it after any change to the Agent SDK version, before the live probes:
  * it says whether the CLI takes the options at all, and whether any MCP server reached the
- * session, which the isolation forbids (mcpServers {} with strictMcpConfig). From SDK 0.3.333
- * the servers travel in the initialize request, not on the command line, so this is the check
- * that the isolation survived that change.
+ * session, which the isolation forbids (mcpServers {} with strictMcpConfig). SDK 0.3.333 moved
+ * the servers into the initialize request; an empty `mcpServers` sends none either way, and
+ * `--strict-mcp-config` still goes on the command line.
  *
  * Two things keep outside servers out, and either is enough alone: `settingSources: []` (in CLI
  * 2.1.356 the operator's servers come in with the user settings, which it was not in 2.1.282)
@@ -114,7 +116,7 @@ async function runControls(alias, deps) {
   const names = (obs) => (obs.servers || []).map((s) => `${s.name} (${s.status})`).join(', ');
   const kept = await startOne(alias, { ...deps, change: (o) => { o.settingSources = ALL_SETTINGS.slice(); } });
   const off = await startOne(alias, { ...deps, change: (o) => { o.settingSources = ALL_SETTINGS.slice(); delete o.strictMcpConfig; } });
-  const lines = ['Controls (user settings loaded, nothing sent):'];
+  const lines = ['Controls (user settings loaded, no prompt sent):'];
   if (kept.obs.error || off.obs.error) {
     lines.push(`  x a control start failed: ${kept.obs.error || off.obs.error}`);
     return { ok: false, lines };
@@ -138,9 +140,10 @@ async function main(argv = process.argv.slice(2)) {
     process.exitCode = 2;
     return;
   }
+  require('./lib/console-env').loadConsoleEnv();   // the models the console runs, its switches included
   const { query, buildSdkOptions, MODEL_IDS } = require('../lib/llm/client');
   const deps = { query, buildSdkOptions, modelIds: MODEL_IDS };
-  console.log(`SDK startup check: ${aliases.join(', ')} (one start each, nothing sent, no model call)\n`);
+  console.log(`SDK startup check: ${aliases.join(', ')} (one start each, no prompt sent, no model call)\n`);
   let failed = 0;
   for (const alias of aliases) {
     const result = await startOne(alias, deps);

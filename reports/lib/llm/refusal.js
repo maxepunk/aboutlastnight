@@ -4,7 +4,7 @@
  * Since SDK 0.3.162 a declined request ends with `stop_reason: "refusal"` and
  * `stop_details: {category, explanation}`. `@anthropic-ai/sdk` 0.128.0 types the category
  * as `cyber`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms` or null; the
- * CLI treats it as an open string. Before this module the wrapper read neither, so a
+ * CLI treats it as an open string, and Opus 5.6 and Sonnet 5.6 add `cryptanalysis`. Before this module the wrapper read neither, so a
  * refused schema call failed as a schema mismatch and a refused text call returned the
  * refusal as content.
  *
