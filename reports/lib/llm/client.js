@@ -71,17 +71,54 @@ const MODEL_BUDGETS = {
 };
 
 /**
- * Resolve shorthand model names to explicit model IDs.
- * The Agent SDK's shorthand resolution lags behind latest releases
- * (e.g., 'sonnet' resolves to an older Sonnet, not 5). Using explicit IDs
- * guarantees we run on the intended model version.
+ * The model ids each alias may run on, the pinned one first. Explicit ids, because the Agent
+ * SDK's own aliases follow its release, not ours. Opus and Sonnet moved to 5.6 on 2026-12-22
+ * (the director's call); the id after the pinned one is the model before it, still served,
+ * which the director's switch puts back.
  */
-const MODEL_IDS = {
-  fable: 'claude-fable-5-2',
-  opus: 'claude-opus-5-5',
-  sonnet: 'claude-sonnet-5-5',
-  haiku: 'claude-haiku-5-5'
-};
+const MODEL_CHOICES = Object.freeze({
+  fable: Object.freeze(['claude-fable-5-2']),
+  opus: Object.freeze(['claude-opus-5-6', 'claude-opus-5-5']),
+  sonnet: Object.freeze(['claude-sonnet-5-6', 'claude-sonnet-5-5']),
+  haiku: Object.freeze(['claude-haiku-5-5'])
+});
+
+/** The director's switches in reports/.env: the variable that names another id for an alias. */
+const MODEL_SWITCHES = Object.freeze({ opus: 'OPUS_MODEL', sonnet: 'SONNET_MODEL' });
+
+/**
+ * The model id each alias resolves to. Unset or empty is the pinned id; a switch may name any
+ * id in its alias's MODEL_CHOICES; anything else throws, so a mistyped switch stops the server
+ * at startup and never runs a session on a model nobody chose. A switch is the director's, read
+ * once when this module loads, never a fallback: no call is served by a model it did not ask for.
+ *
+ * @param {Object} [env=process.env]
+ * @returns {{fable: string, opus: string, sonnet: string, haiku: string}}
+ */
+function resolveModelIds(env = process.env) {
+  const ids = {};
+  for (const [alias, choices] of Object.entries(MODEL_CHOICES)) {
+    const variable = MODEL_SWITCHES[alias];
+    const raw = variable ? env[variable] : undefined;
+    const asked = raw === undefined || raw === null ? '' : String(raw).trim();
+    if (asked && !choices.includes(asked)) {
+      throw new Error(`Invalid ${variable} "${raw}": use ${choices.join(' or ')}, or leave it out for ${choices[0]}.`);
+    }
+    ids[alias] = asked || choices[0];
+  }
+  return ids;
+}
+
+const MODEL_IDS = resolveModelIds();
+
+/**
+ * The stop reason of a schema call whose output never matched its schema (Opus 5.6 and Sonnet
+ * 5.6; the API answers 200 with it). The output is not used. Sending the call again can succeed,
+ * so lib/llm/retry.js reads it as transient.
+ */
+const SCHEMA_STOP = 'schema_enforcement_failed';
+/** Every schema-stop message starts with this, so a node that re-wraps the error keeps a name retry.js can read. */
+const SCHEMA_STOP_MARKER = 'SDK schema stop';
 
 /**
  * Per-model effort defaults, sent explicitly on every call, so a call never runs on a
@@ -92,9 +129,14 @@ const MODEL_IDS = {
  *   - Fable 5.2 (since 2026-12-15, the weave writer and its rework): 'high', the API's default
  *     and the docs' starting point, where most of its gain already is; they keep 'xhigh' for
  *     work where a gain was measured. Opus's 'xhigh' does not carry over.
- *   - Opus 5.5: 'xhigh' kept from the Opus 4.8 runs. Opus 5.5 defaults to 'medium' when no
- *     effort is sent. Its levels are decided in roadmap phase 16, not here.
- *   - Sonnet 5.5 (since 2026-10-11): 'high', the API's default and the docs' starting point
+ *   - Opus 5.6 (since 2026-12-22): 'xhigh' kept from the Opus 5.5 and 4.8 runs, so the move
+ *     changes the model alone. Opus 5.6 defaults to 'medium' when no effort is sent, and a level
+ *     is not the same amount of thinking as on Opus 5.5: each call's duration in the call log is
+ *     the read. Its levels are decided in roadmap phase 16, not here.
+ *   - Sonnet 5.6 (since 2026-12-22): 'high' kept from Sonnet 5.5, for the same reason. Its
+ *     own default and the docs' starting point is 'medium'; its calls are short parses where a
+ *     wrong read costs more than the thinking.
+ *   - Sonnet 5.5 (2026-10-11 to 2026-12-22): 'high', the API's default and the docs' starting point
  *     for work that is not agentic. Its levels are recalibrated from Sonnet 5's, so Sonnet 5's
  *     'xhigh' does not carry over; the docs keep 'xhigh' for work where an eval shows a gain.
  *   - Haiku 5.5 (since 2026-10-11): 'medium', the API's default and the docs' starting point.
@@ -181,6 +223,168 @@ function resultDiagnostics(msg) {
 }
 
 /**
+ * The Agent SDK options for one call: the model, the isolation, the tools, thinking, effort and
+ * the schema. The one place they are built, so sdkQueryImpl and scripts/check-sdk-startup.js
+ * (which starts the CLI on them and sends nothing) hand the SDK the same options.
+ *
+ * @param {Object} call - sdkQueryImpl's options that shape the request
+ * @param {AbortController} abortController
+ * @returns {{options: Object, sdkSchema: Object|null, resolvedModel: string}}
+ */
+function buildSdkOptions({
+  model = 'sonnet', systemPrompt, allowedTools = [], tools, agents, cwd, effort, maxBudgetUsd,
+  jsonSchema, disableTools = false, loadProjectSettings = false
+}, abortController) {
+  const resolvedModel = MODEL_IDS[model] || model;
+
+  const options = {
+    model: resolvedModel,
+    systemPrompt,
+    allowedTools,
+    permissionMode: 'bypassPermissions',
+    allowDangerouslySkipPermissions: true,  // Required pair for bypassPermissions (SDK 0.3.282 sdk.d.ts: "requires allowDangerouslySkipPermissions")
+    abortController,
+    // Stream token-level deltas so the operator sees thinking/writing live and the
+    // idle timer is fed by real activity (SDK 0.3.282: SDKPartialAssistantMessage).
+    includePartialMessages: true
+  };
+
+  // Per-call cost ceiling. Explicit param wins; else the per-model default.
+  options.maxBudgetUsd = maxBudgetUsd ?? MODEL_BUDGETS[model] ?? MODEL_BUDGETS.sonnet;
+
+  // Control 2: scope filesystem-loaded skills/settings per call.
+  //
+  // SDK default (settingSources omitted) loads user + project + local. A probe of
+  // a real article-generation call found user-level autoload alone contributes
+  // ~86K tokens of context our SDK calls don't use (superpowers meta-skill, user
+  // MEMORY.md, MCP server instructions, two CLAUDE.md files). Trimming to project
+  // scope is pure context hygiene — removes irrelevant priming without losing
+  // anything the pipeline actually depends on.
+  //
+  // H22: project scope is not free either — reports/CLAUDE.md (~9.4K tokens),
+  // .claude/settings.json enabledPlugins (superpowers' "invoke a skill before ANY
+  // response" among them), skill frontmatter and nine agent descriptions: ~15.5K
+  // tokens per call, ~75K per session. NOTHING in the pipeline reads any of it
+  // (ThemeLoader loads its prompt files with fs), so the default is now OFF and a
+  // call that genuinely wants the project skill has to ask for it.
+  //
+  // Mapping:
+  //   loadProjectSettings: false (default) → settingSources: []          (no filesystem context)
+  //   loadProjectSettings: true            → settingSources: ['project'] (project skill + project CLAUDE.md only)
+  //
+  // Note on channel skip: this does NOT prevent the structured-output channel skip
+  // we see on generateContentBundle. That's caused by a known SDK bug (#277) in
+  // constrained decoding for complex schemas — see docs/architecture/sdk.md, "SDK #277 channel skip".
+  if (loadProjectSettings === false) {
+    options.settingSources = [];
+  } else {
+    options.settingSources = ['project'];
+  }
+
+  // Control 3: MCP isolation. settingSources: [] scopes filesystem SETTINGS only;
+  // the SDK still loads every MCP server from the user's ~/.claude.json (the
+  // claude.ai connectors: Gmail, Google Drive, Calendar, Notion, Claude Docs). A
+  // live probe on 2026-09-19 showed a `tools: []` call under bypassPermissions
+  // reporting 103 mcp__ tools at init. `mcpServers: {}` + `strictMcpConfig: true`
+  // (the CLI's --strict-mcp-config: use ONLY this MCP config) leaves exactly the
+  // declared tool set — the same probe then reported 1 tool (Read), no servers.
+  options.mcpServers = {};
+  options.strictMcpConfig = true;
+
+  // Control 3b: auto-memory isolation. settingSources: [] does not stop the Claude
+  // Code subprocess loading the operator's auto-memory directory
+  // (~/.claude/projects/<cwd>/memory/): a probe with these exact options reported
+  // memory_paths.auto and the model listed every memory file — editorial notes about
+  // ALN reports included — as visible context (2026-09-19). autoMemoryEnabled is a
+  // settings.json key, unread here, so the switch is the CLI's env var.
+  //
+  // Control 3c: no refusal fallback. The bundled CLI retries a declined turn on another
+  // model through built-in routes keyed on the requested model, whether or not
+  // `fallbackModel` is set: for claude-opus-5-5 (read in CLI 2.1.282), `bio` and `frontier_llm` go to
+  // claude-opus-5 and `cyber` to claude-opus-4-8. Ruling (integrator, 2026-09-25): a
+  // declined request is never answered by another model, so the routes are off here, and
+  // lib/llm/refusal.js treats a main-thread fallback that still happens as declined.
+  //
+  // Control 3d: no model fallback of any kind. Ruling (integrator, 2026-09-25): the
+  // pipeline's calls are always served by their pinned model, never a substitute.
+  // CLAUDE_CODE_NO_MODEL_FALLBACK is the CLI's "no-fallback guarantee" (2.1.282): it
+  // turns the refusal fallback off as well (the lane's gate reads both switches), builds
+  // the availability fallback chain as the primary model alone, blocks model
+  // substitution, and makes a compaction that needs another model an error. An overload
+  // then ends the call as an is_error result (`server_error`, "Repeated 529 Overloaded
+  // errors"), which lib/llm/retry.js classifies as transient, so the node retry policy
+  // retries it on the same model. The refusal switch stays: it names the intent.
+  options.env = {
+    ...process.env,
+    CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK: '1',
+    CLAUDE_CODE_NO_MODEL_FALLBACK: '1'
+  };
+
+  // The 1M context window beta, for Opus and Sonnet (NATIVE_1M_MODELS has the others).
+  if (!NATIVE_1M_MODELS.has(model)) {
+    options.betas = ['context-1m-2025-08-07'];
+  }
+
+  // Control 4: visible thinking. On Opus 4.8 / Opus 5.5 / Sonnet 5 the thinking display
+  // defaults to "omitted", so thinking streams as EMPTY blocks and a long think at
+  // effort xhigh is a silent stream. On 2026-09-19 the live Opus enrichment call
+  // cycled "empty thinking delta → status: requesting" every ~340s for 20 minutes
+  // (a ~5-min stream watchdog re-requesting), never completing, while each cycle
+  // re-armed our idle timer. "summarized" streams readable thinking text as it
+  // happens (1.3K chars in the first 20s on the same prompt), which keeps the
+  // stream alive and gives the console's THINKING stage real content. Every pinned
+  // model thinks adaptively with display "omitted" by default: Fable 5.2, Opus, Sonnet and,
+  // since 2026-10-11, Haiku 5.5, where Haiku 4.5 returned summarized thinking (the Haiku
+  // 5.5 migration guide). So every call asks for summarized thinking, and the streamed text
+  // keeps the idle timer fed during a long think. Opus 5.6 and Sonnet 5.6 (2026-12-22) send
+  // each summary only when its thinking ends; until then the API sends an empty thinking
+  // delta about once a second, and the idle timer above is re-armed by any message, so a
+  // long quiet think is not a stall. The console says so while it waits (llm-stream-logic.js).
+  options.thinking = { type: 'adaptive', display: 'summarized' };
+
+  // Pass effort explicitly so the SDK doesn't traverse the legacy
+  // server-pushed taskIntensityOverride chain (which returned null
+  // client_data for accounts using Opus 4.8's adaptive-thinking semantics),
+  // and so Opus and Sonnet do not fall back to their own 'medium' default.
+  const effectiveEffort = effort || EFFORT_LEVELS[model];
+  if (effectiveEffort) {
+    options.effort = effectiveEffort;
+  }
+
+  // Set working directory for file operations
+  if (cwd) {
+    options.cwd = cwd;
+  } else {
+    // Default to the reports directory (parent of lib/)
+    options.cwd = require('path').resolve(__dirname, '../..');
+  }
+
+  // Add custom agent definitions for Task tool invocation
+  if (agents && Object.keys(agents).length > 0) {
+    options.agents = agents;
+  }
+
+  // H21: `tools` is the real gate in this SDK; `allowedTools` only auto-allows
+  // permission prompts and is a no-op under bypassPermissions. With neither set,
+  // the call runs with the full tool set, Bash/Write/Edit included.
+  if (disableTools) {
+    options.tools = [];            // pure structured output: no tools at all
+  } else if (Array.isArray(tools)) {
+    options.tools = tools;         // e.g. ['Read'] for an image-reading call
+  }
+
+  // Structured output: sanitizeSchemaForSdk strips `format` (#277 channel-skip trigger)
+  // and is the SINGLE sanitized object reused for BOTH the SDK channel and the extractor.
+  const sdkSchema = jsonSchema ? sanitizeSchemaForSdk(jsonSchema) : null;
+  if (sdkSchema) {
+    options.outputFormat = { type: 'json_schema', schema: sdkSchema };
+  }
+
+  return { options, sdkSchema, resolvedModel };
+}
+
+/**
  * SDK wrapper for LangGraph nodes with timeout and progress streaming
  *
  * @param {Object} options - Query options
@@ -262,146 +466,10 @@ async function sdkQueryImpl({
   };
   resetIdle();
 
-  const options = {
-    model: resolvedModel,
-    systemPrompt,
-    allowedTools,
-    permissionMode: 'bypassPermissions',
-    allowDangerouslySkipPermissions: true,  // Required pair for bypassPermissions (SDK 0.3.282 sdk.d.ts: "requires allowDangerouslySkipPermissions")
-    abortController,
-    // Stream token-level deltas so the operator sees thinking/writing live and the
-    // idle timer is fed by real activity (SDK 0.3.282: SDKPartialAssistantMessage).
-    includePartialMessages: true
-  };
-
-  // Per-call cost ceiling. Explicit param wins; else the per-model default.
-  options.maxBudgetUsd = maxBudgetUsd ?? MODEL_BUDGETS[model] ?? MODEL_BUDGETS.sonnet;
-
-  // Control 2: scope filesystem-loaded skills/settings per call.
-  //
-  // SDK default (settingSources omitted) loads user + project + local. A probe of
-  // a real article-generation call found user-level autoload alone contributes
-  // ~86K tokens of context our SDK calls don't use (superpowers meta-skill, user
-  // MEMORY.md, MCP server instructions, two CLAUDE.md files). Trimming to project
-  // scope is pure context hygiene — removes irrelevant priming without losing
-  // anything the pipeline actually depends on.
-  //
-  // H22: project scope is not free either — reports/CLAUDE.md (~9.4K tokens),
-  // .claude/settings.json enabledPlugins (superpowers' "invoke a skill before ANY
-  // response" among them), skill frontmatter and nine agent descriptions: ~15.5K
-  // tokens per call, ~75K per session. NOTHING in the pipeline reads any of it
-  // (ThemeLoader loads its prompt files with fs), so the default is now OFF and a
-  // call that genuinely wants the project skill has to ask for it.
-  //
-  // Mapping:
-  //   loadProjectSettings: false (default) → settingSources: []          (no filesystem context)
-  //   loadProjectSettings: true            → settingSources: ['project'] (project skill + project CLAUDE.md only)
-  //
-  // Note on channel skip: this does NOT prevent the structured-output channel skip
-  // we see on generateContentBundle. That's caused by a known SDK bug (#277) in
-  // constrained decoding for complex schemas — see docs/architecture/sdk.md, "SDK #277 channel skip".
-  if (loadProjectSettings === false) {
-    options.settingSources = [];
-  } else {
-    options.settingSources = ['project'];
-  }
-
-  // Control 3: MCP isolation. settingSources: [] scopes filesystem SETTINGS only;
-  // the SDK still loads every MCP server from the user's ~/.claude.json (the
-  // claude.ai connectors: Gmail, Google Drive, Calendar, Notion, Claude Docs). A
-  // live probe on 2026-09-19 showed a `tools: []` call under bypassPermissions
-  // reporting 103 mcp__ tools at init. `mcpServers: {}` + `strictMcpConfig: true`
-  // (the CLI's --strict-mcp-config: use ONLY this MCP config) leaves exactly the
-  // declared tool set — the same probe then reported 1 tool (Read), no servers.
-  options.mcpServers = {};
-  options.strictMcpConfig = true;
-
-  // Control 3b: auto-memory isolation. settingSources: [] does not stop the Claude
-  // Code subprocess loading the operator's auto-memory directory
-  // (~/.claude/projects/<cwd>/memory/): a probe with these exact options reported
-  // memory_paths.auto and the model listed every memory file — editorial notes about
-  // ALN reports included — as visible context (2026-09-19). autoMemoryEnabled is a
-  // settings.json key, unread here, so the switch is the CLI's env var.
-  //
-  // Control 3c: no refusal fallback. The bundled CLI retries a declined turn on another
-  // model through built-in routes keyed on the requested model, whether or not
-  // `fallbackModel` is set: for claude-opus-5-5, `bio` and `frontier_llm` go to
-  // claude-opus-5 and `cyber` to claude-opus-4-8. Ruling (integrator, 2026-09-25): a
-  // declined request is never answered by another model, so the routes are off here, and
-  // lib/llm/refusal.js treats a main-thread fallback that still happens as declined.
-  //
-  // Control 3d: no model fallback of any kind. Ruling (integrator, 2026-09-25): the
-  // pipeline's calls are always served by their pinned model, never a substitute.
-  // CLAUDE_CODE_NO_MODEL_FALLBACK is the CLI's "no-fallback guarantee" (2.1.282): it
-  // turns the refusal fallback off as well (the lane's gate reads both switches), builds
-  // the availability fallback chain as the primary model alone, blocks model
-  // substitution, and makes a compaction that needs another model an error. An overload
-  // then ends the call as an is_error result (`server_error`, "Repeated 529 Overloaded
-  // errors"), which lib/llm/retry.js classifies as transient, so the node retry policy
-  // retries it on the same model. The refusal switch stays: it names the intent.
-  options.env = {
-    ...process.env,
-    CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
-    CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK: '1',
-    CLAUDE_CODE_NO_MODEL_FALLBACK: '1'
-  };
-
-  // The 1M context window beta, for Opus and Sonnet (NATIVE_1M_MODELS has the others).
-  if (!NATIVE_1M_MODELS.has(model)) {
-    options.betas = ['context-1m-2025-08-07'];
-  }
-
-  // Control 4: visible thinking. On Opus 4.8 / Opus 5.5 / Sonnet 5 the thinking display
-  // defaults to "omitted", so thinking streams as EMPTY blocks and a long think at
-  // effort xhigh is a silent stream. On 2026-09-19 the live Opus enrichment call
-  // cycled "empty thinking delta → status: requesting" every ~340s for 20 minutes
-  // (a ~5-min stream watchdog re-requesting), never completing, while each cycle
-  // re-armed our idle timer. "summarized" streams readable thinking text as it
-  // happens (1.3K chars in the first 20s on the same prompt), which keeps the
-  // stream alive and gives the console's THINKING stage real content. Every pinned
-  // model thinks adaptively with display "omitted" by default: Fable 5.2, Opus 5.5, Sonnet 5.5 and,
-  // since 2026-10-11, Haiku 5.5, where Haiku 4.5 returned summarized thinking (the Haiku
-  // 5.5 migration guide). So every call asks for summarized thinking, and the streamed text
-  // keeps the idle timer fed during a long think.
-  options.thinking = { type: 'adaptive', display: 'summarized' };
-
-  // Pass effort explicitly so the SDK doesn't traverse the legacy
-  // server-pushed taskIntensityOverride chain (which returned null
-  // client_data for accounts using Opus 4.8's adaptive-thinking semantics),
-  // and so Opus 5.5 does not fall back to its own 'medium' default.
-  const effectiveEffort = effort || EFFORT_LEVELS[model];
-  if (effectiveEffort) {
-    options.effort = effectiveEffort;
-  }
-
-  // Set working directory for file operations
-  if (cwd) {
-    options.cwd = cwd;
-  } else {
-    // Default to the reports directory (parent of lib/)
-    options.cwd = require('path').resolve(__dirname, '../..');
-  }
-
-  // Add custom agent definitions for Task tool invocation
-  if (agents && Object.keys(agents).length > 0) {
-    options.agents = agents;
-  }
-
-  // H21: `tools` is the real gate in this SDK; `allowedTools` only auto-allows
-  // permission prompts and is a no-op under bypassPermissions. With neither set,
-  // the call runs with the full tool set, Bash/Write/Edit included.
-  if (disableTools) {
-    options.tools = [];            // pure structured output: no tools at all
-  } else if (Array.isArray(tools)) {
-    options.tools = tools;         // e.g. ['Read'] for an image-reading call
-  }
-
-  // Structured output: sanitizeSchemaForSdk strips `format` (#277 channel-skip trigger)
-  // and is the SINGLE sanitized object reused for BOTH the SDK channel and the extractor.
-  const sdkSchema = jsonSchema ? sanitizeSchemaForSdk(jsonSchema) : null;
-  if (sdkSchema) {
-    options.outputFormat = { type: 'json_schema', schema: sdkSchema };
-  }
+  const { options, sdkSchema } = buildSdkOptions(
+    { model, systemPrompt, allowedTools, tools, agents, cwd, effort, maxBudgetUsd, jsonSchema, disableTools, loadProjectSettings },
+    abortController
+  );
 
   // Declared outside the try so the catch can name a failure that follows a refusal
   // signal. See lib/llm/refusal.js for every source the tracker reads.
@@ -674,6 +742,29 @@ async function sdkQueryImpl({
           clearTimeout(timeoutId);
           throw declinedError(declined, { resultMsg: msg });
         }
+      }
+
+      // A schema call that ended without output matching its schema (Opus 5.6 and Sonnet 5.6).
+      // Whatever the result carries is not the answer, so nothing is extracted from it. Named
+      // and transient: the same call sent again can succeed (retry.js isSchemaStop).
+      if (msg.type === 'result' && jsonSchema && msg.stop_reason === SCHEMA_STOP) {
+        clearTimeout(timeoutId);
+        const stopErr = new Error(
+          `${SCHEMA_STOP_MARKER} (${SCHEMA_STOP}): ${resolvedModel} ended without output that matches the schema - ${progressLabel}; the output is not used, and the same call can succeed when sent again`
+        );
+        stopErr.sdkSubtype = SCHEMA_STOP;
+        if (onProgress) {
+          errorEmitted = true;
+          emit({
+            type: 'llm_error',
+            elapsed: (Date.now() - startTime) / 1000,
+            error: stopErr.message,
+            errorName: stopErr.name,
+            jsonSchema,
+            ...resultDiagnostics(msg)
+          });
+        }
+        throw stopErr;
       }
 
       // Handle successful result
@@ -1033,5 +1124,11 @@ module.exports = {
   sanitizeSchemaForSdk,
   MODEL_TIMEOUTS,
   MODEL_BUDGETS,
-  MODEL_IDS
+  MODEL_IDS,
+  MODEL_CHOICES,
+  MODEL_SWITCHES,
+  resolveModelIds,
+  buildSdkOptions,
+  SCHEMA_STOP,
+  SCHEMA_STOP_MARKER
 };

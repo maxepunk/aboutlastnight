@@ -44,6 +44,26 @@
     };
   }
 
+  /** How long a call may think with no text before the panel says why (ms). */
+  const QUIET_THINKING_MS = 20000;
+
+  /**
+   * The line the panel shows while a call has thought for a while with no thinking text, or ''.
+   * Opus 5.6 and Sonnet 5.6 send each thinking summary only when that thinking ends (the API
+   * sends empty keepalives until then), so a call that is working shows a running clock, 0 tok
+   * and nothing else for minutes, which looks like the stalls this console has had. Fable and
+   * Haiku stream their text within seconds and never reach the wait.
+   *
+   * @param {Object|null} activity - llmActivity
+   * @param {number} elapsedMs - since the call started
+   * @returns {string}
+   */
+  function quietThinkingNote(activity, elapsedMs) {
+    if (!activity || activity.phase !== 'thinking' || activity.streamText) return '';
+    if (!(elapsedMs >= QUIET_THINKING_MS)) return '';
+    return 'No thinking text yet. Opus and Sonnet send theirs only when the thinking ends, which can take several minutes.';
+  }
+
   function applyLlmComplete(state, { response, elapsed }) {
     const prev = state.llmActivity;
     return {
@@ -207,6 +227,7 @@
   const api = {
     applyLlmStart,
     applyLlmDelta,
+    quietThinkingNote,
     applyLlmComplete,
     applyLlmFailure,
     formatLlmErrorMessage,

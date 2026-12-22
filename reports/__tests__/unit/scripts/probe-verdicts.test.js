@@ -5,7 +5,7 @@
  */
 const { setMockQuery, clearMockQuery } = require('@anthropic-ai/claude-agent-sdk');
 const { sdkQueryImpl, MODEL_IDS } = require('../../../lib/llm/client');
-const { isolationVerdict, channelVerdict } = require('../../../scripts/lib/probe-verdicts');
+const { isolationVerdict, channelVerdict, startupVerdict } = require('../../../scripts/lib/probe-verdicts');
 
 afterEach(() => clearMockQuery());
 
@@ -17,12 +17,12 @@ afterEach(() => clearMockQuery());
 // declared, plus StructuredOutput when the call has a schema. Any other tool fails and
 // is named; so does a missing one.
 describe('isolationVerdict', () => {
-  const init = (toolNames, extra = {}) => ({ model: 'claude-opus-5-5', toolCount: toolNames.length, toolNames, ...extra });
+  const init = (toolNames, extra = {}) => ({ model: 'claude-opus-5-6', toolCount: toolNames.length, toolNames, ...extra });
   const good = {
-    alias: 'opus', pinnedId: 'claude-opus-5-5',
+    alias: 'opus', pinnedId: 'claude-opus-5-6',
     declaredTools: [], hasSchema: true,
     inits: [init(['StructuredOutput'])],
-    thinkingChars: 420, servedModels: ['claude-opus-5-5'], error: null
+    thinkingChars: 420, servedModels: ['claude-opus-5-6'], error: null
   };
 
   test('a clean pipeline-shaped call passes', () => {
@@ -62,7 +62,7 @@ describe('isolationVerdict', () => {
     ['a loaded memory path', { inits: [init(['StructuredOutput'], { memoryPaths: { auto: '/m' } })] }, /memory loaded/],
     ['no thinking text on Opus', { thinkingChars: 0 }, /no readable thinking/],
     ['no served model', { servedModels: null }, /no served model/],
-    ['a fallback model among the served', { servedModels: ['claude-opus-5-5', 'claude-opus-4-8'] }, /served by claude-opus-4-8/],
+    ['a fallback model among the served', { servedModels: ['claude-opus-5-6', 'claude-opus-4-8'] }, /served by claude-opus-4-8/],
     ['a failed call', { error: 'SDK timeout after 900s' }, /call failed/]
   ])('fails on %s', (_name, override, message) => {
     const verdict = isolationVerdict({ ...good, ...override });
@@ -89,6 +89,91 @@ describe('isolationVerdict', () => {
     const line = big.failures.find((f) => /undeclared tools/.test(f));
     expect(line).toMatch(/: mcp__srv__tool0, .*mcp__srv__tool24 and 78 more \(expected exactly: StructuredOutput\)$/);
     expect(line).not.toMatch(/tool25\b/);
+  });
+});
+
+// 2026-12-22: the startup check starts the CLI on the pipeline's options and sends nothing.
+describe('startupVerdict and scripts/check-sdk-startup.js', () => {
+  const { startOne, runControls, report } = require('../../../scripts/check-sdk-startup');
+  const { buildSdkOptions } = require('../../../lib/llm/client');
+
+  test('no MCP server passes; any server, an unreported list and a failed start each fail by name', () => {
+    expect(startupVerdict({ servers: [] })).toEqual({ ok: true, failures: [] });
+    expect(startupVerdict({ servers: [{ name: 'claude.ai Gmail', status: 'needs-auth' }] }).failures)
+      .toEqual(['MCP servers reached the session: claude.ai Gmail (needs-auth) (expected none)']);
+    expect(startupVerdict({ servers: null }).failures[0]).toMatch(/did not report its MCP servers/);
+    expect(startupVerdict({ error: 'Claude Code did not answer in 60s' }).failures).toEqual(['the start failed: Claude Code did not answer in 60s']);
+  });
+
+  /** A stand-in session: records the options and whether a prompt was ever read. */
+  function standIn({ servers = [], fail = null } = {}) {
+    const seen = { options: null, promptRead: false, closed: false };
+    const query = ({ prompt, options }) => {
+      seen.options = options;
+      // A real session reads the prompt stream; this one only notes if it ever yields.
+      (async () => { for await (const _ of prompt) seen.promptRead = true; })();
+      return {
+        initializationResult: async () => { if (fail) throw new Error(fail); return { claude_code_version: '2.1.356', mcp_servers_applied: true }; },
+        mcpServerStatus: async () => servers,
+        close: () => { seen.closed = true; }
+      };
+    };
+    return { query, seen };
+  }
+
+  test('starts on the options a pipeline call sends, sends no prompt, and closes the session', async () => {
+    const { query, seen } = standIn();
+    const result = await startOne('opus', { query, buildSdkOptions, modelIds: MODEL_IDS, settleMs: 0 });
+    expect(result.verdict).toEqual({ ok: true, failures: [] });
+    expect(seen.options).toMatchObject({ model: 'claude-opus-5-6', mcpServers: {}, strictMcpConfig: true, settingSources: [], tools: [] });
+    expect(seen.options.outputFormat.type).toBe('json_schema');
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(seen.promptRead).toBe(false);
+    expect(seen.closed).toBe(true);
+    expect(seen.options.abortController.signal.aborted).toBe(true);
+    expect(report(result)).toMatch(/^\[opus\] claude-opus-5-6  PASS  \(Claude Code 2\.1\.356\)\n  MCP servers in the session: none$/);
+  });
+
+  test('a server in the session, and a start that fails, fail and still close the session', async () => {
+    const leaked = standIn({ servers: [{ name: 'notion', status: 'connected', tools: [{ name: 'x' }] }] });
+    const a = await startOne('haiku', { query: leaked.query, buildSdkOptions, modelIds: MODEL_IDS, settleMs: 0 });
+    expect(a.verdict.ok).toBe(false);
+    expect(report(a)).toMatch(/x MCP servers reached the session: notion \(connected\)/);
+    const dead = standIn({ fail: 'spawn ENOENT' });
+    const b = await startOne('opus', { query: dead.query, buildSdkOptions, modelIds: MODEL_IDS, settleMs: 0 });
+    expect(b.verdict.failures).toEqual(['the start failed: spawn ENOENT']);
+    expect(dead.seen.closed).toBe(true);
+  });
+});
+
+describe('the startup check\'s controls', () => {
+  const { runControls } = require('../../../scripts/check-sdk-startup');
+  const { buildSdkOptions } = require('../../../lib/llm/client');
+  /** A stand-in machine: `servers` come in with the user settings unless strictMcpConfig holds them. */
+  const machine = ({ servers, strictHolds = true }) => ({ options }) => ({
+    initializationResult: async () => ({ claude_code_version: '2.1.356' }),
+    mcpServerStatus: async () => (options.settingSources.includes('user') && !(strictHolds && options.strictMcpConfig) ? servers : []),
+    close: () => {}
+  });
+  const GMAIL = [{ name: 'claude.ai Gmail', status: 'connected' }];
+  const run = (query) => runControls('haiku', { query, buildSdkOptions, modelIds: MODEL_IDS, settleMs: 0 });
+
+  test('strictMcpConfig holding the machine\'s servers back passes, and says what it held', async () => {
+    const result = await run(machine({ servers: GMAIL }));
+    expect(result.ok).toBe(true);
+    expect(result.lines).toEqual(expect.arrayContaining(['  isolation kept: no MCP server', '  strictMcpConfig off: 1 MCP server: claude.ai Gmail (connected)', '  strictMcpConfig alone keeps them out.']));
+  });
+
+  test('a server that gets past strictMcpConfig fails', async () => {
+    const result = await run(machine({ servers: GMAIL, strictHolds: false }));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join('\n')).toMatch(/x strictMcpConfig no longer keeps the operator's servers out/);
+  });
+
+  test('a machine with no server to leak passes and says the controls prove nothing', async () => {
+    const result = await run(machine({ servers: [] }));
+    expect(result.ok).toBe(true);
+    expect(result.lines.join('\n')).toMatch(/no MCP server to leak, so the controls prove nothing either way/);
   });
 });
 
@@ -122,7 +207,7 @@ describe('scripts/probe-sdk-isolation.js through the wrapper', () => {
   const { PROBE_CALLS, probeOne, parseModels, report } = require('../../../scripts/probe-sdk-isolation');
 
   // The init tool lists default to what CLI 2.1.282 reported at the live gate.
-  function stream({ tools = ['StructuredOutput'], thinking = 'Cascade: 4200 after the reversal.', served = { 'claude-opus-5-5': { canonicalModel: 'claude-opus-5-5' } }, memory } = {}) {
+  function stream({ tools = ['StructuredOutput'], thinking = 'Cascade: 4200 after the reversal.', served = { 'claude-opus-5-6': { canonicalModel: 'claude-opus-5-6' } }, memory } = {}) {
     let captured;
     setMockQuery(({ options }) => {
       captured = options;
@@ -170,7 +255,7 @@ describe('scripts/probe-sdk-isolation.js through the wrapper', () => {
     expect(text).toMatch(/missing expected tools: StructuredOutput/);
     expect(text).toMatch(/memory loaded/);
     expect(text).toMatch(/no readable thinking/);
-    expect(text).toMatch(/served by claude-opus-4-8, not claude-opus-5-5/);
+    expect(text).toMatch(/served by claude-opus-4-8, not claude-opus-5-6/);
   });
 
   test('every init line prints the tool names, on a pass as on a failure', async () => {
@@ -185,7 +270,7 @@ describe('scripts/probe-sdk-isolation.js through the wrapper', () => {
     const failed = await probeOne('opus', { sdkQuery: sdkQueryImpl, modelIds: MODEL_IDS });
     const failText = report(failed);
     expect(failText).toMatch(/FAIL/);
-    expect(failText).toMatch(/init 1: model=claude-opus-5-5 tools=2 \[StructuredOutput, Bash\]/);
+    expect(failText).toMatch(/init 1: model=claude-opus-5-6 tools=2 \[StructuredOutput, Bash\]/);
     expect(failText).toMatch(/x init reported undeclared tools: Bash/);
   });
 
@@ -213,8 +298,8 @@ describe('scripts/check-model-freshness.js through the wrapper', () => {
   }
 
   test('passes the wrapper\'s isolation options and accepts a matching model', async () => {
-    const options = stream('claude-opus-5-5', { 'claude-opus-5-5': {} });
-    const r = await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl });
+    const options = stream('claude-opus-5-6', { 'claude-opus-5-6': {} });
+    const r = await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl });
     expect(r.ok).toBe(true);
     expect(options().mcpServers).toEqual({});
     expect(options().strictMcpConfig).toBe(true);
@@ -227,21 +312,21 @@ describe('scripts/check-model-freshness.js through the wrapper', () => {
 
   test('flags an init or served model that is not the pinned id', async () => {
     stream('claude-opus-4-8', { 'claude-opus-4-8': {} });
-    expect((await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
-    stream('claude-opus-5-5', { 'claude-opus-4-8': {} });
-    expect((await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
-    stream('claude-opus-4-8', { 'claude-opus-5-5': {} });
-    expect((await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
+    expect((await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
+    stream('claude-opus-5-6', { 'claude-opus-4-8': {} });
+    expect((await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
+    stream('claude-opus-4-8', { 'claude-opus-5-6': {} });
+    expect((await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
   });
 
   // The init model goes through servedModelMatches, as the served model does.
   test('tolerates a [1m] or dated suffix on the init model, as on the served model', async () => {
-    stream('claude-opus-5-5[1m]', { 'claude-opus-5-5[1m]': {} });
-    expect((await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl })).ok).toBe(true);
+    stream('claude-opus-5-6[1m]', { 'claude-opus-5-6[1m]': {} });
+    expect((await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl })).ok).toBe(true);
     stream('claude-haiku-4-5-20251001', { 'claude-haiku-4-5-20251001': {} });
     expect((await checkModel('haiku', 'claude-haiku-4-5', { sdkQuery: sdkQueryImpl })).ok).toBe(true);
-    stream('claude-opus-5-5-lite', { 'claude-opus-5-5': {} });
-    expect((await checkModel('opus', 'claude-opus-5-5', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
+    stream('claude-opus-5-6-lite', { 'claude-opus-5-6': {} });
+    expect((await checkModel('opus', 'claude-opus-5-6', { sdkQuery: sdkQueryImpl })).ok).toBe(false);
   });
 });
 

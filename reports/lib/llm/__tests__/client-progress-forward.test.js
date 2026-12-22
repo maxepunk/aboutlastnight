@@ -45,11 +45,11 @@ describe('client onProgress forward — init & status', () => {
   // A leaked tool set should say which tools leaked (an MCP server shows by its prefix).
   it('forwards the tool names beside the count, and leaves both undefined when init lists no tools', async () => {
     const leaked = await captureForward([
-      { type: 'system', subtype: 'init', model: 'claude-opus-5-5', tools: ['Read', 'mcp__gmail__send'], permissionMode: 'bypassPermissions' }
+      { type: 'system', subtype: 'init', model: 'claude-opus-5-6', tools: ['Read', 'mcp__gmail__send'], permissionMode: 'bypassPermissions' }
     ]);
     expect(leaked.find(e => e.subtype === 'init').init.toolNames).toEqual(['Read', 'mcp__gmail__send']);
 
-    const none = await captureForward([{ type: 'system', subtype: 'init', model: 'claude-opus-5-5' }]);
+    const none = await captureForward([{ type: 'system', subtype: 'init', model: 'claude-opus-5-6' }]);
     const init = none.find(e => e.subtype === 'init').init;
     expect(init.toolNames).toBeUndefined();
     expect(init.toolCount).toBeUndefined();
@@ -60,7 +60,7 @@ describe('client onProgress forward — init & status', () => {
   // effort only on Remote Control frames), so both are forwarded raw when present.
   it('forwards init effort and memory paths', async () => {
     const events = await captureForward([
-      { type: 'system', subtype: 'init', model: 'claude-opus-5-5', tools: [], permissionMode: 'bypassPermissions', effort: 'xhigh', memory_paths: { auto: 'C:/Users/x/.claude/projects/p/memory' } }
+      { type: 'system', subtype: 'init', model: 'claude-opus-5-6', tools: [], permissionMode: 'bypassPermissions', effort: 'xhigh', memory_paths: { auto: 'C:/Users/x/.claude/projects/p/memory' } }
     ]);
     const init = events.find(e => e.subtype === 'init').init;
     expect(init.effort).toBe('xhigh');
@@ -138,13 +138,13 @@ describe('client llm_complete — the served model (brief 2.0)', () => {
   }
 
   it('reads the served model from the result modelUsage, preferring canonicalModel', async () => {
-    const event = await complete({ modelUsage: { 'claude-opus-5-5[1m]': { outputTokens: 10, canonicalModel: 'claude-opus-5-5' } } });
-    expect(event.servedModels).toEqual(['claude-opus-5-5']);
+    const event = await complete({ modelUsage: { 'claude-opus-5-6[1m]': { outputTokens: 10, canonicalModel: 'claude-opus-5-6' } } });
+    expect(event.servedModels).toEqual(['claude-opus-5-6']);
   });
 
   it('falls back to the modelUsage key when there is no canonicalModel', async () => {
-    const event = await complete({ modelUsage: { 'claude-opus-5-5': { outputTokens: 3 } } });
-    expect(event.servedModels).toEqual(['claude-opus-5-5']);
+    const event = await complete({ modelUsage: { 'claude-opus-5-6': { outputTokens: 3 } } });
+    expect(event.servedModels).toEqual(['claude-opus-5-6']);
   });
 
   // Round 3 (corrected 2026-09-26): another model on the answer's own frames fails the call
@@ -156,14 +156,14 @@ describe('client llm_complete — the served model (brief 2.0)', () => {
       { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-opus-4-8', content: [{ type: 'text', text: 'ok' }] } },
       {
         type: 'result', subtype: 'success', result: 'ok',
-        modelUsage: { 'claude-opus-5-5': { outputTokens: 3 }, 'claude-opus-4-8': { outputTokens: 900 } }
+        modelUsage: { 'claude-opus-5-6': { outputTokens: 3 }, 'claude-opus-4-8': { outputTokens: 900 } }
       }
     ]));
     await expect(sdkQueryImpl({ prompt: 'x', model: 'opus', onProgress: (e) => events.push(e) }))
       .rejects.toThrow(/SDK model substitution/);
     expect(events.find(e => e.type === 'llm_complete')).toBeUndefined();
     const err = events.find(e => e.type === 'llm_error');
-    expect(err.servedModels).toEqual(['claude-opus-5-5', 'claude-opus-4-8']);
+    expect(err.servedModels).toEqual(['claude-opus-5-6', 'claude-opus-4-8']);
     expect(err.answerModels).toEqual(['claude-opus-4-8']);
   });
 
@@ -172,13 +172,13 @@ describe('client llm_complete — the served model (brief 2.0)', () => {
   it('records a helper model in servedModels without failing a pinned-model answer', async () => {
     const events = [];
     setMockQuery(() => makeAsyncIterable([
-      { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'ok' }] } },
-      { type: 'result', subtype: 'success', result: 'ok', modelUsage: { 'claude-haiku-4-5': { outputTokens: 40 }, 'claude-sonnet-5-5': { outputTokens: 7988 } } }
+      { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-sonnet-5-6', content: [{ type: 'text', text: 'ok' }] } },
+      { type: 'result', subtype: 'success', result: 'ok', modelUsage: { 'claude-haiku-4-5': { outputTokens: 40 }, 'claude-sonnet-5-6': { outputTokens: 7988 } } }
     ]));
     await sdkQueryImpl({ prompt: 'x', model: 'sonnet', onProgress: (e) => events.push(e) });
     const done = events.find(e => e.type === 'llm_complete');
-    expect(done.servedModels).toEqual(['claude-haiku-4-5', 'claude-sonnet-5-5']);
-    expect(done.answerModels).toEqual(['claude-sonnet-5-5']);
+    expect(done.servedModels).toEqual(['claude-haiku-4-5', 'claude-sonnet-5-6']);
+    expect(done.answerModels).toEqual(['claude-sonnet-5-6']);
   });
 
   it('is null when the result has no modelUsage', async () => {

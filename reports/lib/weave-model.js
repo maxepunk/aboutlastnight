@@ -7,7 +7,8 @@
  * director's note to the whole story is the same work. The fact check and every later stage
  * stay on Opus.
  *
- * WEAVE_MODEL=opus in reports/.env puts both calls back on Opus, after a restart. It is the
+ * WEAVE_MODEL=opus in reports/.env puts both calls back on Opus (5.6 since 2026-12-22, or the
+ * model OPUS_MODEL names), after a restart. It is the
  * director's switch, never a fallback: a call Fable cannot serve fails (docs/architecture/sdk.md,
  * "No model fallback"), and the failure says how to switch.
  *
@@ -66,6 +67,7 @@ function roundStoppedBy(error, { refused = false, transient = false } = {}) {
   const message = (error && error.message) || '';
   if (refused) return { reason: 'Claude declined the request' };
   if (/SDK timeout/i.test(message)) return null;
+  if (/SDK schema stop/.test(message)) return { reason: "the writer's answer did not fit its form" };
   if (isFableLimit(error)) return { reason: "your plan's Fable limit is used up", advice: FABLE_LIMIT_ADVICE };
   if ((error && (error.apiErrorStatus === 429 || error.sdkSubtype === 'rate_limit')) || /rate_limit/.test(message)) {
     return { reason: 'Claude turned the call away for a usage limit' };

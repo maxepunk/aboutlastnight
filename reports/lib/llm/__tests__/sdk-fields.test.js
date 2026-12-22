@@ -4,13 +4,13 @@ const { servedModelsOf, servedModelMatches, hasMemoryPaths } = require('../sdk-f
 // Moved here from scripts/lib/probe-verdicts.js: the wrapper uses it too.
 describe('servedModelMatches', () => {
   test.each([
-    ['claude-opus-5-5', 'claude-opus-5-5', true],
-    ['claude-opus-5-5[1m]', 'claude-opus-5-5', true],
+    ['claude-opus-5-6', 'claude-opus-5-6', true],
+    ['claude-opus-5-6[1m]', 'claude-opus-5-6', true],
     ['claude-haiku-4-5-20251001', 'claude-haiku-4-5', true],
-    ['claude-opus-4-8', 'claude-opus-5-5', false],
-    ['claude-opus-5-5-lite', 'claude-opus-5-5', false],
-    ['claude-opus-5', 'claude-opus-5-5', false],
-    [null, 'claude-opus-5-5', false]
+    ['claude-opus-4-8', 'claude-opus-5-6', false],
+    ['claude-opus-5-6-lite', 'claude-opus-5-6', false],
+    ['claude-opus-5', 'claude-opus-5-6', false],
+    [null, 'claude-opus-5-6', false]
   ])('%s vs %s -> %s', (served, pinned, expected) => {
     expect(servedModelMatches(served, pinned)).toBe(expected);
   });
@@ -19,10 +19,10 @@ describe('servedModelMatches', () => {
 describe('servedModelsOf', () => {
   test('prefers canonicalModel, falls back to the key, de-duplicates', () => {
     expect(servedModelsOf({
-      'claude-opus-5-5[1m]': { canonicalModel: 'claude-opus-5-5' },
-      'claude-opus-5-5': { canonicalModel: 'claude-opus-5-5' },
+      'claude-opus-5-6[1m]': { canonicalModel: 'claude-opus-5-6' },
+      'claude-opus-5-6': { canonicalModel: 'claude-opus-5-6' },
       'claude-haiku-4-5': {}
-    })).toEqual(['claude-opus-5-5', 'claude-haiku-4-5']);
+    })).toEqual(['claude-opus-5-6', 'claude-haiku-4-5']);
   });
 
   test('null without modelUsage; empty for an empty map', () => {

@@ -2578,6 +2578,7 @@ textarea.input {
   margin: 4px 0 10px;
 }
 .progress-liveness__sep { opacity: 0.5; }
+.progress-liveness__note { margin: 0.4rem 0 0; font-size: 0.85rem; opacity: 0.75; }
 .progress-stream__raw {
   max-height: 240px;
   overflow-y: auto;

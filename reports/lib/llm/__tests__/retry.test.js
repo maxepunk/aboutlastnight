@@ -1,6 +1,28 @@
 // lib/llm/__tests__/retry.test.js
-const { isTransientError } = require('../retry');
+const { isTransientError, isSchemaStop } = require('../retry');
 const { StructuredOutputExtractionError } = require('../structured-output-extractor');
+
+// Opus 5.6 and Sonnet 5.6 (2026-12-22): the same call can succeed when sent again.
+describe('a schema stop is transient, through a re-wrap', () => {
+  const stop = () => Object.assign(new Error('SDK schema stop (schema_enforcement_failed): claude-sonnet-5-6 ended without output that matches the schema - Whiteboard'), { sdkSubtype: 'schema_enforcement_failed' });
+
+  test('the wrapper\'s own error, a node\'s re-wrap that keeps it as the cause, and one that keeps only its text', () => {
+    [stop(), new Error('Failed to analyze whiteboard: x', { cause: stop() }), new Error(`Failed to analyze whiteboard: ${stop().message}`)].forEach((err) => {
+      expect(isSchemaStop(err)).toBe(true);
+      expect(isTransientError(err)).toBe(true);
+    });
+  });
+
+  test('a schema mismatch the extractor found, and any other error, are not it', () => {
+    expect(isSchemaStop(new StructuredOutputExtractionError('Structured output failed schema validation', { label: 'x' }))).toBe(false);
+    expect(isSchemaStop(new Error('the schema_enforcement_failed stop is described in the docs'))).toBe(false);
+  });
+
+  test('a declined request that names one stays permanent', () => {
+    const { SdkRefusalError } = require('../refusal');
+    expect(isTransientError(new SdkRefusalError({ category: 'bio' }, { cause: stop() }))).toBe(false);
+  });
+});
 
 describe('isTransientError', () => {
   describe('returns true (transient — should retry)', () => {
@@ -140,7 +162,7 @@ describe('isTransientError', () => {
   // every shape a node hands the classifier.
   describe('a declined request (refusal) is permanent', () => {
     const { SdkRefusalError } = require('../refusal');
-    const refusal = () => new SdkRefusalError({ category: 'bio', model: 'claude-opus-5-5', label: 'Core arc generation (Call 1)' });
+    const refusal = () => new SdkRefusalError({ category: 'bio', model: 'claude-opus-5-6', label: 'Core arc generation (Call 1)' });
 
     test('the wrapper\'s own SdkRefusalError', () => {
       expect(isTransientError(refusal())).toBe(false);
@@ -197,7 +219,7 @@ describe('isTransientError', () => {
   describe('a model substitution is permanent', () => {
     const { SdkModelSubstitutionError } = require('../model-substitution');
     const substitution = (label = 'Core arc generation (Call 1)') => new SdkModelSubstitutionError({
-      requestedModel: 'claude-opus-5-5', servedModels: ['claude-opus-4-8'], label
+      requestedModel: 'claude-opus-5-6', servedModels: ['claude-opus-4-8'], label
     });
 
     test('the wrapper\'s own SdkModelSubstitutionError', () => {

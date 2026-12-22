@@ -23,6 +23,8 @@ npm start              # Start server on localhost:3001 (npm run dev is the same
 npm test               # Run all Jest tests
 npx jest lib/__tests__/theme-loader.test.js   # One test file
 
+node scripts/check-sdk-startup.js              # NO model call: the CLI started on the pipeline's options, nothing sent; run after an SDK version change
+
 # SDK probes: LIVE model calls (see docs/architecture/sdk.md)
 node scripts/probe-sdk-isolation.js            # one call per alias; --model fable for one alias or a comma list
 node scripts/check-model-freshness.js          # every MODEL_IDS entry resolves and serves as pinned
@@ -118,6 +120,8 @@ cp .env.example .env
 #   LLM_CALL_LOG_DIR     # default data/; root of the per-session llm-log/ folders
 #   PORT                 # default 3001; throwaway servers use another port
 #   WEAVE_MODEL          # fable (the default) or opus: which model writes the story meeting's pitch and its reworks
+#   OPUS_MODEL           # claude-opus-5-6 (the default) or claude-opus-5-5: what every Opus call runs on
+#   SONNET_MODEL         # claude-sonnet-5-6 (the default) or claude-sonnet-5-5: what every Sonnet call runs on
 ```
 
 `PORT` is validated at startup by `resolvePort` in `server.js`: unset or empty → 3001; a positive integer → that port; anything else (`abc`, `0`, `+3011`) throws, so a mistyped value can never fall back onto the director's 3001.

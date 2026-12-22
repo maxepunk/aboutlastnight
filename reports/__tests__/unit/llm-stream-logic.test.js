@@ -7,6 +7,23 @@ const fs = require('fs');
 const path = require('path');
 const L = require('../../console/llm-stream-logic.js');
 
+// 2026-12-22: Opus 5.6 and Sonnet 5.6 send their thinking text only when the thinking ends.
+describe('quietThinkingNote', () => {
+  const thinking = (extra = {}) => ({ ...L.applyLlmDelta(L.applyLlmStart({}, { label: 'The map', model: 'opus', startTime: 0 }), { phase: 'thinking', deltaText: '', tokenCount: 0 }), ...extra });
+
+  test('says why the panel is quiet once a call has thought for a while with no text', () => {
+    expect(L.quietThinkingNote(thinking(), 19000)).toBe('');
+    expect(L.quietThinkingNote(thinking(), 20000)).toMatch(/^No thinking text yet\. Opus and Sonnet send theirs only when the thinking ends/);
+  });
+
+  test('says nothing once text has arrived, in any other phase, or with no call', () => {
+    expect(L.quietThinkingNote(thinking({ streamText: 'Weighing the vote.' }), 300000)).toBe('');
+    expect(L.quietThinkingNote(thinking({ phase: 'preparing' }), 300000)).toBe('');
+    expect(L.quietThinkingNote(thinking({ phase: 'writing' }), 300000)).toBe('');
+    expect(L.quietThinkingNote(null, 300000)).toBe('');
+  });
+});
+
 describe('applyLlmStart', () => {
   test('initializes llmActivity with phase=preparing and zeroed liveness', () => {
     const next = L.applyLlmStart({}, { label: 'genOutline', model: 'opus', startTime: 1000 });

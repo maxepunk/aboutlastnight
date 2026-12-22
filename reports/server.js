@@ -32,6 +32,7 @@ const {
 } = require('./lib/workflow/checkpoint-helpers');
 const { sanitizePath } = require('./lib/workflow/nodes/input-nodes');
 const { weaveModel } = require('./lib/weave-model');
+const { MODEL_IDS } = require('./lib/llm/client');   // resolved at load: a mistyped OPUS_MODEL or SONNET_MODEL stops the server here
 const { progressEmitter } = require('./lib/observability');
 const { createPromptBuilder } = require('./lib/prompt-builder');
 const { buildRollbackState, rollbackSeedClears, buildFreshStartState, createGraphAndConfig, sendErrorResponse, confineToBase, rollbackNotesUpdate } = require('./lib/api-helpers');
@@ -2300,6 +2301,7 @@ if (require.main === module) {
 ╚═══════════════════════════════════════════════════════════╝
         `);
         console.log(`The story meeting's pitch and its reworks run on ${WEAVE_MODEL === 'fable' ? 'Fable' : 'Opus'} (WEAVE_MODEL in .env).`);
+        console.log(`Opus calls run on ${MODEL_IDS.opus}, Sonnet calls on ${MODEL_IDS.sonnet} (OPUS_MODEL, SONNET_MODEL in .env).`);
         console.log('Press Ctrl+C to stop\n');
     });
 

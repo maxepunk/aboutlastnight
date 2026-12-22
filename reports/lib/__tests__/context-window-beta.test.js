@@ -29,23 +29,23 @@ describe('1M context window beta', () => {
     capturedOptions = null;
   });
 
-  test('opus resolves to claude-opus-5-5 with 1M beta', async () => {
+  test('opus resolves to claude-opus-5-6 with 1M beta', async () => {
     await sdkQuery({
       prompt: 'test',
       model: 'opus',
       disableTools: true
     });
-    expect(capturedOptions.model).toBe('claude-opus-5-5');
+    expect(capturedOptions.model).toBe('claude-opus-5-6');
     expect(capturedOptions.betas).toEqual(['context-1m-2025-08-07']);
   });
 
-  test('sonnet resolves to claude-sonnet-5-5 with 1M beta', async () => {
+  test('sonnet resolves to claude-sonnet-5-6 with 1M beta', async () => {
     await sdkQuery({
       prompt: 'test',
       model: 'sonnet',
       disableTools: true
     });
-    expect(capturedOptions.model).toBe('claude-sonnet-5-5');
+    expect(capturedOptions.model).toBe('claude-sonnet-5-6');
     expect(capturedOptions.betas).toEqual(['context-1m-2025-08-07']);
   });
 
@@ -69,12 +69,12 @@ describe('1M context window beta', () => {
     expect(capturedOptions.betas).toBeUndefined();
   });
 
-  test('default model (sonnet) resolves to claude-sonnet-5-5 with 1M beta', async () => {
+  test('default model (sonnet) resolves to claude-sonnet-5-6 with 1M beta', async () => {
     await sdkQuery({
       prompt: 'test',
       disableTools: true
     });
-    expect(capturedOptions.model).toBe('claude-sonnet-5-5');
+    expect(capturedOptions.model).toBe('claude-sonnet-5-6');
     expect(capturedOptions.betas).toEqual(['context-1m-2025-08-07']);
   });
 

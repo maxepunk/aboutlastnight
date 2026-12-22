@@ -513,6 +513,52 @@ describe('sdkQueryImpl is_error result handling (terminal API failure wrapped as
   });
 });
 
+// Opus 5.6 and Sonnet 5.6 (2026-12-22): a schema call can end with a 200 whose stop reason
+// says the output never matched the schema. Nothing in it is the answer.
+describe('sdkQueryImpl schema stop (schema_enforcement_failed)', () => {
+  afterEach(() => clearMockQuery());
+  const stopped = (extra = {}) => ({ type: 'result', subtype: 'success', is_error: false, stop_reason: 'schema_enforcement_failed', result: '{"ok":tr', ...extra });
+  async function run(messages, opts = {}) {
+    const events = [];
+    setMockQuery(() => makeAsyncIterable(messages));
+    let thrown; let value;
+    try {
+      value = await sdkQueryImpl({ prompt: 'test', model: 'opus', label: 'schema-stop', jsonSchema: SIMPLE_SCHEMA, onProgress: (m) => events.push(m), ...opts });
+    } catch (e) { thrown = e; }
+    return { events, thrown, value };
+  }
+
+  test('throws a named, transient error, extracts nothing, and closes the record once', async () => {
+    const { isTransientError } = require('../retry');
+    // Even output that happens to parse and fit is not used: the model said it did not finish.
+    const { thrown, events } = await run([stopped({ result: '{"ok":true}', structured_output: { ok: true } })]);
+    expect(thrown.message).toMatch(/^SDK schema stop \(schema_enforcement_failed\): claude-opus-5-6 ended without output that matches the schema - schema-stop/);
+    expect(thrown.sdkSubtype).toBe('schema_enforcement_failed');
+    expect(thrown).not.toBeInstanceOf(StructuredOutputExtractionError);
+    expect(isTransientError(thrown)).toBe(true);
+    const errors = events.filter((e) => e.type === 'llm_error');
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({ stopReason: 'schema_enforcement_failed', error: thrown.message });
+    expect(events.some((e) => e.type === 'llm_complete')).toBe(false);
+  });
+
+  test('a declined request that also carries the stop is still a declined request, and permanent', async () => {
+    const { isTransientError } = require('../retry');
+    const { thrown } = await run([
+      { type: 'system', subtype: 'model_refusal_no_fallback', api_refusal_category: 'bio', api_refusal_explanation: null },
+      stopped()
+    ]);
+    expect(thrown.name).toBe('SdkRefusalError');
+    expect(isTransientError(thrown)).toBe(false);
+  });
+
+  test('a call with no schema is not read for it', async () => {
+    const { thrown, value } = await run([stopped({ result: 'ok' })], { jsonSchema: undefined });
+    expect(thrown).toBeUndefined();
+    expect(value).toBe('ok');
+  });
+});
+
 describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
   const { isTransientError } = require('../retry');
   const { SdkRefusalError, refusalOf } = require('../refusal');
@@ -549,7 +595,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
     expect(thrown).not.toBeInstanceOf(StructuredOutputExtractionError);
     expect(thrown.message).toMatch(/declined the request/);
     expect(thrown.message).toMatch(/category: bio/);
-    expect(thrown.message).toMatch(/claude-opus-5-5/);
+    expect(thrown.message).toMatch(/claude-opus-5-6/);
     expect(thrown.message).toMatch(/refusal-test/);
     expect(thrown.refusalCategory).toBe('bio');
     expect(thrown.sdkSubtype).toBe('refusal');
@@ -588,7 +634,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
 
   test('the CLI no-fallback notice names the category even when the result does not', async () => {
     const { thrown } = await run([
-      { type: 'system', subtype: 'model_refusal_no_fallback', original_model: 'claude-opus-5-5', api_refusal_category: 'cyber', api_refusal_explanation: 'Declined.', content: 'declined' },
+      { type: 'system', subtype: 'model_refusal_no_fallback', original_model: 'claude-opus-5-6', api_refusal_category: 'cyber', api_refusal_explanation: 'Declined.', content: 'declined' },
       { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'Claude Code is unable to respond to this request.' }
     ]);
     expect(thrown).toBeInstanceOf(SdkRefusalError);
@@ -681,13 +727,13 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       const { thrown, value, events } = await run([
         refusedFrame('bio'),
         answerFrame('claude-opus-5'),
-        cleanFinish({ 'claude-opus-5-5': { canonicalModel: 'claude-opus-5-5' }, 'claude-opus-5': { canonicalModel: 'claude-opus-5' } })
+        cleanFinish({ 'claude-opus-5-6': { canonicalModel: 'claude-opus-5-6' }, 'claude-opus-5': { canonicalModel: 'claude-opus-5' } })
       ], { jsonSchema: SIMPLE_SCHEMA });
 
       expect(value).toBeUndefined();
       expect(thrown).toBeInstanceOf(SdkRefusalError);
       expect(thrown.message).toMatch(/category: bio/);
-      expect(thrown.message).toMatch(/claude-opus-5-5 declined the request/);
+      expect(thrown.message).toMatch(/claude-opus-5-6 declined the request/);
       expect(thrown.message).toMatch(/retried it on claude-opus-5;/);
       expect(thrown.refusalFallbackModel).toBe('claude-opus-5');
       expect(thrown.cause).toBeUndefined();
@@ -696,7 +742,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       const errEvents = events.filter((e) => e.type === 'llm_error');
       expect(errEvents).toHaveLength(1);
       expect(errEvents[0].errorName).toBe('SdkRefusalError');
-      expect(errEvents[0].servedModels).toEqual(['claude-opus-5-5', 'claude-opus-5']);
+      expect(errEvents[0].servedModels).toEqual(['claude-opus-5-6', 'claude-opus-5']);
       expect(errEvents[0].refusal).toEqual({ category: 'bio', explanation: 'This request may relate to biological harm.' });
       expect(events.filter((e) => e.type === 'llm_complete')).toHaveLength(0);
     });
@@ -724,7 +770,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
     });
 
     test('the pinned model under a [1m] or dated suffix is the same model, so the result returns', async () => {
-      for (const model of ['claude-opus-5-5', 'claude-opus-5-5[1m]', 'claude-opus-5-5-20260901']) {
+      for (const model of ['claude-opus-5-6', 'claude-opus-5-6[1m]', 'claude-opus-5-6-20260901']) {
         const { thrown, value, events } = await run([refusedFrame('bio'), answerFrame(model), cleanFinish({ [model]: {} })], { jsonSchema: SIMPLE_SCHEMA });
         expect(thrown).toBeUndefined();
         expect(value).toEqual({ ok: true });
@@ -735,8 +781,8 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
     test('a helper model in modelUsage beside a pinned-model answer is not a fallback, so the result returns', async () => {
       const { thrown, value } = await run([
         refusedFrame('bio'),
-        answerFrame('claude-opus-5-5'),
-        cleanFinish({ 'claude-opus-5-5': {}, 'claude-haiku-4-5': {} })
+        answerFrame('claude-opus-5-6'),
+        cleanFinish({ 'claude-opus-5-6': {}, 'claude-haiku-4-5': {} })
       ], { jsonSchema: SIMPLE_SCHEMA });
       expect(thrown).toBeUndefined();
       expect(value).toEqual({ ok: true });
@@ -768,7 +814,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
     }
     const notice = (extra = {}) => ({
       type: 'system', subtype: 'model_refusal_fallback', trigger: 'refusal', direction: 'retry', scope: 'session',
-      original_model: 'claude-opus-5-5', fallback_model: 'claude-opus-5', api_refusal_category: 'bio', content: 'retried', ...extra
+      original_model: 'claude-opus-5-6', fallback_model: 'claude-opus-5', api_refusal_category: 'bio', content: 'retried', ...extra
     });
     const fallbackFrame = (model = 'claude-opus-5') => ({
       type: 'assistant', parent_tool_use_id: null, supersedes: ['u-refused'],
@@ -788,7 +834,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       expect(value).toBeUndefined();
       expect(thrown).toBeInstanceOf(SdkRefusalError);
       expect(thrown.message).toMatch(/category: bio/);
-      expect(thrown.message).toMatch(/claude-opus-5-5 declined the request/);
+      expect(thrown.message).toMatch(/claude-opus-5-6 declined the request/);
       expect(thrown.message).toMatch(/retried it on claude-opus-5;/);
       expect(thrown.refusalCategory).toBe('bio');
       expect(thrown.refusalFallbackModel).toBe('claude-opus-5');
@@ -799,7 +845,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       expect(errEvents).toHaveLength(1);
       expect(errEvents[0].errorName).toBe('SdkRefusalError');
       expect(errEvents[0].refusal).toEqual({ category: 'bio', explanation: 'This request may relate to biological harm.' });
-      expect(errEvents[0].refusalFallback).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
+      expect(errEvents[0].refusalFallback).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
       expect(events.filter((e) => e.type === 'llm_complete')).toHaveLength(0);
     });
 
@@ -825,13 +871,13 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       expect(thrown.refusalCategory).toBe('cyber');
       expect(thrown.refusalFallbackModel).toBe('claude-opus-4-8');
       const err = events.find((e) => e.type === 'llm_error');
-      expect(err.refusalFallback).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: null });
+      expect(err.refusalFallback).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: null });
     });
 
     test('a frame that supersedes an unreadable tool call, on the same model with no refusal, is the answer: the call returns it (SDK 0.3.323)', async () => {
       const { thrown, value, events } = await runStream(() => makeAsyncIterable([
-        { type: 'assistant', uuid: 'u-unreadable', parent_tool_use_id: null, message: { model: 'claude-opus-5-5', content: [], stop_reason: 'tool_use' } },
-        { type: 'assistant', parent_tool_use_id: null, supersedes: ['u-unreadable'], message: { model: 'claude-opus-5-5', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
+        { type: 'assistant', uuid: 'u-unreadable', parent_tool_use_id: null, message: { model: 'claude-opus-5-6', content: [], stop_reason: 'tool_use' } },
+        { type: 'assistant', parent_tool_use_id: null, supersedes: ['u-unreadable'], message: { model: 'claude-opus-5-6', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
         { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok' }
       ]));
       expect(thrown).toBeUndefined();
@@ -847,7 +893,7 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       expect(thrown).toBeUndefined();
       expect(value).toBe('ok');
       expect(events.find((e) => e.type === 'llm_complete').refusalFallback)
-        .toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
+        .toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
     });
 
     // A local fallback runs inside a subagent: its frames carry a parent_tool_use_id and are
@@ -858,27 +904,27 @@ describe('sdkQueryImpl declined requests (refusal, brief 2.0)', () => {
       const { thrown, value, events } = await runStream(() => makeAsyncIterable([
         notice({ scope: 'local', api_refusal_category: 'cyber', fallback_model: 'claude-opus-4-8' }),
         { type: 'assistant', parent_tool_use_id: 'toolu_sub', message: { model: 'claude-opus-4-8', content: [], stop_reason: 'end_turn' } },
-        { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-opus-5-5', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
-        { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok', modelUsage: { 'claude-opus-5-5': {}, 'claude-opus-4-8': {} } }
+        { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-opus-5-6', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
+        { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok', modelUsage: { 'claude-opus-5-6': {}, 'claude-opus-4-8': {} } }
       ]));
       expect(thrown).toBeUndefined();
       expect(value).toBe('ok');
       const complete = events.find((e) => e.type === 'llm_complete');
-      expect(complete.servedModels).toEqual(['claude-opus-5-5', 'claude-opus-4-8']);
-      expect(complete.refusalFallback).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
+      expect(complete.servedModels).toEqual(['claude-opus-5-6', 'claude-opus-4-8']);
+      expect(complete.refusalFallback).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
     });
 
     test('a fallback model on the call\'s own frame fails the call as a model substitution', async () => {
       const { thrown, value, events } = await runStream(() => makeAsyncIterable([
         notice({ scope: 'local', api_refusal_category: 'cyber', fallback_model: 'claude-opus-4-8' }),
         { type: 'assistant', parent_tool_use_id: null, message: { model: 'claude-opus-4-8', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' } },
-        { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok', modelUsage: { 'claude-opus-5-5': {}, 'claude-opus-4-8': {} } }
+        { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', result: 'ok', modelUsage: { 'claude-opus-5-6': {}, 'claude-opus-4-8': {} } }
       ]));
       expect(value).toBeUndefined();
       expect(thrown.name).toBe('SdkModelSubstitutionError');
       expect(thrown.substituteModels).toEqual(['claude-opus-4-8']);
       const err = events.find((e) => e.type === 'llm_error');
-      expect(err.refusalFallback).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
+      expect(err.refusalFallback).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: 'local' });
     });
   });
 
@@ -999,14 +1045,14 @@ describe('sdkQueryImpl model substitution (round 3 ruling, judged on the answer\
   // answer was Sonnet's; the CLI's own Haiku helper showed only in modelUsage.
   test('a helper model in modelUsage beside a pinned-model answer returns the answer and records both', async () => {
     const { thrown, value, events } = await run([
-      frame('claude-sonnet-5-5'),
-      frame('claude-sonnet-5-5', { message: { model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'done' }], stop_reason: 'end_turn' } }),
-      finish({ 'claude-haiku-4-5': {}, 'claude-sonnet-5-5': {} })
+      frame('claude-sonnet-5-6'),
+      frame('claude-sonnet-5-6', { message: { model: 'claude-sonnet-5-6', content: [{ type: 'text', text: 'done' }], stop_reason: 'end_turn' } }),
+      finish({ 'claude-haiku-4-5': {}, 'claude-sonnet-5-6': {} })
     ], { model: 'sonnet', jsonSchema: SIMPLE_SCHEMA });
     expect(thrown).toBeUndefined();
     expect(value).toEqual({ ok: true });
     const complete = events.find((e) => e.type === 'llm_complete');
-    expect(complete.servedModels).toEqual(['claude-haiku-4-5', 'claude-sonnet-5-5']);
+    expect(complete.servedModels).toEqual(['claude-haiku-4-5', 'claude-sonnet-5-6']);
     expect(events.filter((e) => e.type === 'llm_error')).toHaveLength(0);
   });
 
@@ -1016,8 +1062,8 @@ describe('sdkQueryImpl model substitution (round 3 ruling, judged on the answer\
     expect(value).toBeUndefined();
     expect(thrown).toBeInstanceOf(SdkModelSubstitutionError);
     expect(thrown).not.toBeInstanceOf(SdkRefusalError);
-    expect(thrown.message).toBe('SDK model substitution: requested claude-opus-5-5, served by claude-opus-4-8 - substitution-test; the result is not used');
-    expect(thrown.requestedModel).toBe('claude-opus-5-5');
+    expect(thrown.message).toBe('SDK model substitution: requested claude-opus-5-6, served by claude-opus-4-8 - substitution-test; the result is not used');
+    expect(thrown.requestedModel).toBe('claude-opus-5-6');
     expect(thrown.servedModels).toEqual(['claude-opus-4-8']);
     expect(thrown.substituteModels).toEqual(['claude-opus-4-8']);
     expect(thrown.sdkSubtype).toBe('model_substitution');
@@ -1037,29 +1083,29 @@ describe('sdkQueryImpl model substitution (round 3 ruling, judged on the answer\
   });
 
   test('a text call written by another model throws too', async () => {
-    const { thrown, value } = await run([frame('claude-sonnet-5-5'), finish({ 'claude-sonnet-5-5': {} }, { structured_output: undefined, result: 'plain text' })], { model: 'haiku' });
+    const { thrown, value } = await run([frame('claude-sonnet-5-6'), finish({ 'claude-sonnet-5-6': {} }, { structured_output: undefined, result: 'plain text' })], { model: 'haiku' });
     expect(value).toBeUndefined();
     expect(thrown).toBeInstanceOf(SdkModelSubstitutionError);
-    expect(thrown.message).toMatch(/requested claude-haiku-5-5, served by claude-sonnet-5-5/);
+    expect(thrown.message).toMatch(/requested claude-haiku-5-5, served by claude-sonnet-5-6/);
   });
 
   test('an answer whose frames name the pinned model and another: both are named, the substitute singled out', async () => {
     const { thrown, events } = await run([
-      frame('claude-opus-5-5'),
+      frame('claude-opus-5-6'),
       frame('claude-haiku-4-5'),
-      finish({ 'claude-opus-5-5[1m]': { canonicalModel: 'claude-opus-5-5' }, 'claude-haiku-4-5': {} })
+      finish({ 'claude-opus-5-6[1m]': { canonicalModel: 'claude-opus-5-6' }, 'claude-haiku-4-5': {} })
     ], { jsonSchema: SIMPLE_SCHEMA });
     expect(thrown).toBeInstanceOf(SdkModelSubstitutionError);
-    expect(thrown.message).toMatch(/requested claude-opus-5-5, served by claude-opus-5-5, claude-haiku-4-5/);
+    expect(thrown.message).toMatch(/requested claude-opus-5-6, served by claude-opus-5-6, claude-haiku-4-5/);
     expect(thrown.substituteModels).toEqual(['claude-haiku-4-5']);
-    expect(events.find((e) => e.type === 'llm_error').answerModels).toEqual(['claude-opus-5-5', 'claude-haiku-4-5']);
+    expect(events.find((e) => e.type === 'llm_error').answerModels).toEqual(['claude-opus-5-6', 'claude-haiku-4-5']);
   });
 
   test('a subagent frame (parent_tool_use_id set) is not the call\'s answer and is not judged', async () => {
     const { thrown, value } = await run([
       frame('claude-haiku-4-5', { parent_tool_use_id: 'toolu_sub' }),
-      frame('claude-opus-5-5'),
-      finish({ 'claude-opus-5-5': {}, 'claude-haiku-4-5': {} })
+      frame('claude-opus-5-6'),
+      finish({ 'claude-opus-5-6': {}, 'claude-haiku-4-5': {} })
     ], { jsonSchema: SIMPLE_SCHEMA });
     expect(thrown).toBeUndefined();
     expect(value).toEqual({ ok: true });
@@ -1075,7 +1121,7 @@ describe('sdkQueryImpl model substitution (round 3 ruling, judged on the answer\
   });
 
   test('the pinned model under a [1m] or dated suffix is the same model, so the result returns', async () => {
-    for (const model of ['claude-opus-5-5', 'claude-opus-5-5[1m]', 'claude-opus-5-5-20260901']) {
+    for (const model of ['claude-opus-5-6', 'claude-opus-5-6[1m]', 'claude-opus-5-6-20260901']) {
       const { thrown, value } = await run([frame(model), finish({ [model]: {} })], { jsonSchema: SIMPLE_SCHEMA });
       expect(thrown).toBeUndefined();
       expect(value).toEqual({ ok: true });

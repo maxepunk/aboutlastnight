@@ -47,8 +47,8 @@ describe('formatProgressEvent — system subtypes: init & status', () => {
   });
   // Brief 2.0: the gate reads effort and memory paths off init.
   it('renders the applied effort, and loaded memory as an error line', () => {
-    const plain = formatProgressEvent({ type: 'system', subtype: 'init', init: { model: 'claude-opus-5-5', toolCount: 0, effort: 'xhigh' } });
-    expect(plain.shortText).toBe('init · model=claude-opus-5-5 · 0 tools · effort=xhigh');
+    const plain = formatProgressEvent({ type: 'system', subtype: 'init', init: { model: 'claude-opus-5-6', toolCount: 0, effort: 'xhigh' } });
+    expect(plain.shortText).toBe('init · model=claude-opus-5-6 · 0 tools · effort=xhigh');
     expect(plain.icon).toBe(PROGRESS_ICONS.system);
 
     const leaked = formatProgressEvent({ type: 'system', subtype: 'init', init: { toolCount: 0, memoryPaths: { auto: '/home/x/memory' } } });
@@ -157,23 +157,23 @@ describe('formatProgressEvent — failures stop hiding', () => {
 describe('formatProgressEvent — llm_complete names the served model (brief 2.0)', () => {
   it('appends served= and a refusal fallback when present', () => {
     const out = formatProgressEvent({
-      type: 'llm_complete', elapsed: 12.3, servedModels: ['claude-opus-5-5'],
+      type: 'llm_complete', elapsed: 12.3, servedModels: ['claude-opus-5-6'],
       refusalFallback: null
     });
-    expect(out.detailText).toBe('12.3s served=claude-opus-5-5');
+    expect(out.detailText).toBe('12.3s served=claude-opus-5-6');
     const fell = formatProgressEvent({
-      type: 'llm_complete', elapsed: 1, servedModels: ['claude-opus-5-5', 'claude-opus-4-8'],
-      refusalFallback: { originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber' }
+      type: 'llm_complete', elapsed: 1, servedModels: ['claude-opus-5-6', 'claude-opus-4-8'],
+      refusalFallback: { originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber' }
     });
-    expect(fell.detailText).toBe('1.0s served=claude-opus-5-5+claude-opus-4-8 refusal-fallback=claude-opus-4-8');
+    expect(fell.detailText).toBe('1.0s served=claude-opus-5-6+claude-opus-4-8 refusal-fallback=claude-opus-4-8');
   });
 
   it('appends a refusal signal that a returned finish followed', () => {
     const signalled = formatProgressEvent({
-      type: 'llm_complete', elapsed: 3, servedModels: ['claude-opus-5-5'],
+      type: 'llm_complete', elapsed: 3, servedModels: ['claude-opus-5-6'],
       refusalSignal: { category: 'bio', explanation: null }, refusalFallback: null
     });
-    expect(signalled.detailText).toBe('3.0s served=claude-opus-5-5 refusal-signal=bio');
+    expect(signalled.detailText).toBe('3.0s served=claude-opus-5-6 refusal-signal=bio');
     const noCategory = formatProgressEvent({ type: 'llm_complete', elapsed: 3, refusalSignal: { category: null, explanation: null } });
     expect(noCategory.detailText).toBe('3.0s refusal-signal=none-given');
   });

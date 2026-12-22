@@ -85,6 +85,12 @@ function ProgressStream({ processing, llmActivity, lastLlmActivity, eventLog, on
       )
     ),
 
+    // ── A long think with no text yet (Opus 5.6, Sonnet 5.6): say why the panel is quiet ──
+    llmActivity && !failed && StreamLogicView.quietThinkingNote(llmActivity, elapsed) && React.createElement('p', {
+      className: 'progress-liveness__note',
+      role: 'status'
+    }, StreamLogicView.quietThinkingNote(llmActivity, elapsed)),
+
     // ── Raw live token stream (auto-scroll). Structured calls stream raw JSON — chosen transparency. ──
     llmActivity && llmActivity.streamText && React.createElement('pre', {
       className: 'progress-stream__raw',

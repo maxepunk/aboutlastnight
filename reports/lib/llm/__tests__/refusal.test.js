@@ -3,15 +3,15 @@ const { SdkRefusalError, refusalOf, isRefusalError, createRefusalTracker } = req
 
 describe('SdkRefusalError', () => {
   test('names the refusal, the category, the model and the call', () => {
-    const err = new SdkRefusalError({ category: 'bio', explanation: 'May relate to biological harm.', model: 'claude-opus-5-5', label: 'Outline generation' });
-    expect(err.message).toBe('SDK refusal (category: bio): claude-opus-5-5 declined the request - Outline generation: May relate to biological harm.');
+    const err = new SdkRefusalError({ category: 'bio', explanation: 'May relate to biological harm.', model: 'claude-opus-5-6', label: 'Outline generation' });
+    expect(err.message).toBe('SDK refusal (category: bio): claude-opus-5-6 declined the request - Outline generation: May relate to biological harm.');
     expect(err.name).toBe('SdkRefusalError');
     expect(err.sdkSubtype).toBe('refusal');
     expect(err.refusalCategory).toBe('bio');
   });
 
   test('a null category reads "none given" and stays null on the error', () => {
-    const err = new SdkRefusalError({ model: 'claude-opus-5-5', label: 'x' });
+    const err = new SdkRefusalError({ model: 'claude-opus-5-6', label: 'x' });
     expect(err.message).toMatch(/\(category: none given\)/);
     expect(err.refusalCategory).toBeNull();
     expect(err.refusalFallbackModel).toBeNull();
@@ -19,8 +19,8 @@ describe('SdkRefusalError', () => {
 
   test('names the fallback model the CLI retried on, and keeps the failure it names as its cause', () => {
     const cause = new Error('SDK timeout after 900.0s idle 900.0s with no streamed activity (idle limit: 900s) - x');
-    const err = new SdkRefusalError({ category: 'frontier_llm', model: 'claude-opus-5-5', label: 'Outline generation', fallbackModel: 'claude-opus-5' }, { cause });
-    expect(err.message).toBe('SDK refusal (category: frontier_llm): claude-opus-5-5 declined the request - Outline generation (the CLI retried it on claude-opus-5; that answer is not used)');
+    const err = new SdkRefusalError({ category: 'frontier_llm', model: 'claude-opus-5-6', label: 'Outline generation', fallbackModel: 'claude-opus-5' }, { cause });
+    expect(err.message).toBe('SDK refusal (category: frontier_llm): claude-opus-5-6 declined the request - Outline generation (the CLI retried it on claude-opus-5; that answer is not used)');
     expect(err.refusalFallbackModel).toBe('claude-opus-5');
     expect(err.cause).toBe(cause);
     expect(refusalOf(err)).toEqual({ category: 'frontier_llm', explanation: null });
@@ -88,44 +88,44 @@ describe('createRefusalTracker', () => {
 
   // Integrator ruling 2026-09-25: a declined request is never answered by another model.
   test('a session fallback declines the call, naming the category and the fallback model', () => {
-    const t = createRefusalTracker({ model: 'claude-opus-5-5' });
+    const t = createRefusalTracker({ model: 'claude-opus-5-6' });
     t.observe(frame('bio'));
     expect(t.declinedFallback()).toBeNull();
-    t.observe({ type: 'system', subtype: 'model_refusal_fallback', scope: 'session', original_model: 'claude-opus-5-5', fallback_model: 'claude-opus-5', api_refusal_category: 'bio', api_refusal_explanation: 'why' });
+    t.observe({ type: 'system', subtype: 'model_refusal_fallback', scope: 'session', original_model: 'claude-opus-5-6', fallback_model: 'claude-opus-5', api_refusal_category: 'bio', api_refusal_explanation: 'why' });
     const declined = { category: 'bio', explanation: 'why', fallbackModel: 'claude-opus-5' };
     expect(t.declinedFallback()).toEqual(declined);
     expect(t.terminalRefusal(clean)).toEqual(declined);
     expect(t.pending()).toEqual(declined);
-    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
+    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
   });
 
   test('a fallback notice with no scope is read as session, and takes the category a frame carried', () => {
-    const t = createRefusalTracker({ model: 'claude-opus-5-5' });
+    const t = createRefusalTracker({ model: 'claude-opus-5-6' });
     t.observe(frame('cyber'));
     t.observe({ type: 'system', subtype: 'model_refusal_fallback', fallback_model: 'claude-opus-4-8' });
     expect(t.declinedFallback()).toEqual({ category: 'cyber', explanation: null, fallbackModel: 'claude-opus-4-8' });
-    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: null });
+    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-4-8', category: 'cyber', scope: null });
   });
 
   test('a local fallback is recorded only: the call is not declined and the refusal stays pending', () => {
-    const t = createRefusalTracker({ model: 'claude-opus-5-5' });
+    const t = createRefusalTracker({ model: 'claude-opus-5-6' });
     t.observe(frame('bio'));
     t.observe({ type: 'system', subtype: 'model_refusal_fallback', scope: 'local', fallback_model: 'b' });
     expect(t.declinedFallback()).toBeNull();
     expect(t.pending()).toEqual({ category: 'bio', explanation: null });
-    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'b', category: null, scope: 'local' });
+    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'b', category: null, scope: 'local' });
   });
 
   test('a main-thread frame that supersedes earlier frames is the fallback leg: declined, named from its model', () => {
-    const t = createRefusalTracker({ model: 'claude-opus-5-5' });
+    const t = createRefusalTracker({ model: 'claude-opus-5-6' });
     t.observe(frame('bio'));
     t.observe({ type: 'assistant', supersedes: ['u1'], message: { model: 'claude-opus-5', stop_reason: null } });
     expect(t.declinedFallback()).toEqual({ category: 'bio', explanation: null, fallbackModel: 'claude-opus-5' });
     expect(t.pending()).toEqual({ category: 'bio', explanation: null, fallbackModel: 'claude-opus-5' });
 
     // The end-of-turn notice for the same fallback completes the record.
-    t.observe({ type: 'system', subtype: 'model_refusal_fallback', scope: 'session', original_model: 'claude-opus-5-5', fallback_model: 'claude-opus-5', api_refusal_category: 'bio' });
-    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-5', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
+    t.observe({ type: 'system', subtype: 'model_refusal_fallback', scope: 'session', original_model: 'claude-opus-5-6', fallback_model: 'claude-opus-5', api_refusal_category: 'bio' });
+    expect(t.fallback()).toEqual({ originalModel: 'claude-opus-5-6', fallbackModel: 'claude-opus-5', category: 'bio', scope: 'session' });
   });
 
   test('a frame that supersedes with no refusal before it: the same model is the CLI retrying an unreadable tool call (0.3.323), another model is a fallback', () => {

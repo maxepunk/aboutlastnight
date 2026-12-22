@@ -25,7 +25,7 @@ const { SdkRefusalError, refusalOf } = require('../llm/refusal');
 const { getDefaultWeave } = require('../../__tests__/mocks/llm-client.mock');
 
 const declined = (category = 'bio') =>
-  new SdkRefusalError({ category, explanation: null, model: 'claude-opus-5-5', label: 'test call' });
+  new SdkRefusalError({ category, explanation: null, model: 'claude-opus-5-6', label: 'test call' });
 
 /** The director reads the message; the classifier reads the error. */
 function expectNamedPermanent(err, category = 'bio') {
@@ -164,7 +164,7 @@ describe('the paths that swallow errors into state keep "declined" and the categ
   test('reviseArcs records it, and never takes it for the free timeout retry', async () => {
     const { reviseArcs } = require('../workflow/nodes/arc-specialist-nodes');
     // An explanation that happens to contain both words the timeout sniff looks for.
-    const err = new SdkRefusalError({ category: 'cyber', explanation: 'timeout limit', model: 'claude-opus-5-5', label: 'Arc revision 1' });
+    const err = new SdkRefusalError({ category: 'cyber', explanation: 'timeout limit', model: 'claude-opus-5-6', label: 'Arc revision 1' });
     const sdk = jest.fn().mockRejectedValueOnce(err);
     const state = {
       weave: getDefaultWeave(),

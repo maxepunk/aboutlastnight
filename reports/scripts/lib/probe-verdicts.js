@@ -3,6 +3,7 @@
  * unit-tested without a model call (__tests__/unit/scripts/probe-verdicts.test.js).
  *
  *   scripts/probe-sdk-isolation.js         -> isolationVerdict
+ *   scripts/check-sdk-startup.js           -> startupVerdict
  *   scripts/probe-content-bundle-channel.js -> channelVerdict
  *
  * servedModelMatches lives in lib/llm/sdk-fields.js, because the wrapper uses it too;
@@ -135,8 +136,31 @@ function channelVerdict({ channel = null, error = null } = {}) {
   return { ok: false, failures: [`no structured-output channel reported (channel=${channel})`] };
 }
 
+/**
+ * The startup check's verdict for one start (scripts/check-sdk-startup.js; no model call).
+ *
+ * Fails when the CLI did not start or answer, or when any MCP server is in the session: the
+ * pipeline passes none and asks for no other (mcpServers {} with strictMcpConfig), so one that
+ * is listed, whatever its status, came from the operator's own configuration.
+ *
+ * @param {Object} obs
+ * @param {Array<{name: string, status: string}>|null} [obs.servers] - mcpServerStatus()
+ * @param {string|null} [obs.error] - the thrown message, if the start failed
+ * @returns {{ok: boolean, failures: string[]}}
+ */
+function startupVerdict({ servers = null, error = null } = {}) {
+  const failures = [];
+  if (error) failures.push(`the start failed: ${error}`);
+  else if (!Array.isArray(servers)) failures.push('the CLI did not report its MCP servers, so the isolation is unverified');
+  else if (servers.length > 0) {
+    failures.push(`MCP servers reached the session: ${servers.map((s) => `${s.name} (${s.status})`).join(', ')} (expected none)`);
+  }
+  return { ok: failures.length === 0, failures };
+}
+
 module.exports = {
   isolationVerdict,
+  startupVerdict,
   channelVerdict,
   declaredToolsOf,
   expectedInitTools,

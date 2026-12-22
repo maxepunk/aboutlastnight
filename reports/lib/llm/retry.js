@@ -6,7 +6,8 @@
  *
  * Transient (retry): our idle/stall timeout, rate-limit / overloaded / 5xx upstream
  * (including an overload the CLI could not route to another model, since
- * CLAUDE_CODE_NO_MODEL_FALLBACK), connection resets. Permanent (surface to operator): a declined request (refusal),
+ * CLAUDE_CODE_NO_MODEL_FALLBACK), connection resets, a schema call that ended without output
+ * matching its schema (Opus 5.6 and Sonnet 5.6). Permanent (surface to operator): a declined request (refusal),
  * a call served by a model other than its pinned one (model substitution),
  * auth/permission/invalid-request, structured-output extraction failures, cost-ceiling
  * overruns.
@@ -18,7 +19,7 @@
  * @module llm/retry
  */
 
-const { isSdkTimeoutError } = require('./client');
+const { isSdkTimeoutError, SCHEMA_STOP, SCHEMA_STOP_MARKER } = require('./client');
 const { StructuredOutputExtractionError } = require('./structured-output-extractor');
 const { isRefusalError } = require('./refusal');
 const { isModelSubstitutionError } = require('./model-substitution');
@@ -41,6 +42,24 @@ const TRANSIENT_TYPES = new Set([
 ]);
 
 /**
+ * A schema call that ended without output matching its schema (client.js SCHEMA_STOP; Opus 5.6
+ * and Sonnet 5.6), read through `.cause` and the marker in a re-wrapped message, as a declined
+ * request is, since four nodes re-wrap what the wrapper throws.
+ *
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+function isSchemaStop(err) {
+  const seen = new Set();
+  for (let e = err; e && typeof e === 'object' && !seen.has(e) && seen.size < 10; e = e.cause) {
+    seen.add(e);
+    if (e.sdkSubtype === SCHEMA_STOP) return true;
+    if (typeof e.message === 'string' && e.message.includes(`${SCHEMA_STOP_MARKER} (`)) return true;
+  }
+  return false;
+}
+
+/**
  * @param {unknown} err
  * @returns {boolean} true if the failure is worth an automatic retry
  */
@@ -56,6 +75,10 @@ function isTransientError(err) {
   // A retry runs the same options through the same CLI; the operator has to see it.
   // Read through `.cause` and the message marker, as the refusal is.
   if (isModelSubstitutionError(err)) return false;
+
+  // The model ended a schema call without matching the schema: the same call can succeed.
+  // After the refusal check above, so a declined request that also names one stays permanent.
+  if (isSchemaStop(err)) return true;
 
   // Permanent by identity — never retry these regardless of any status field.
   if (err instanceof StructuredOutputExtractionError) return false;
@@ -98,4 +121,4 @@ function isTransientError(err) {
   return false;
 }
 
-module.exports = { isTransientError };
+module.exports = { isTransientError, isSchemaStop };

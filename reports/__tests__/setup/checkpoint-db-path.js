@@ -54,3 +54,6 @@ module.exports = { assertNotProduction, PRODUCTION_DB_PATH };
 // The suite reads the default weave model whatever the director's .env says: dotenv (server.js)
 // never overrides a variable that is already set, an empty one included (lib/weave-model.js).
 process.env.WEAVE_MODEL = '';
+// The same for the two model switches (lib/llm/client.js resolveModelIds).
+process.env.OPUS_MODEL = '';
+process.env.SONNET_MODEL = '';

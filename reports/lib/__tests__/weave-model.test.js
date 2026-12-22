@@ -39,6 +39,7 @@ describe('what stopped a round', () => {
     // A declined request's own explanation can hold any words: the refusal is read first.
     expect(roundStoppedBy(new Error('SDK refusal (category: cyber): SDK timeout, Fable limit'), { refused: true })).toEqual({ reason: 'Claude declined the request' });
     expect(roundStoppedBy(new Error('Structured output failed schema validation'))).toEqual({ reason: 'the writer failed' });
+    expect(roundStoppedBy(new Error('SDK schema stop (schema_enforcement_failed): claude-opus-5-6 ended without output that matches the schema'), { transient: true })).toEqual({ reason: "the writer's answer did not fit its form" });
     expect(roundStoppedBy(new Error('SDK timeout after 900.0s idle 900.0s with no streamed activity (idle limit: 900s) - The weave'))).toBeNull();
   });
 });
